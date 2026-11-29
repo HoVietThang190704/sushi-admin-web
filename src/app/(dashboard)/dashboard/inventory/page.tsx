@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import dayjs from 'dayjs';
 import {
   SushiPageHeader,
   SushiButton,
@@ -15,7 +16,8 @@ import {
   Select,
   Funnel,
 } from '@/components/ui';
-import { X } from '@phosphor-icons/react';
+import { X, FileXls } from '@phosphor-icons/react';
+import { exportToExcelWorkbook, ExcelSheetData } from '@/lib/excel-export';
 import {
   Ingredient,
   TransactionType,
@@ -134,6 +136,201 @@ export default function InventoryPage() {
     setIsTransactionModalOpen(true);
   };
 
+  const getReasonLabel = (reason: string) => {
+    switch (reason) {
+      case 'PURCHASE':
+        return t('dashboard.reasonPurchase');
+      case 'KITCHEN_USAGE':
+        return t('dashboard.reasonKitchenUsage');
+      case 'DISCARD_WASTE':
+        return t('dashboard.reasonDiscardWaste');
+      case 'INITIAL_STOCK':
+        return t('dashboard.reasonInitialStock');
+      default:
+        return t('dashboard.reasonAdjustment');
+    }
+  };
+
+  const buildStockBalanceSheet = (items: Ingredient[]): ExcelSheetData => {
+    const totalValuation = items.reduce(
+      (sum, item) =>
+        sum + Number(item.currentStock || 0) * Number(item.costPrice || 0),
+      0,
+    );
+    return {
+      name: 'Ton_Kho_Nguyen_Lieu',
+      title: 'BÁO CÁO TỒN KHO NGUYÊN VẬT LIỆU & HÀNG HÓA — HANBI SUSHI',
+      subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Tổng mặt hàng: ${items.length} | Cảnh báo tồn: ${items.filter((i) => i.isAlert).length}`,
+      columns: [
+        { header: 'Mã NL', width: 120 },
+        { header: 'Tên nguyên liệu / Hàng hóa', width: 230 },
+        { header: 'ĐVT', width: 80, align: 'Center' },
+        { header: 'Tồn hiện tại', width: 125 },
+        { header: 'Ngưỡng tối thiểu', width: 125 },
+        { header: 'Giá nhập đơn vị (VNĐ)', width: 150, isCurrency: true },
+        { header: 'Giá trị tồn kho (VNĐ)', width: 165, isCurrency: true },
+        { header: 'Trạng thái', width: 130, align: 'Center' },
+      ],
+      rows: items.map((item) => {
+        const stockVal =
+          Number(item.currentStock || 0) * Number(item.costPrice || 0);
+        const statusLabel =
+          item.status === 'OUT_OF_STOCK'
+            ? t('dashboard.alertOut')
+            : item.status === 'LOW_STOCK'
+              ? t('dashboard.alertLow')
+              : t('dashboard.alertSafe');
+        return [
+          item.code,
+          item.name,
+          item.unit,
+          Number(item.currentStock || 0),
+          Number(item.minStock || 0),
+          Number(item.costPrice || 0),
+          stockVal,
+          statusLabel,
+        ];
+      }),
+      summaryRow: [
+        'TỔNG GIÁ TRỊ TỒN',
+        `${items.length} mặt hàng`,
+        '',
+        '',
+        '',
+        '',
+        totalValuation,
+        '',
+      ],
+    };
+  };
+
+  const buildBomSheet = (): ExcelSheetData => ({
+    name: 'Dinh_Muc_BOM',
+    title: 'BẢNG ĐỊNH MỨC NGUYÊN VẬT LIỆU MÓN ĂN (BOM) — HANBI SUSHI',
+    subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Số món: ${filteredRecipeProducts.length}`,
+    columns: [
+      { header: 'Mã SKU Món', width: 130 },
+      { header: 'Tên món ăn', width: 220 },
+      { header: 'Giá bán (VNĐ)', width: 135, isCurrency: true },
+      { header: 'Giá vốn BOM (VNĐ)', width: 145, isCurrency: true },
+      { header: 'Trạng thái BOM', width: 135, align: 'Center' },
+      { header: 'Chi tiết thành phần nguyên liệu', width: 340 },
+    ],
+    rows: filteredRecipeProducts.map((p) => {
+      const recipe = recipeMap.get(p.id);
+      const hasItems = Boolean(recipe && recipe.items && recipe.items.length > 0);
+      const bomCost = hasItems
+        ? (recipe?.items || []).reduce(
+            (sum, ri) =>
+              sum +
+              Number(ri.quantity || 0) *
+                Number(ri.ingredient?.costPrice || 0),
+            0,
+          )
+        : 0;
+      const details = hasItems
+        ? (recipe?.items || [])
+            .map(
+              (ri) =>
+                `${ri.ingredient?.name || ri.ingredientId}: ${ri.quantity} ${ri.ingredient?.unit || ''}`,
+            )
+            .join('; ')
+        : 'Chưa cấu hình BOM';
+      return [
+        p.sku,
+        p.name,
+        Number(p.sellingPrice || 0),
+        Math.round(bomCost),
+        hasItems ? 'Đã cấu hình' : 'Chưa có BOM',
+        details,
+      ];
+    }),
+  });
+
+  const handleExportBalanceExcel = () => {
+    if (filteredIngredients.length === 0) return;
+    exportToExcelWorkbook({
+      fileName: `ton-kho-nguyen-lieu-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [buildStockBalanceSheet(filteredIngredients)],
+    });
+  };
+
+  const handleExportBomExcel = () => {
+    if (filteredRecipeProducts.length === 0) return;
+    exportToExcelWorkbook({
+      fileName: `dinh-muc-bom-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [buildBomSheet()],
+    });
+  };
+
+  const handleExportFullInventoryWorkbook = () => {
+    const inSheet: ExcelSheetData = {
+      name: 'Lich_Su_Nhap_PNK',
+      title: 'LỊCH SỬ PHIẾU NHẬP KHO (PNK) — HANBI SUSHI',
+      subtitle: `Tổng số phiếu nhập: ${stockInTransactions.length}`,
+      columns: [
+        { header: 'Mã phiếu', width: 145 },
+        { header: 'Mã NL', width: 110 },
+        { header: 'Tên nguyên liệu', width: 210 },
+        { header: 'Số lượng', width: 105 },
+        { header: 'ĐVT', width: 75, align: 'Center' },
+        { header: 'Đơn giá (VNĐ)', width: 135, isCurrency: true },
+        { header: 'Thành tiền (VNĐ)', width: 150, isCurrency: true },
+        { header: 'Lý do', width: 175 },
+        { header: 'Thời gian', width: 145, align: 'Center' },
+      ],
+      rows: stockInTransactions.map((tx) => [
+        tx.code || tx.id.slice(0, 8).toUpperCase(),
+        tx.ingredient?.code || '',
+        tx.ingredient?.name || 'N/A',
+        Number(tx.quantity || 0),
+        tx.ingredient?.unit || '',
+        Number(tx.unitPrice || 0),
+        Number(tx.totalAmount || 0),
+        getReasonLabel(tx.reason),
+        dayjs(tx.createdAt).format('DD/MM/YYYY HH:mm'),
+      ]),
+    };
+
+    const outSheet: ExcelSheetData = {
+      name: 'Lich_Su_Xuat_PXK',
+      title: 'LỊCH SỬ PHIẾU XUẤT KHO (PXK) — HANBI SUSHI',
+      subtitle: `Tổng số phiếu xuất: ${stockOutTransactions.length}`,
+      columns: [
+        { header: 'Mã phiếu', width: 145 },
+        { header: 'Mã NL', width: 110 },
+        { header: 'Tên nguyên liệu', width: 210 },
+        { header: 'Số lượng', width: 105 },
+        { header: 'ĐVT', width: 75, align: 'Center' },
+        { header: 'Đơn giá (VNĐ)', width: 135, isCurrency: true },
+        { header: 'Thành tiền (VNĐ)', width: 150, isCurrency: true },
+        { header: 'Lý do', width: 175 },
+        { header: 'Thời gian', width: 145, align: 'Center' },
+      ],
+      rows: stockOutTransactions.map((tx) => [
+        tx.code || tx.id.slice(0, 8).toUpperCase(),
+        tx.ingredient?.code || '',
+        tx.ingredient?.name || 'N/A',
+        Number(tx.quantity || 0),
+        tx.ingredient?.unit || '',
+        Number(tx.unitPrice || 0),
+        Number(tx.totalAmount || 0),
+        getReasonLabel(tx.reason),
+        dayjs(tx.createdAt).format('DD/MM/YYYY HH:mm'),
+      ]),
+    };
+
+    exportToExcelWorkbook({
+      fileName: `so-kho-tong-hop-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [
+        buildStockBalanceSheet(ingredients),
+        buildBomSheet(),
+        inSheet,
+        outSheet,
+      ],
+    });
+  };
+
   return (
     <div className="space-y-4">
       {/* 1. Header & Action Bar */}
@@ -142,7 +339,16 @@ export default function InventoryPage() {
           title={t('dashboard.inventoryTitle')}
           subtitle={t('dashboard.inventorySubtitle')}
           extra={
-            <div className="grid grid-cols-3 gap-1.5 w-full sm:flex sm:w-auto sm:items-center sm:gap-2">
+            <div className="grid grid-cols-2 sm:flex w-full sm:w-auto items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={handleExportFullInventoryWorkbook}
+                className="h-9 rounded-lg px-2.5 bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <FileXls size={15} weight="bold" className="shrink-0" />
+                <span className="truncate">Xuất Excel Kho</span>
+              </button>
+
               <Button
                 icon={<ArrowRight size={14} className="shrink-0" />}
                 onClick={() => handleOpenStockOut()}
@@ -315,7 +521,7 @@ export default function InventoryPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-sushi-text-dim shrink-0">
                       {hasActiveRecipeFilters && (
                         <button
                           type="button"
@@ -329,6 +535,15 @@ export default function InventoryPage() {
                       <span>
                         {filteredRecipeProducts.length}/{singleProducts.length} {t('common.itemsCount')}
                       </span>
+                      <button
+                        type="button"
+                        onClick={handleExportBomExcel}
+                        disabled={filteredRecipeProducts.length === 0}
+                        className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold font-sans inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <FileXls size={14} weight="bold" />
+                        <span>Xuất Excel</span>
+                      </button>
                     </div>
                   </div>
 
@@ -394,7 +609,7 @@ export default function InventoryPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-sushi-text-dim shrink-0">
                       {hasActiveFilters && (
                         <button
                           type="button"
@@ -408,6 +623,15 @@ export default function InventoryPage() {
                       <span>
                         {filteredIngredients.length}/{ingredients.length} {t('common.itemsCount')}
                       </span>
+                      <button
+                        type="button"
+                        onClick={handleExportBalanceExcel}
+                        disabled={filteredIngredients.length === 0}
+                        className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold font-sans inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <FileXls size={14} weight="bold" />
+                        <span>Xuất Excel</span>
+                      </button>
                     </div>
                   </div>
 
@@ -428,6 +652,7 @@ export default function InventoryPage() {
                   <StockTransactionTable
                     transactions={stockInTransactions}
                     loading={inLoading}
+                    transactionType="IN"
                   />
                 </div>
               ),
@@ -440,6 +665,7 @@ export default function InventoryPage() {
                   <StockTransactionTable
                     transactions={stockOutTransactions}
                     loading={outLoading}
+                    transactionType="OUT"
                   />
                 </div>
               ),

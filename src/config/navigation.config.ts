@@ -102,6 +102,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   },
   {
+    key: 'customers',
+    path: '/dashboard/customers',
+    labelKey: 'dashboard.customers',
+    icon: Users,
+    hideInBottomNav: true,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER'],
+  },
+  {
     key: 'orders',
     path: '/dashboard/orders',
     labelKey: 'dashboard.orders',

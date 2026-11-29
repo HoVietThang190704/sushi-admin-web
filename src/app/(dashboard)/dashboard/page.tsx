@@ -1,8 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import {
   SushiPageHeader,
@@ -12,10 +12,12 @@ import {
   CookingPot,
   ArrowRight,
   ChartBar,
+  CheckCircle,
+  WarningCircle,
 } from '@/components/ui';
 import { useCategories, useProducts } from '@/features/catalog';
 import { useIngredients, useInventoryAlerts } from '@/features/inventory';
-import { useOrders } from '@/features/orders';
+import { useOrders, OrderStatusBadge } from '@/features/orders';
 import { useTranslation } from '@/lib/i18n';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 
@@ -29,9 +31,35 @@ export default function DashboardOverviewPage() {
   const { data: ordersData } = useOrders({ page: 1, limit: 50 });
   const { formatCurrency } = useFormatCurrency();
 
+  const recentOrders = useMemo(() => ordersData?.items ?? [], [ordersData]);
   const totalOrders = ordersData?.total ?? 0;
-  const pendingOrdersCount =
-    ordersData?.items?.filter((o) => o.status === 'PENDING').length ?? 0;
+
+  const orderStats = useMemo(() => {
+    let pending = 0;
+    let preparing = 0;
+    let delivering = 0;
+    let completed = 0;
+    let completedRevenue = 0;
+
+    for (const o of recentOrders) {
+      if (o.status === 'PENDING') pending += 1;
+      else if (o.status === 'CONFIRMED' || o.status === 'PREPARING')
+        preparing += 1;
+      else if (o.status === 'READY_FOR_PICKUP' || o.status === 'DELIVERING')
+        delivering += 1;
+      else if (o.status === 'COMPLETED') {
+        completed += 1;
+        completedRevenue += Number(o.totalAmount || 0);
+      }
+    }
+
+    return { pending, preparing, delivering, completed, completedRevenue };
+  }, [recentOrders]);
+
+  const activeProductsCount = useMemo(
+    () => products.filter((p) => p.isActive).length,
+    [products],
+  );
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -50,34 +78,44 @@ export default function DashboardOverviewPage() {
         </Link>
       </div>
 
-      {/* 2. Architectural Metric Ledger Grid (1px Divided - No Rainbow Icon Boxes) */}
+      {/* 2. Architectural Metric Ledger Grid (1px Divided) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-        {/* Metric 1: Categories */}
+        {/* Metric 1: Orders & Pending Queue */}
         <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalCategories')}
-          </span>
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
+              {t('dashboard.ordersTitle')}
+            </span>
+            {orderStats.pending > 0 && (
+              <span className="px-1.5 py-0.2 rounded text-3xs font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                {orderStats.pending} {t('dashboard.pendingApprovalCount')}
+              </span>
+            )}
+          </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {categories.length}
+              {totalOrders}
             </span>
             <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('dashboard.groupsCountUnit')}
+              {orderStats.completed} hoàn thành
             </span>
           </div>
         </div>
 
-        {/* Metric 2: Menu Products */}
+        {/* Metric 2: Menu Products (Active / Total) */}
         <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
           <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
             {t('dashboard.totalProducts')}
           </span>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {products.length}
+              {activeProductsCount}
+              <span className="text-sm text-sushi-text-dim font-normal">
+                /{products.length}
+              </span>
             </span>
             <span className="text-2xs text-sushi-text-dim font-mono">
-              SKU
+              {categories.length} {t('dashboard.groupsCountUnit')}
             </span>
           </div>
         </div>
@@ -142,10 +180,10 @@ export default function DashboardOverviewPage() {
               icon: Package,
               title: t('dashboard.ordersTitle'),
               meta:
-                pendingOrdersCount > 0
-                  ? `${pendingOrdersCount} ${t('dashboard.pendingApprovalCount')}`
+                orderStats.pending > 0
+                  ? `${orderStats.pending} ${t('dashboard.pendingApprovalCount')}`
                   : `${totalOrders} ${t('dashboard.ordersCountUnit')}`,
-              highlight: pendingOrdersCount > 0,
+              highlight: orderStats.pending > 0,
             },
             {
               path: '/dashboard/products',
@@ -158,7 +196,10 @@ export default function DashboardOverviewPage() {
               path: '/dashboard/inventory',
               icon: CookingPot,
               title: t('dashboard.menuInventory'),
-              meta: `${ingredients.length} ${t('common.itemsCount')}`,
+              meta:
+                alerts.length > 0
+                  ? `${alerts.length} mặt hàng cần nhập`
+                  : `${ingredients.length} ${t('common.itemsCount')}`,
               highlight: alerts.length > 0,
             },
             {
@@ -205,7 +246,188 @@ export default function DashboardOverviewPage() {
         </div>
       </div>
 
-      {/* 4. Two-Column Catalog Snapshot (Flush Editorial Lists) */}
+      {/* 4. Live Operational Split: Recent Orders Pipeline & Low-Stock Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left (7 cols): Recent Orders & Kitchen Status Pipeline */}
+        <div className="lg:col-span-7 rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                ĐƠN HÀNG GẦN ĐÂY & TIẾN ĐỘ BẾP
+              </h3>
+            </div>
+            <Link
+              href="/dashboard/orders"
+              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+            >
+              <span>Xem tất cả đơn</span>
+              <ArrowRight size={11} />
+            </Link>
+          </div>
+
+          {/* Pipeline Mini Counters */}
+          <div className="grid grid-cols-4 gap-px bg-sushi-border border-b border-sushi-border text-center">
+            <div className="bg-sushi-surface/40 py-2 px-2">
+              <div className="text-3xs font-mono uppercase text-sushi-text-dim">
+                Chờ duyệt
+              </div>
+              <div
+                className={`text-sm font-mono font-semibold mt-0.5 ${
+                  orderStats.pending > 0 ? 'text-amber-400' : 'text-sushi-text'
+                }`}
+              >
+                {orderStats.pending}
+              </div>
+            </div>
+            <div className="bg-sushi-surface/40 py-2 px-2">
+              <div className="text-3xs font-mono uppercase text-sushi-text-dim">
+                Chế biến
+              </div>
+              <div className="text-sm font-mono font-semibold text-sushi-text mt-0.5">
+                {orderStats.preparing}
+              </div>
+            </div>
+            <div className="bg-sushi-surface/40 py-2 px-2">
+              <div className="text-3xs font-mono uppercase text-sushi-text-dim">
+                Giao nhận
+              </div>
+              <div className="text-sm font-mono font-semibold text-sushi-text mt-0.5">
+                {orderStats.delivering}
+              </div>
+            </div>
+            <div className="bg-sushi-surface/40 py-2 px-2">
+              <div className="text-3xs font-mono uppercase text-sushi-text-dim">
+                Hoàn thành
+              </div>
+              <div className="text-sm font-mono font-semibold text-emerald-400 mt-0.5">
+                {orderStats.completed}
+              </div>
+            </div>
+          </div>
+
+          {recentOrders.length === 0 ? (
+            <div className="py-10 text-center text-xs text-sushi-text-dim">
+              Chưa có đơn hàng nào phát sinh.
+            </div>
+          ) : (
+            <div className="divide-y divide-sushi-border/60">
+              {recentOrders.slice(0, 5).map((order) => (
+                <Link
+                  key={order.id}
+                  href="/dashboard/orders"
+                  className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-sushi-surface/40 transition-colors"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs font-mono font-semibold text-sushi-text">
+                        {order.code}
+                      </span>
+                      <OrderStatusBadge status={order.status} />
+                    </div>
+                    <div className="mt-0.5 flex items-center gap-1.5 text-2xs text-sushi-text-dim font-mono truncate">
+                      <span className="font-sans text-sushi-text-muted truncate">
+                        {order.customerName}
+                      </span>
+                      <span>·</span>
+                      <span>{order.customerPhone}</span>
+                      <span>·</span>
+                      <span>{dayjs(order.createdAt).format('HH:mm DD/MM')}</span>
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0">
+                    <span className="text-xs font-mono font-semibold text-sushi-text block">
+                      {formatCurrency(order.totalAmount)}
+                    </span>
+                    <span className="text-3xs font-mono text-sushi-text-dim">
+                      {order.items?.length ?? 0} món
+                    </span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Right (5 cols): Low / Out-of-Stock Inventory Alerts */}
+        <div className="lg:col-span-5 rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
+          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+              CẢNH BÁO TỒN KHO CẦN NHẬP
+            </h3>
+            <Link
+              href="/dashboard/inventory"
+              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+            >
+              <span>Kiểm kho</span>
+              <ArrowRight size={11} />
+            </Link>
+          </div>
+
+          {alerts.length === 0 ? (
+            <div className="flex-1 py-10 px-4 flex flex-col items-center justify-center text-center gap-2">
+              <CheckCircle size={22} className="text-emerald-400" />
+              <div className="text-xs font-medium text-sushi-text">
+                Tồn kho nguyên vật liệu ổn định
+              </div>
+              <div className="text-2xs text-sushi-text-dim max-w-xs">
+                Toàn bộ {ingredients.length} mã nguyên liệu đều đang nằm trên
+                ngưỡng an toàn tối thiểu.
+              </div>
+            </div>
+          ) : (
+            <div className="divide-y divide-sushi-border/60">
+              {alerts.slice(0, 6).map((item) => {
+                const isOut =
+                  item.status === 'OUT_OF_STOCK' || item.currentStock <= 0;
+                return (
+                  <Link
+                    key={item.id}
+                    href="/dashboard/inventory"
+                    className="px-4 py-2.5 flex items-center justify-between gap-3 hover:bg-sushi-surface/40 transition-colors"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5">
+                        <WarningCircle
+                          size={13}
+                          weight="fill"
+                          className={
+                            isOut
+                              ? 'text-rose-400 shrink-0'
+                              : 'text-amber-400 shrink-0'
+                          }
+                        />
+                        <span className="text-xs sm:text-sm font-medium text-sushi-text truncate">
+                          {item.name}
+                        </span>
+                      </div>
+                      <div className="mt-0.5 text-2xs font-mono text-sushi-text-dim">
+                        {item.code} · Định mức tối thiểu: {item.minStock}{' '}
+                        {item.unit}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0 font-mono">
+                      <div
+                        className={`text-xs font-semibold ${
+                          isOut ? 'text-rose-400' : 'text-amber-400'
+                        }`}
+                      >
+                        {item.currentStock} {item.unit}
+                      </div>
+                      <div className="text-3xs text-sushi-text-dim">
+                        {isOut ? t('dashboard.alertOut') : t('dashboard.alertLow')}
+                      </div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* 5. Two-Column Catalog Snapshot (Pure Typographic Ledger — No Thumbnails) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Recent Categories */}
         <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
@@ -251,7 +473,7 @@ export default function DashboardOverviewPage() {
           )}
         </div>
 
-        {/* Recent Products */}
+        {/* Recent Products (Clean Typographic Row without Image Thumbnail) */}
         <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
           <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
@@ -272,37 +494,34 @@ export default function DashboardOverviewPage() {
             </div>
           ) : (
             <div className="divide-y divide-sushi-border/60">
-              {products.slice(0, 6).map((product) => (
+              {products.slice(0, 6).map((product, idx) => (
                 <div
                   key={product.id}
                   className="px-4 py-2.5 flex items-center justify-between hover:bg-sushi-surface/40 transition-colors"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-8 h-8 rounded-md overflow-hidden bg-sushi-surface border border-sushi-border flex items-center justify-center shrink-0">
-                      {product.imageUrl ? (
-                        <Image
-                          src={product.imageUrl}
-                          alt={product.name}
-                          width={32}
-                          height={32}
-                          className="w-full h-full object-cover"
-                          unoptimized
-                        />
-                      ) : (
-                        <ForkKnife size={14} className="text-sushi-text-dim" />
-                      )}
-                    </div>
+                    <span className="text-2xs font-mono text-sushi-text-dim w-5 shrink-0">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
 
                     <div className="min-w-0">
-                      <div className="text-xs sm:text-sm font-medium text-sushi-text truncate">
-                        {product.name}
+                      <div className="flex items-center gap-2">
+                        <span className="text-xs sm:text-sm font-medium text-sushi-text truncate">
+                          {product.name}
+                        </span>
+                        <span
+                          title={product.isActive ? 'Đang mở bán' : 'Tạm ngưng'}
+                          className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                            product.isActive ? 'bg-emerald-500' : 'bg-zinc-600'
+                          }`}
+                        />
                       </div>
                       <div className="flex items-center gap-1.5 text-2xs text-sushi-text-dim font-mono">
                         <span>{product.sku}</span>
                         {product.category?.name && (
                           <>
                             <span>·</span>
-                            <span className="truncate max-w-[110px]">
+                            <span className="truncate max-w-[140px]">
                               {product.category.name}
                             </span>
                           </>

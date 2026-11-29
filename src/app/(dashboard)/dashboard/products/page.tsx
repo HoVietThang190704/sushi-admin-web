@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import dayjs from 'dayjs';
 import {
   SushiButton,
   SushiFloatingButton,
@@ -13,7 +14,8 @@ import {
   Funnel,
   App,
 } from '@/components/ui';
-import { X } from '@phosphor-icons/react';
+import { X, FileXls } from '@phosphor-icons/react';
+import { exportToExcelWorkbook } from '@/lib/excel-export';
 import {
   Product,
   ProductTable,
@@ -86,6 +88,43 @@ export default function ProductsPage() {
     });
   }, [products, search]);
 
+  const handleExportProductsExcel = () => {
+    if (filteredProducts.length === 0) return;
+
+    exportToExcelWorkbook({
+      fileName: `danh-muc-hang-hoa-mon-an-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [
+        {
+          name: 'Danh_Muc_Hang_Hoa',
+          title: 'DANH MỤC HÀNG HÓA & MÓN ĂN — HANBI SUSHI',
+          subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Tổng số mặt hàng: ${filteredProducts.length}`,
+          columns: [
+            { header: 'STT', width: 60, align: 'Center' },
+            { header: 'Mã SKU', width: 135 },
+            { header: 'Mã vạch (Barcode)', width: 135 },
+            { header: 'Tên hàng hóa / Món ăn', width: 240 },
+            { header: 'Danh mục', width: 165 },
+            { header: 'Giá bán (VNĐ)', width: 135, isCurrency: true },
+            { header: 'Trạng thái', width: 120, align: 'Center' },
+            { header: 'Đồ ăn kèm', width: 220 },
+            { header: 'Mô tả', width: 260 },
+          ],
+          rows: filteredProducts.map((p, idx) => [
+            idx + 1,
+            p.sku,
+            p.barcode || '',
+            p.name,
+            p.category?.name || 'Chưa phân nhóm',
+            Number(p.sellingPrice || 0),
+            p.isActive ? 'Đang bán' : 'Tạm ngưng',
+            p.accompaniments || '',
+            p.description || '',
+          ]),
+        },
+      ],
+    });
+  };
+
   return (
     <div className="space-y-4">
       <div className="pb-3 border-b border-sushi-border">
@@ -93,15 +132,27 @@ export default function ProductsPage() {
           title={t('dashboard.productsTitle')}
           subtitle={t('dashboard.productsSubtitle')}
           extra={
-            <div className="hidden md:block">
-              <SushiButton
-                type="primary"
-                icon={<Plus size={15} weight="bold" />}
-                onClick={handleOpenCreate}
-                className="h-9 rounded-lg px-3.5 text-xs font-semibold"
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportProductsExcel}
+                disabled={filteredProducts.length === 0}
+                className="h-9 rounded-lg px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
               >
-                {t('dashboard.addProduct')}
-              </SushiButton>
+                <FileXls size={15} weight="bold" />
+                <span>Xuất Excel</span>
+              </button>
+
+              <div className="hidden md:block">
+                <SushiButton
+                  type="primary"
+                  icon={<Plus size={15} weight="bold" />}
+                  onClick={handleOpenCreate}
+                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
+                >
+                  {t('dashboard.addProduct')}
+                </SushiButton>
+              </div>
             </div>
           }
         />

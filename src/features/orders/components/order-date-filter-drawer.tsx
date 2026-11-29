@@ -13,6 +13,7 @@ interface OrderDateFilterDrawerProps {
   onClose: () => void;
   startDate?: string;
   endDate?: string;
+  title?: string;
   onApply: (filter: { startDate?: string; endDate?: string }) => void;
   onReset: () => void;
 }
@@ -20,12 +21,14 @@ interface OrderDateFilterDrawerProps {
 function FilterForm({
   startDate,
   endDate,
+  title,
   onClose,
   onApply,
   onReset,
 }: {
   startDate?: string;
   endDate?: string;
+  title?: string;
   onClose: () => void;
   onApply: (filter: { startDate?: string; endDate?: string }) => void;
   onReset: () => void;
@@ -72,7 +75,7 @@ function FilterForm({
       {/* Header: BỘ LỌC + Nút đóng X */}
       <div className="flex items-center justify-between pb-3 border-b border-sushi-border">
         <h3 className="text-base font-bold uppercase tracking-wider text-sushi-text font-sans">
-          {t('ordersPage.filterModalTitle')}
+          {title || t('ordersPage.filterModalTitle')}
         </h3>
         <button
           type="button"
@@ -172,6 +175,7 @@ export function OrderDateFilterDrawer({
   onClose,
   startDate,
   endDate,
+  title,
   onApply,
   onReset,
 }: OrderDateFilterDrawerProps) {
@@ -200,6 +204,7 @@ export function OrderDateFilterDrawer({
             key={`${startDate || ''}-${endDate || ''}`}
             startDate={startDate}
             endDate={endDate}
+            title={title}
             onClose={onClose}
             onApply={onApply}
             onReset={onReset}
@@ -237,6 +242,7 @@ export function OrderDateFilterDrawer({
           key={`${startDate || ''}-${endDate || ''}`}
           startDate={startDate}
           endDate={endDate}
+          title={title}
           onClose={onClose}
           onApply={onApply}
           onReset={onReset}

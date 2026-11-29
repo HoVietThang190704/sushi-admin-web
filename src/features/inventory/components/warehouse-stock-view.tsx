@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
+import dayjs from 'dayjs';
 import {
   Table,
   Button,
@@ -16,17 +17,21 @@ import {
   Gear,
   CheckCircle,
   WarningCircle,
+  MagnifyingGlass,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
 } from '@/components/ui';
+import { FileXls, X } from '@phosphor-icons/react';
 import {
   useWarehouses,
   useWarehouseStocks,
   useAdjustWarehouseStock,
   WarehouseStock,
+  StockAlertStatus,
 } from '@/features/inventory';
 import { useTranslation } from '@/lib/i18n';
+import { exportToExcelWorkbook } from '@/lib/excel-export';
 
 export function WarehouseStockView() {
   const { t } = useTranslation();
@@ -41,7 +46,39 @@ export function WarehouseStockView() {
 
   const [adjustingStock, setAdjustingStock] = useState<WarehouseStock | null>(null);
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'ALERTS' | StockAlertStatus>('ALL');
   const [form] = Form.useForm();
+
+  const filteredStocks = useMemo(() => {
+    return stocks.filter((item) => {
+      if (statusFilter === 'ALERTS' && !item.isAlert && item.status === 'SAFE') {
+        return false;
+      }
+      if (
+        (statusFilter === 'SAFE' ||
+          statusFilter === 'LOW_STOCK' ||
+          statusFilter === 'OUT_OF_STOCK') &&
+        item.status !== statusFilter
+      ) {
+        return false;
+      }
+
+      if (search.trim()) {
+        const q = search.toLowerCase().trim();
+        const matchName = item.ingredient?.name?.toLowerCase().includes(q);
+        const matchCode = item.ingredient?.code?.toLowerCase().includes(q);
+        return Boolean(matchName || matchCode);
+      }
+      return true;
+    });
+  }, [stocks, statusFilter, search]);
+
+  const hasActiveFilters = Boolean(search.trim()) || statusFilter !== 'ALL';
+  const handleResetFilters = () => {
+    setSearch('');
+    setStatusFilter('ALL');
+  };
 
   const handleOpenAdjust = (stock: WarehouseStock) => {
     setAdjustingStock(stock);
@@ -77,6 +114,71 @@ export function WarehouseStockView() {
   };
 
   const selectedWarehouse = warehouses.find((w) => w.id === activeWarehouseId);
+
+  const handleExportWarehouseExcel = () => {
+    if (filteredStocks.length === 0) return;
+    const whName = selectedWarehouse
+      ? `${selectedWarehouse.name} (${selectedWarehouse.code})`
+      : 'Kho chi nhánh';
+    const whCode = selectedWarehouse?.code?.toLowerCase() || 'kho';
+
+    exportToExcelWorkbook({
+      fileName: `ton-kho-${whCode}-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [
+        {
+          name: 'Ton_Kho_Chi_Nhanh',
+          title: `BÁO CÁO TỒN KHO CHI NHÁNH: ${whName.toUpperCase()}`,
+          subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Tổng số mặt hàng: ${filteredStocks.length}`,
+          columns: [
+            { header: 'Mã NL', width: 120 },
+            { header: 'Tên nguyên liệu / Hàng hóa', width: 230 },
+            { header: 'ĐVT', width: 80, align: 'Center' },
+            { header: 'Tồn hiện tại', width: 130 },
+            { header: 'Ngưỡng tối thiểu', width: 130 },
+            { header: 'Giá vốn đơn vị (VNĐ)', width: 150, isCurrency: true },
+            { header: 'Giá trị tồn (VNĐ)', width: 160, isCurrency: true },
+            { header: 'Trạng thái', width: 130, align: 'Center' },
+          ],
+          rows: filteredStocks.map((s) => {
+            const unitCost = Number(s.ingredient?.costPrice || 0);
+            const stockVal = Number(s.currentStock || 0) * unitCost;
+            const statusText =
+              s.status === 'OUT_OF_STOCK'
+                ? 'Hết hàng'
+                : s.status === 'LOW_STOCK'
+                  ? 'Gần hết'
+                  : 'An toàn';
+            return [
+              s.ingredient?.code || '',
+              s.ingredient?.name || '',
+              s.ingredient?.unit || '',
+              Number(s.currentStock || 0),
+              Number(s.minStock || 0),
+              unitCost,
+              stockVal,
+              statusText,
+            ];
+          }),
+          summaryRow: [
+            'TỔNG CỘNG',
+            `${filteredStocks.length} mặt hàng`,
+            '',
+            '',
+            '',
+            '',
+            filteredStocks.reduce(
+              (sum, s) =>
+                sum +
+                Number(s.currentStock || 0) *
+                  Number(s.ingredient?.costPrice || 0),
+              0,
+            ),
+            '',
+          ],
+        },
+      ],
+    });
+  };
 
   const columns = [
     {
@@ -203,9 +305,68 @@ export function WarehouseStockView() {
         )}
       </div>
 
+      {/* Thanh tìm kiếm, lọc trạng thái & Xuất Excel cho Tồn kho chi nhánh */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
+          <div className="flex-1 sm:max-w-xs min-w-0">
+            <Input
+              prefix={
+                <MagnifyingGlass
+                  size={15}
+                  className="text-sushi-text-dim mr-1 shrink-0"
+                />
+              }
+              placeholder={t('dashboard.searchIngredientPlaceholder')}
+              allowClear
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="rounded-lg h-9 w-full text-xs"
+            />
+          </div>
+
+          <Select
+            className="w-full sm:w-48 h-9 text-xs"
+            value={statusFilter}
+            onChange={(val) => setStatusFilter(val)}
+            options={[
+              { value: 'ALL', label: t('dashboard.filterAlertAll') },
+              { value: 'ALERTS', label: t('dashboard.filterAlertOnly') },
+              { value: 'SAFE', label: t('dashboard.alertSafe') },
+              { value: 'LOW_STOCK', label: t('dashboard.alertLow') },
+              { value: 'OUT_OF_STOCK', label: t('dashboard.alertOut') },
+            ]}
+          />
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+          {hasActiveFilters && (
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-2xs text-sushi-text-muted hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-sans"
+            >
+              <X size={12} />
+              <span>{t('dashboard.clearFilter')}</span>
+            </button>
+          )}
+          <span className="text-2xs font-mono text-sushi-text-dim">
+            {filteredStocks.length}/{stocks.length} {t('common.itemsCount')}
+          </span>
+          <button
+            type="button"
+            onClick={handleExportWarehouseExcel}
+            disabled={filteredStocks.length === 0}
+            className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <FileXls size={14} weight="bold" />
+            <span>Xuất Excel</span>
+          </button>
+        </div>
+      </div>
+
       {/* 1. Giao diện Mobile Card List (< md) */}
       <SushiMobileCardList
-        items={stocks}
+        items={filteredStocks}
         pageSize={8}
         loading={stocksLoading}
         emptyState={
@@ -281,7 +442,7 @@ export function WarehouseStockView() {
       <div className="hidden md:block bg-sushi-card border border-sushi-border/80 rounded-2xl overflow-hidden shadow-sm">
         <Table
           columns={columns}
-          dataSource={stocks}
+          dataSource={filteredStocks}
           rowKey="id"
           loading={stocksLoading}
           pagination={{ pageSize: 10, showSizeChanger: true }}

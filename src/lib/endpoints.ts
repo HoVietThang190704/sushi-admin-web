@@ -17,6 +17,12 @@ export const API_ENDPOINTS = {
     STATUS: (id: string) => `/api/staff/${id}/status`,
     RESET_PASSWORD: (id: string) => `/api/staff/${id}/reset-password`,
   },
+  CUSTOMERS: {
+    ROOT: '/api/customers',
+    BY_ID: (id: string) => `/api/customers/${id}`,
+    STATUS: (id: string) => `/api/customers/${id}/status`,
+    ORDERS_BY_USER: (userId: string) => `/api/orders/customer/${userId}`,
+  },
   CATALOG: {
     CATEGORIES: '/api/catalog/categories',
     REORDER_CATEGORIES: '/api/catalog/categories/reorder',
