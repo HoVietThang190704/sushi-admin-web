@@ -17,8 +17,15 @@ export const API_ENDPOINTS = {
     STATUS: (id: string) => `/api/staff/${id}/status`,
     RESET_PASSWORD: (id: string) => `/api/staff/${id}/reset-password`,
   },
+  CUSTOMERS: {
+    ROOT: '/api/customers',
+    BY_ID: (id: string) => `/api/customers/${id}`,
+    STATUS: (id: string) => `/api/customers/${id}/status`,
+    ORDERS_BY_USER: (userId: string) => `/api/orders/customer/${userId}`,
+  },
   CATALOG: {
     CATEGORIES: '/api/catalog/categories',
+    REORDER_CATEGORIES: '/api/catalog/categories/reorder',
     CATEGORY_BY_ID: (id: string) => `/api/catalog/categories/${id}`,
     PRODUCTS: '/api/catalog/products',
     PRODUCT_BY_ID: (id: string) => `/api/catalog/products/${id}`,
@@ -27,9 +34,14 @@ export const API_ENDPOINTS = {
   ORDERS: {
     ROOT: '/api/orders',
     STAFF: '/api/orders/staff',
+    ANALYTICS: '/api/orders/analytics',
     BY_ID: (id: string) => `/api/orders/${id}`,
     STATUS: (id: string) => `/api/orders/${id}/status`,
     PAYMENT: (id: string) => `/api/orders/${id}/payment`,
+    PAYMENT_CONFIG: '/api/orders/payment-config',
+    STORE_CONFIG: '/api/orders/store-config',
+  },
+  SETTINGS: {
     PAYMENT_CONFIG: '/api/orders/payment-config',
     STORE_CONFIG: '/api/orders/store-config',
   },

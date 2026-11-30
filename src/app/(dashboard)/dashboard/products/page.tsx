@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import dayjs from 'dayjs';
 import {
   SushiButton,
   SushiFloatingButton,
@@ -13,7 +14,8 @@ import {
   Funnel,
   App,
 } from '@/components/ui';
-import { X } from '@phosphor-icons/react';
+import { X, FileXls } from '@phosphor-icons/react';
+import { exportToExcelWorkbook } from '@/lib/excel-export';
 import {
   Product,
   ProductTable,
@@ -31,20 +33,17 @@ export default function ProductsPage() {
   const { t } = useTranslation();
   const { modal } = App.useApp();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
-  const [selectedType, setSelectedType] = useState<string>('ALL');
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
-  const hasActiveFilters = Boolean(selectedCategoryId || (selectedType && selectedType !== 'ALL'));
+  const hasActiveFilters = Boolean(selectedCategoryId);
 
   const handleResetFilters = () => {
     setSelectedCategoryId(undefined);
-    setSelectedType('ALL');
   };
 
-  // TanStack Query Hooks
   const { options: categoryOptions } = useCategoryOptions();
   const { data: products = [], isLoading } = useProducts(selectedCategoryId);
   const createProductMutation = useCreateProduct();
@@ -75,15 +74,8 @@ export default function ProductsPage() {
     });
   };
 
-  // Bộ lọc kết hợp: Từ khóa + Phân loại (SINGLE / COMBO)
   const filteredProducts = useMemo(() => {
     return products.filter((product) => {
-      // 1. Lọc theo Type
-      if (selectedType !== 'ALL' && product.type !== selectedType) {
-        return false;
-      }
-
-      // 2. Lọc theo từ khóa tìm kiếm (tên, SKU, barcode)
       if (search.trim()) {
         const query = search.toLowerCase().trim();
         const matchName = product.name.toLowerCase().includes(query);
@@ -94,137 +86,162 @@ export default function ProductsPage() {
 
       return true;
     });
-  }, [products, selectedType, search]);
+  }, [products, search]);
+
+  const handleExportProductsExcel = () => {
+    if (filteredProducts.length === 0) return;
+
+    exportToExcelWorkbook({
+      fileName: `danh-muc-hang-hoa-mon-an-${dayjs().format('YYYY-MM-DD')}.xls`,
+      sheets: [
+        {
+          name: 'Danh_Muc_Hang_Hoa',
+          title: 'DANH MỤC HÀNG HÓA & MÓN ĂN — HANBI SUSHI',
+          subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Tổng số mặt hàng: ${filteredProducts.length}`,
+          columns: [
+            { header: 'STT', width: 60, align: 'Center' },
+            { header: 'Mã SKU', width: 135 },
+            { header: 'Mã vạch (Barcode)', width: 135 },
+            { header: 'Tên hàng hóa / Món ăn', width: 240 },
+            { header: 'Danh mục', width: 165 },
+            { header: 'Giá bán (VNĐ)', width: 135, isCurrency: true },
+            { header: 'Trạng thái', width: 120, align: 'Center' },
+            { header: 'Đồ ăn kèm', width: 220 },
+            { header: 'Mô tả', width: 260 },
+          ],
+          rows: filteredProducts.map((p, idx) => [
+            idx + 1,
+            p.sku,
+            p.barcode || '',
+            p.name,
+            p.category?.name || 'Chưa phân nhóm',
+            Number(p.sellingPrice || 0),
+            p.isActive ? 'Đang bán' : 'Tạm ngưng',
+            p.accompaniments || '',
+            p.description || '',
+          ]),
+        },
+      ],
+    });
+  };
 
   return (
-    <div className="space-y-5">
-      <SushiPageHeader
-        title={t('dashboard.productsTitle')}
-        subtitle={t('dashboard.productsSubtitle')}
-        extra={
-          <div className="hidden md:block">
-            <SushiButton
-              type="primary"
-              icon={<Plus size={16} weight="bold" />}
-              onClick={handleOpenCreate}
-            >
-              {t('dashboard.addProduct')}
-            </SushiButton>
-          </div>
-        }
-      />
+    <div className="space-y-4">
+      <div className="pb-3 border-b border-sushi-border">
+        <SushiPageHeader
+          title={t('dashboard.productsTitle')}
+          subtitle={t('dashboard.productsSubtitle')}
+          extra={
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleExportProductsExcel}
+                disabled={filteredProducts.length === 0}
+                className="h-9 rounded-lg px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <FileXls size={15} weight="bold" />
+                <span>Xuất Excel</span>
+              </button>
 
-      {/* Toolbar Tìm Kiếm & Bộ Lọc Đa Năng */}
-      <div className="p-3.5 sm:p-4 rounded-xl sm:rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div className="flex items-center sm:flex-wrap gap-2.5 sm:gap-3 flex-1 w-full">
-          {/* Ô tìm kiếm theo tên / SKU */}
-          <div className="flex-1 sm:w-64 min-w-0">
-            <Input
-              prefix={<MagnifyingGlass size={16} className="text-sushi-text-dim mr-1.5 shrink-0" />}
-              placeholder={t('dashboard.searchProductPlaceholder')}
-              allowClear
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-xl h-10 w-full"
-            />
-          </div>
+              <div className="hidden md:block">
+                <SushiButton
+                  type="primary"
+                  icon={<Plus size={15} weight="bold" />}
+                  onClick={handleOpenCreate}
+                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
+                >
+                  {t('dashboard.addProduct')}
+                </SushiButton>
+              </div>
+            </div>
+          }
+        />
+      </div>
 
-          {/* Nút Lọc Bottom Sheet (Chỉ trên Mobile < sm) */}
-          <Button
-            icon={
-              <Funnel
-                size={16}
-                weight={hasActiveFilters ? 'fill' : 'regular'}
-                className={hasActiveFilters ? 'text-sushi-gold' : ''}
+      {/* Unified Toolbar & Table Panel */}
+      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
+        <div className="p-3 sm:px-4 border-b border-sushi-border flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 flex-1 w-full">
+            <div className="flex-1 sm:w-72 min-w-0">
+              <Input
+                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
+                placeholder={t('dashboard.searchProductPlaceholder')}
+                allowClear
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="rounded-lg h-9 w-full text-xs"
               />
-            }
-            onClick={() => setIsFilterDrawerOpen(true)}
-            className={`h-10 rounded-xl px-3 flex items-center justify-center shrink-0 sm:hidden ${
-              hasActiveFilters ? 'border-sushi-gold/60 bg-sushi-gold/10' : ''
-            }`}
-            title="Mở bộ lọc danh mục & loại món"
-          >
-            {hasActiveFilters && (
-              <span className="w-1.5 h-1.5 rounded-full bg-sushi-gold ml-0.5 inline-block" />
-            )}
-          </Button>
+            </div>
 
-          {/* Bộ lọc danh mục (Chỉ hiển thị trên Desktop >= sm) */}
-          <div className="hidden sm:block sm:w-56">
-            <Select
-              className="w-full h-10"
-              placeholder={t('dashboard.allCategoriesFilter')}
-              allowClear
-              value={selectedCategoryId || undefined}
-              onChange={(val) => setSelectedCategoryId(val)}
-              options={[
-                { value: '', label: t('dashboard.allCategoriesFilter') },
-                ...categoryOptions,
-              ]}
+            <Button
+              icon={
+                <Funnel
+                  size={15}
+                  weight={hasActiveFilters ? 'fill' : 'regular'}
+                />
+              }
+              onClick={() => setIsFilterDrawerOpen(true)}
+              className="h-9 rounded-lg px-2.5 flex items-center justify-center shrink-0 sm:hidden"
+              title="Mở bộ lọc danh mục"
             />
+
+            <div className="hidden sm:block sm:w-56">
+              <Select
+                className="w-full h-9"
+                placeholder={t('dashboard.allCategoriesFilter')}
+                allowClear
+                value={selectedCategoryId || undefined}
+                onChange={(val) => setSelectedCategoryId(val)}
+                options={[
+                  { value: '', label: t('dashboard.allCategoriesFilter') },
+                  ...categoryOptions,
+                ]}
+              />
+            </div>
           </div>
 
-          {/* Bộ lọc phân loại Single / Combo dạng Dropdown (Chỉ hiển thị trên Desktop >= sm) */}
-          <div className="hidden sm:block sm:w-40">
-            <Select
-              className="w-full h-10"
-              value={selectedType}
-              onChange={(val) => setSelectedType(val)}
-              options={[
-                { value: 'ALL', label: t('dashboard.allTypes') },
-                { value: 'SINGLE', label: 'Single' },
-                { value: 'COMBO', label: 'Combo' },
-              ]}
-            />
+          <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
+            {hasActiveFilters && (
+              <button
+                type="button"
+                onClick={handleResetFilters}
+                className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
+              >
+                <X size={12} />
+                <span>{t('dashboard.clearFilter')}</span>
+              </button>
+            )}
+            <span>
+              {filteredProducts.length}/{products.length} {t('common.itemsCount')}
+            </span>
           </div>
         </div>
 
-        {/* Số lượng món hiển thị & chip reset nhanh trên mobile */}
-        <div className="flex items-center justify-between sm:justify-end gap-2 text-xs font-mono text-sushi-text-dim shrink-0">
-          {hasActiveFilters && (
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="sm:hidden text-2xs text-sushi-gold hover:underline flex items-center gap-1 cursor-pointer font-sans"
-            >
-              <X size={12} />
-              <span>{t('dashboard.clearFilter')}</span>
-            </button>
-          )}
-          <span>
-            {filteredProducts.length} / {products.length} {t('common.itemsCount')}
-          </span>
+        <div className="p-3 md:p-0">
+          <ProductTable
+            products={filteredProducts}
+            loading={isLoading}
+            onEdit={handleOpenEdit}
+            onDelete={handleDelete}
+          />
         </div>
       </div>
 
-      {/* Bảng Danh Sách Món Ăn */}
-      <ProductTable
-        products={filteredProducts}
-        loading={isLoading}
-        onEdit={handleOpenEdit}
-        onDelete={handleDelete}
-      />
-
-      {/* Bottom Sheet Lọc Món Ăn Cho Mobile */}
       <ProductFilterDrawer
         open={isFilterDrawerOpen}
         onClose={() => setIsFilterDrawerOpen(false)}
         selectedCategoryId={selectedCategoryId}
         onSelectCategory={(catId) => setSelectedCategoryId(catId)}
-        selectedType={selectedType}
-        onSelectType={(type) => setSelectedType(type)}
         categoryOptions={categoryOptions}
         onReset={handleResetFilters}
         totalFilteredCount={filteredProducts.length}
       />
 
-      {/* Nút Floating Action Button trên Mobile */}
       <SushiFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('dashboard.addProduct')}
       />
 
-      {/* Modal Thêm / Chỉnh Sửa Món Ăn */}
       <CreateProductModal
         open={isModalOpen}
         initialData={editingProduct}

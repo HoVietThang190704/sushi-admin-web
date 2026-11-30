@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import {
   Table,
   Typography,
@@ -36,28 +35,6 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
 
   const columns = [
     {
-      title: t('dashboard.productTableImage'),
-      dataIndex: 'imageUrl',
-      key: 'imageUrl',
-      width: 76,
-      render: (url: string | null | undefined, record: Product) => (
-        <div className="w-11 h-11 rounded-xl overflow-hidden border border-sushi-border bg-sushi-surface flex items-center justify-center shrink-0 shadow-sm">
-          {url ? (
-            <Image
-              src={url}
-              alt={record.name}
-              width={44}
-              height={44}
-              className="object-cover w-full h-full"
-              unoptimized
-            />
-          ) : (
-            <ForkKnife size={20} className="text-sushi-text-dim" />
-          )}
-        </div>
-      ),
-    },
-    {
       title: t('dashboard.productTableName'),
       dataIndex: 'name',
       key: 'name',
@@ -85,23 +62,6 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       render: (_: unknown, record: Product) => (
         <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sushi-surface border border-sushi-border text-sushi-text-muted">
           {record.category?.name || t('common.uncategorized')}
-        </span>
-      ),
-    },
-    {
-      title: t('dashboard.productTableType'),
-      dataIndex: 'type',
-      key: 'type',
-      width: 120,
-      render: (type: string) => (
-        <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-md text-2xs font-mono font-semibold border ${
-            type === 'COMBO'
-              ? 'bg-sushi-gold/15 text-sushi-gold border-sushi-gold/30'
-              : 'bg-sky-500/15 text-sky-400 border-sky-500/30'
-          }`}
-        >
-          {type}
         </span>
       ),
     },
@@ -208,32 +168,15 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
           <SushiCardItem className="cursor-pointer hover:border-sushi-gold/50 transition-all active:scale-[0.99]">
             <div onClick={() => setSelectedProduct(product)}>
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3 min-w-0 flex-1">
-                  <div className="w-14 h-14 rounded-xl overflow-hidden border border-sushi-border/80 bg-sushi-surface flex items-center justify-center shrink-0 shadow-sm">
-                    {product.imageUrl ? (
-                      <Image
-                        src={product.imageUrl}
-                        alt={product.name}
-                        width={56}
-                        height={56}
-                        className="object-cover w-full h-full"
-                        unoptimized
-                      />
-                    ) : (
-                      <ForkKnife size={22} className="text-sushi-text-dim" />
-                    )}
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <h4 className="text-sm font-bold text-sushi-text truncate leading-snug">
+                    {product.name}
+                  </h4>
+                  <div className="text-2xs text-sushi-text-muted truncate">
+                    {product.category?.name || t('common.uncategorized')}
                   </div>
-
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <h4 className="text-sm font-bold text-sushi-text truncate leading-snug">
-                      {product.name}
-                    </h4>
-                    <div className="text-2xs text-sushi-text-muted truncate">
-                      {product.category?.name || t('common.uncategorized')}
-                    </div>
-                    <div className="text-2xs text-sushi-text-dim font-mono truncate">
-                      SKU: {product.sku}
-                    </div>
+                  <div className="text-2xs text-sushi-text-dim font-mono truncate">
+                    SKU: {product.sku}
                   </div>
                 </div>
 
@@ -261,15 +204,6 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
 
               <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-3xs font-mono font-semibold border ${
-                      product.type === 'COMBO'
-                        ? 'bg-sushi-gold/15 text-sushi-gold border-sushi-gold/30'
-                        : 'bg-sky-500/15 text-sky-400 border-sky-500/30'
-                    }`}
-                  >
-                    {product.type}
-                  </span>
                   <span
                     className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-3xs font-medium border ${
                       product.isActive
