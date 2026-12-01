@@ -31,7 +31,7 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
     const socketUrl =
       process.env.NEXT_PUBLIC_SOCKET_URL ||
       (typeof window !== 'undefined'
-        ? window.location.port
+        ? window.location.port === '3005' || window.location.port === '3006'
           ? `${window.location.protocol}//${window.location.hostname}:3000`
           : window.location.origin
         : 'http://localhost:3000');
