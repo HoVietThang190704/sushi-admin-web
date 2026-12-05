@@ -5,6 +5,7 @@ import {
   Table,
   Button,
   SushiPageHeader,
+  SushiDataPanel,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
@@ -254,16 +255,14 @@ export function CustomerManagementView() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('customersPage.title')}
-          subtitle={t('customersPage.subtitle')}
-        />
-      </div>
+      <SushiPageHeader
+        title={t('customersPage.title')}
+        subtitle={t('customersPage.subtitle')}
+      />
 
       {/* Filter Bar + Customers Table / Mobile Card List */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border">
+      <SushiDataPanel
+        toolbar={
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
             <Input
               prefix={
@@ -294,7 +293,8 @@ export function CustomerManagementView() {
               ]}
             />
           </div>
-        </div>
+        }
+      >
 
         {/* Mobile View */}
         <div className="p-3 block lg:hidden">
@@ -378,12 +378,13 @@ export function CustomerManagementView() {
         </div>
 
         {/* Desktop Table View */}
-        <div className="hidden lg:block">
+        <div className="hidden md:block">
           <Table
             columns={columns}
             dataSource={customersList}
             rowKey="id"
             loading={isLoading}
+            scroll={{ x: 'max-content' }}
             locale={{
               emptyText: (
                 <SushiEmptyState
@@ -403,7 +404,7 @@ export function CustomerManagementView() {
             }}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       {/* Modal / Drawer Xem Chi Tiết Khách Hàng (Sổ địa chỉ & Lịch sử đơn hàng) */}
       <ResponsiveModalDrawer

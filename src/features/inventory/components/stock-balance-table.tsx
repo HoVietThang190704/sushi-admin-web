@@ -275,7 +275,6 @@ export function StockBalanceTable({
             className: 'py-3 px-4',
           }}
           scroll={{ x: 'max-content' }}
-          className="border border-sushi-border rounded-2xl overflow-hidden shadow-sm"
           locale={{
             emptyText: (
               <SushiEmptyState

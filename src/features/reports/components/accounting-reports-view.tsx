@@ -6,6 +6,10 @@ import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import {
   SushiPageHeader,
+  SushiDataPanel,
+  SushiSaveBar,
+  SushiMetricGrid,
+  SushiExportButton,
   Select,
   Table,
   Spin,
@@ -374,6 +378,7 @@ export function AccountingReportsView() {
       {/* 1. Header & Unified Filter Control Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-sushi-border">
         <SushiPageHeader
+          bordered={false}
           title={t('accountingPage.title')}
           subtitle={t('accountingPage.subtitle')}
         />
@@ -435,25 +440,23 @@ export function AccountingReportsView() {
               <ArrowsClockwise size={14} className={isFetching ? 'animate-spin' : ''} />
             </button>
 
-            <button
-              type="button"
-              onClick={handleExportExcel}
-              disabled={!report || !summary}
-              className="h-8 px-3 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-            >
-              <FileXls size={15} weight="bold" />
-              <span>Xuất Excel</span>
-            </button>
+            <div className="flex items-center gap-1.5 md:hidden">
+              <SushiExportButton
+                size="sm"
+                onClick={handleExportExcel}
+                disabled={!report || !summary}
+              />
 
-            <button
-              type="button"
-              onClick={handleExportCsv}
-              disabled={!report || report.daily.length === 0}
-              className="h-8 px-2.5 rounded-lg border border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <DownloadSimple size={13} weight="bold" />
-              <span>CSV</span>
-            </button>
+              <button
+                type="button"
+                onClick={handleExportCsv}
+                disabled={!report || report.daily.length === 0}
+                className="h-8 px-2.5 rounded-lg border border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <DownloadSimple size={13} weight="bold" />
+                <span>CSV</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -511,16 +514,16 @@ export function AccountingReportsView() {
         </div>
       ) : summary ? (
         <>
-          {/* 3. Financial Ledger Strip (1px Divided Architectural Grid - No Skittles Icons) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-            {/* Metric 1: Net Revenue */}
-            <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-                  {t('accountingPage.colNetRevenue')}
-                </span>
-                {previous?.revenueChangePct !== null &&
-                  previous?.revenueChangePct !== undefined && (
+          {/* 3. Financial Ledger Strip */}
+          <SushiMetricGrid
+            items={[
+              {
+                key: 'revenue',
+                label: t('accountingPage.colNetRevenue'),
+                value: formatCurrency(summary.revenue),
+                topRight:
+                  previous?.revenueChangePct !== null &&
+                  previous?.revenueChangePct !== undefined ? (
                     <span
                       className={`inline-flex items-center gap-0.5 text-3xs font-mono font-semibold px-1.5 py-0.5 rounded ${
                         previous.revenueChangePct >= 0
@@ -538,116 +541,88 @@ export function AccountingReportsView() {
                         {previous.revenueChangePct}%
                       </span>
                     </span>
-                  )}
-              </div>
-
-              <div className="mt-2 text-lg sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-                {formatCurrency(summary.revenue)}
-              </div>
-
-              <div className="mt-1.5 text-[11px] font-mono text-sushi-text-dim">
-                {summary.completedOrders} {t('accountingPage.completedOrdersUnit')}
-              </div>
-            </div>
-
-            {/* Metric 2: COGS */}
-            <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-                  {t('accountingPage.colCogs')}
-                </span>
-                <span className="text-3xs font-mono text-sushi-text-dim">
-                  BOM
-                </span>
-              </div>
-
-              <div className="mt-2 text-lg sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-                {formatCurrency(summary.cogs)}
-              </div>
-
-              <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-sushi-text-dim">
-                <span>Food Cost</span>
-                <span className="text-sushi-text-muted font-medium">
-                  {foodCostPct !== null ? `${foodCostPct}%` : '0%'}
-                </span>
-              </div>
-            </div>
-
-            {/* Metric 3: Gross Profit */}
-            <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-                  {t('accountingPage.kpiGrossProfit')}
-                </span>
-                {summary.marginPct !== null && (
-                  <span className="text-3xs font-mono font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
-                    {summary.marginPct}%
+                  ) : undefined,
+                subLeft: `${summary.completedOrders} ${t('accountingPage.completedOrdersUnit')}`,
+              },
+              {
+                key: 'cogs',
+                label: t('accountingPage.colCogs'),
+                value: formatCurrency(summary.cogs),
+                topRight: (
+                  <span className="text-3xs font-mono text-sushi-text-dim">
+                    BOM
                   </span>
-                )}
-              </div>
-
-              <div
-                className={`mt-2 text-lg sm:text-2xl font-semibold font-mono tracking-tight ${
-                  summary.grossProfit >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                }`}
-              >
-                {formatCurrency(summary.grossProfit)}
-              </div>
-
-              <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-sushi-text-dim">
-                <span>{t('accountingPage.grossMarginLabel')}</span>
-                <span className="text-sushi-text-muted">
-                  {summary.marginPct !== null ? `${summary.marginPct}%` : '—'}
-                </span>
-              </div>
-            </div>
-
-            {/* Metric 4: Shipping & AOV */}
-            <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-                  PHÍ SHIP & AOV
-                </span>
-              </div>
-
-              <div className="mt-2 text-lg sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-                {formatCurrency(summary.shippingRevenue)}
-              </div>
-
-              <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-sushi-text-dim">
-                <span>AOV: {formatCurrency(summary.avgOrderValue)}</span>
-                {summary.cancelledAfterPrepCost > 0 && (
-                  <Tooltip title={t('accountingPage.cancelledWasteTooltip')}>
-                    <span className="text-rose-400">
-                      -{formatCurrency(summary.cancelledAfterPrepCost)}
+                ),
+                subLeft: 'Food Cost',
+                subRight: (
+                  <span className="text-sushi-text-muted font-medium">
+                    {foodCostPct !== null ? `${foodCostPct}%` : '0%'}
+                  </span>
+                ),
+              },
+              {
+                key: 'gross-profit',
+                label: t('accountingPage.kpiGrossProfit'),
+                value: formatCurrency(summary.grossProfit),
+                valueClassName:
+                  summary.grossProfit >= 0
+                    ? 'text-emerald-400'
+                    : 'text-rose-400',
+                topRight:
+                  summary.marginPct !== null ? (
+                    <span className="text-3xs font-mono font-medium px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-400">
+                      {summary.marginPct}%
                     </span>
-                  </Tooltip>
-                )}
-              </div>
-            </div>
-          </div>
+                  ) : undefined,
+                subLeft: t('accountingPage.grossMarginLabel'),
+                subRight: (
+                  <span className="text-sushi-text-muted">
+                    {summary.marginPct !== null ? `${summary.marginPct}%` : '—'}
+                  </span>
+                ),
+              },
+              {
+                key: 'shipping-aov',
+                label: 'PHÍ SHIP & AOV',
+                value: formatCurrency(summary.shippingRevenue),
+                subLeft: `AOV: ${formatCurrency(summary.avgOrderValue)}`,
+                subRight:
+                  summary.cancelledAfterPrepCost > 0 ? (
+                    <Tooltip title={t('accountingPage.cancelledWasteTooltip')}>
+                      <span className="text-rose-400">
+                        -{formatCurrency(summary.cancelledAfterPrepCost)}
+                      </span>
+                    </Tooltip>
+                  ) : undefined,
+              },
+            ]}
+          />
 
           {/* 4. Daily Revenue vs COGS Chart */}
           {report && report.daily.length > 0 && (
-            <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-              <div className="px-4 py-3 border-b border-sushi-border flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-                    {t('accountingPage.dailyChartTitle')}
-                  </h3>
-                </div>
+            <SushiDataPanel
+              toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              toolbar={
+                <>
+                  <div>
+                    <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                      {t('accountingPage.dailyChartTitle')}
+                    </h3>
+                  </div>
 
-                <div className="flex items-center gap-4 text-2xs font-mono text-sushi-text-muted">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-xs bg-sushi-text inline-block" />
-                    <span>{t('accountingPage.colNetRevenue')}</span>
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-xs bg-zinc-600 inline-block" />
-                    <span>{t('accountingPage.colCogs')}</span>
-                  </span>
-                </div>
-              </div>
+                  <div className="flex items-center gap-4 text-2xs font-mono text-sushi-text-muted">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-xs bg-sushi-text inline-block" />
+                      <span>{t('accountingPage.colNetRevenue')}</span>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-2 h-2 rounded-xs bg-zinc-600 inline-block" />
+                      <span>{t('accountingPage.colCogs')}</span>
+                    </span>
+                  </div>
+                </>
+              }
+            >
 
               <div className="p-4 overflow-x-auto">
                 <div
@@ -705,21 +680,26 @@ export function AccountingReportsView() {
                   })}
                 </div>
               </div>
-            </div>
+            </SushiDataPanel>
           )}
 
           {/* 5. Two-Column Split: Top Products & Branch / Order Reconciliation */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
             {/* Left (7 cols): Top Products by Revenue (Flush Editorial List) */}
-            <div className="lg:col-span-7 rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
-              <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-                  {t('accountingPage.topProductsTitle')}
-                </h3>
-                <span className="text-2xs font-mono text-sushi-text-dim">
-                  TOP {report?.topProducts.length ?? 0}
-                </span>
-              </div>
+            <SushiDataPanel
+              className="lg:col-span-7 flex flex-col"
+              toolbarClassName="flex items-center justify-between"
+              toolbar={
+                <>
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                    {t('accountingPage.topProductsTitle')}
+                  </h3>
+                  <span className="text-2xs font-mono text-sushi-text-dim">
+                    TOP {report?.topProducts.length ?? 0}
+                  </span>
+                </>
+              }
+            >
 
               {!report?.topProducts || report.topProducts.length === 0 ? (
                 <SushiEmptyState
@@ -769,17 +749,18 @@ export function AccountingReportsView() {
                   })}
                 </div>
               )}
-            </div>
+            </SushiDataPanel>
 
             {/* Right (5 cols): Branch P&L & Order Status Reconciliation */}
             <div className="lg:col-span-5 space-y-4">
               {report && report.byBranch.length > 0 && (
-                <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-                  <div className="px-4 py-3 border-b border-sushi-border">
+                <SushiDataPanel
+                  toolbar={
                     <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
                       {t('accountingPage.byBranchTitle')}
                     </h3>
-                  </div>
+                  }
+                >
 
                   <div className="divide-y divide-sushi-border/60">
                     {report.byBranch.map((b) => {
@@ -827,16 +808,17 @@ export function AccountingReportsView() {
                       );
                     })}
                   </div>
-                </div>
+                </SushiDataPanel>
               )}
 
               {/* Reconciliation Summary */}
-              <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-                <div className="px-4 py-3 border-b border-sushi-border">
+              <SushiDataPanel
+                toolbar={
                   <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
                     {t('accountingPage.reconciliationSummaryTitle')}
                   </h3>
-                </div>
+                }
+              >
 
                 <div className="divide-y divide-sushi-border/60 text-xs px-4">
                   <div className="py-2.5 flex items-center justify-between">
@@ -897,20 +879,24 @@ export function AccountingReportsView() {
                     </div>
                   )}
                 </div>
-              </div>
+              </SushiDataPanel>
             </div>
           </div>
 
           {/* 6. Daily P&L Ledger Table */}
-          <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-            <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-                {t('accountingPage.dailyLedgerTitle')}
-              </h3>
-              <span className="text-2xs font-mono text-sushi-text-dim">
-                {dailyList.length} {t('accountingPage.daysUnit')}
-              </span>
-            </div>
+          <SushiDataPanel
+            toolbarClassName="flex items-center justify-between"
+            toolbar={
+              <>
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                  {t('accountingPage.dailyLedgerTitle')}
+                </h3>
+                <span className="text-2xs font-mono text-sushi-text-dim">
+                  {dailyList.length} {t('accountingPage.daysUnit')}
+                </span>
+              </>
+            }
+          >
 
             {/* Mobile Flush List (< md) */}
             <div className="md:hidden">
@@ -982,9 +968,29 @@ export function AccountingReportsView() {
                 scroll={{ x: 'max-content' }}
               />
             </div>
-          </div>
+          </SushiDataPanel>
         </>
       ) : null}
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleExportExcel}
+        saveLabel="Xuất Excel Báo Cáo"
+        icon={<FileXls size={16} weight="bold" />}
+        disabled={!report}
+        extra={
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            disabled={!report}
+            className="h-9 rounded-xl px-3 bg-zinc-800/80 border border-zinc-700 text-sushi-text hover:text-white disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <DownloadSimple size={15} />
+            <span>Xuất CSV</span>
+          </button>
+        }
+      />
 
       <OrderDateFilterDrawer
         open={isDateDrawerOpen}

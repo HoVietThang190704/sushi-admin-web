@@ -129,12 +129,27 @@ input:-webkit-autofill:active {
   background: #181a1f !important;
 }
 
+.ant-table-wrapper .ant-table-pagination.ant-pagination {
+  margin: 0 !important;
+  padding: 12px 16px !important;
+  border-top: 1px solid #1e2026 !important;
+}
+
 /* =============================================================================
    Sushi Admin Sidebar Custom Styling (Architectural Precision)
    ============================================================================= */
 .sushi-admin-menu.ant-menu {
   background: transparent !important;
   border-inline-end: none !important;
+}
+
+.sushi-admin-menu .ant-menu-item-group-title {
+  padding: 12px 16px 4px !important;
+  line-height: 1.2 !important;
+}
+
+.sushi-admin-menu .ant-menu-item-group:first-child .ant-menu-item-group-title {
+  padding-top: 2px !important;
 }
 
 .sushi-admin-menu .ant-menu-item,
@@ -375,4 +390,13 @@ input:-webkit-autofill:active {
   nav[aria-label="Mobile navigation"] * {
     transition: none !important;
   }
+}
+
+.sushi-no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.sushi-no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

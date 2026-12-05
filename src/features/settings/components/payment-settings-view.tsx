@@ -7,7 +7,8 @@ import {
   Input,
   Switch,
   Button,
-  SushiButton,
+  SushiSaveBar,
+  SushiSectionCard,
   App,
   QrCode,
   Trash,
@@ -103,7 +104,7 @@ export function PaymentSettingsView() {
   };
 
   return (
-    <div className="space-y-5 max-w-4xl">
+    <div className="space-y-5 max-w-4xl md:pb-20">
       <Form
         form={form}
         layout="vertical"
@@ -113,15 +114,11 @@ export function PaymentSettingsView() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
           {/* Khối Ảnh mã QR: Trên Mobile hiển thị ĐẦU TIÊN (order-1), Trên Desktop hiển thị CỘT PHẢI (md:order-2 md:col-span-5) */}
           <div className="order-1 md:order-2 md:col-span-5 space-y-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-3.5">
-              <div className="flex items-center justify-between pb-3 border-b border-sushi-border/60">
-                <div className="flex items-center gap-2">
-                  <QrCode size={18} className="text-sushi-gold" />
-                  <span className="font-semibold text-sm text-sushi-text">
-                    {t('paymentSettingsPage.qrSectionTitle')}
-                  </span>
-                </div>
-                {qrPreviewUrl && (
+            <SushiSectionCard
+              icon={<QrCode size={18} />}
+              title={t('paymentSettingsPage.qrSectionTitle')}
+              headerRight={
+                qrPreviewUrl ? (
                   <button
                     type="button"
                     onClick={handleRemoveQr}
@@ -130,8 +127,10 @@ export function PaymentSettingsView() {
                     <Trash size={13} />
                     <span>{t('paymentSettingsPage.removeQrBtn')}</span>
                   </button>
-                )}
-              </div>
+                ) : undefined
+              }
+              className="space-y-3.5"
+            >
 
               <input
                 type="file"
@@ -191,21 +190,19 @@ export function PaymentSettingsView() {
               <p className="text-2xs text-sushi-text-dim leading-relaxed">
                 💡 {t('paymentSettingsPage.qrTip')}
               </p>
-            </div>
+            </SushiSectionCard>
           </div>
 
           {/* Khối Thông tin ngân hàng: Trên Mobile hiển thị THỨ HAI (order-2), Trên Desktop hiển thị CỘT TRÁI (md:order-1 md:col-span-7) */}
           <div className="order-2 md:order-1 md:col-span-7 space-y-4">
-            <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-              <div className="flex items-center justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                <div className="flex items-center gap-2 min-w-0">
-                  <Bank size={18} className="text-sushi-gold shrink-0" />
-                  <span className="font-semibold text-sm text-sushi-text truncate">
-                    {t('paymentSettingsPage.bankSectionTitle')}
-                  </span>
-                </div>
+            <SushiSectionCard
+              icon={<Bank size={18} />}
+              title={t('paymentSettingsPage.bankSectionTitle')}
+              headerRight={
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-2xs text-sushi-text-muted hidden sm:inline">{t('paymentSettingsPage.enableTransferLabel')}</span>
+                  <span className="text-2xs text-sushi-text-muted hidden sm:inline">
+                    {t('paymentSettingsPage.enableTransferLabel')}
+                  </span>
                   <Form.Item name="isActive" valuePropName="checked" noStyle>
                     <Switch
                       checkedChildren={t('paymentSettingsPage.switchOn')}
@@ -214,7 +211,8 @@ export function PaymentSettingsView() {
                     />
                   </Form.Item>
                 </div>
-              </div>
+              }
+            >
 
               <Form.Item
                 name="bankName"
@@ -281,22 +279,17 @@ export function PaymentSettingsView() {
                   className="rounded-xl"
                 />
               </Form.Item>
-            </div>
+            </SushiSectionCard>
           </div>
         </div>
 
-        {/* Nút lưu: Trên mobile rộng 100%, trên desktop rộng gọn */}
-        <div className="pt-3">
-          <SushiButton
-            type="primary"
-            htmlType="submit"
-            loading={updateMutation.isPending}
-            icon={<Check size={18} weight="bold" />}
-            className="w-full sm:w-auto h-12 sm:h-11 px-8 rounded-xl text-sm flex items-center justify-center gap-2"
-          >
-            {t('paymentSettingsPage.saveBtn')}
-          </SushiButton>
-        </div>
+        {/* Thanh Save Bar nổi trên Desktop (kèm Ctrl+S) & nút Lưu trên Mobile */}
+        <SushiSaveBar
+          onSave={() => form.submit()}
+          saveLabel={t('paymentSettingsPage.saveBtn')}
+          loading={updateMutation.isPending}
+          icon={<Check size={17} weight="bold" />}
+        />
       </Form>
     </div>
   );

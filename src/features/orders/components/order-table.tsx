@@ -541,6 +541,7 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
           columns={columns}
           rowKey="id"
           loading={isLoading}
+          scroll={{ x: 'max-content' }}
           onRow={(record) => ({
             onClick: () => setSelectedOrder(record),
             className: 'cursor-pointer hover:bg-zinc-900/60 transition-colors',

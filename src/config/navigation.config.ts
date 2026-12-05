@@ -10,7 +10,9 @@ import {
   QrCode,
   Gear,
   Storefront,
-  Database,
+  Warehouse,
+  Buildings,
+  IdentificationBadge,
   Users,
 } from '@/components/ui';
 import { TranslationKey } from '@/lib/i18n';
@@ -32,6 +34,7 @@ export interface NavItem {
   key: string;
   path?: string;
   labelKey: TranslationKey;
+  groupKey?: TranslationKey;
   roles?: readonly UserRole[];
   icon: React.ComponentType<{
     size?: number;
@@ -49,31 +52,55 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  // 1. Vận hành bán hàng
   {
     key: 'overview',
     path: '/dashboard',
     labelKey: 'dashboard.overview',
+    groupKey: 'dashboard.navGroupSales',
     icon: ChartBar,
     exact: true,
+  },
+  {
+    key: 'orders',
+    path: '/dashboard/orders',
+    labelKey: 'dashboard.orders',
+    groupKey: 'dashboard.navGroupSales',
+    icon: Package,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'],
+  },
+  {
+    key: 'customers',
+    path: '/dashboard/customers',
+    labelKey: 'dashboard.customers',
+    groupKey: 'dashboard.navGroupSales',
+    icon: Users,
+    hideInBottomNav: true,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER'],
+  },
+
+  // 2. Thực đơn & Kho bếp
+  {
+    key: 'products',
+    path: '/dashboard/products',
+    labelKey: 'dashboard.menuProducts',
+    groupKey: 'dashboard.navGroupCatalog',
+    icon: ForkKnife,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   },
   {
     key: 'categories',
     path: '/dashboard/categories',
     labelKey: 'dashboard.menuCategories',
+    groupKey: 'dashboard.navGroupCatalog',
     icon: SquaresFour,
-    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
-  },
-  {
-    key: 'products',
-    path: '/dashboard/products',
-    labelKey: 'dashboard.menuProducts',
-    icon: ForkKnife,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   },
   {
     key: 'inventory',
     path: '/dashboard/inventory',
     labelKey: 'dashboard.menuInventory',
+    groupKey: 'dashboard.navGroupCatalog',
     icon: CookingPot,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'KITCHEN_STAFF'],
   },
@@ -81,52 +108,46 @@ export const NAV_ITEMS: readonly NavItem[] = [
     key: 'warehouses',
     path: '/dashboard/warehouses',
     labelKey: 'dashboard.warehouses',
-    icon: Database,
+    groupKey: 'dashboard.navGroupCatalog',
+    icon: Warehouse,
     hideInBottomNav: true,
     roles: ['SUPER_ADMIN'],
   },
-  {
-    key: 'branches',
-    path: '/dashboard/branches',
-    labelKey: 'dashboard.branches',
-    icon: Storefront,
-    hideInBottomNav: true,
-    roles: ['SUPER_ADMIN'],
-  },
-  {
-    key: 'staff',
-    path: '/dashboard/staff',
-    labelKey: 'dashboard.staff',
-    icon: Users,
-    hideInBottomNav: true,
-    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
-  },
-  {
-    key: 'customers',
-    path: '/dashboard/customers',
-    labelKey: 'dashboard.customers',
-    icon: Users,
-    hideInBottomNav: true,
-    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER'],
-  },
-  {
-    key: 'orders',
-    path: '/dashboard/orders',
-    labelKey: 'dashboard.orders',
-    icon: Package,
-    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'],
-  },
+
+  // 3. Quản trị & Báo cáo
   {
     key: 'reports',
     path: '/dashboard/reports',
     labelKey: 'dashboard.accountingReports',
+    groupKey: 'dashboard.navGroupAdmin',
     icon: Receipt,
     hideInBottomNav: true,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   },
   {
+    key: 'staff',
+    path: '/dashboard/staff',
+    labelKey: 'dashboard.staff',
+    groupKey: 'dashboard.navGroupAdmin',
+    icon: IdentificationBadge,
+    hideInBottomNav: true,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
+  },
+  {
+    key: 'branches',
+    path: '/dashboard/branches',
+    labelKey: 'dashboard.branches',
+    groupKey: 'dashboard.navGroupAdmin',
+    icon: Buildings,
+    hideInBottomNav: true,
+    roles: ['SUPER_ADMIN'],
+  },
+
+  // 4. Hệ thống
+  {
     key: 'settings',
     labelKey: 'dashboard.settingsGroup',
+    groupKey: 'dashboard.navGroupSystem',
     icon: Gear,
     hideInBottomNav: true,
     roles: ['SUPER_ADMIN'],

@@ -3,8 +3,9 @@
 import React, { useState, useMemo } from 'react';
 import {
   SushiPageHeader,
-  SushiButton,
+  SushiDataPanel,
   SushiFloatingButton,
+  SushiSaveBar,
   Button,
   Input,
   Tabs,
@@ -137,8 +138,7 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
+      <SushiPageHeader
           title={t('ordersPage.title')}
           subtitle={t('ordersPage.subtitle')}
           extra={
@@ -190,20 +190,10 @@ export default function OrdersPage() {
                   />
                   <span className="hidden sm:inline">{t('ordersPage.refresh')}</span>
                 </button>
-
-                <SushiButton
-                  type="primary"
-                  icon={<PhoneCall size={15} weight="fill" />}
-                  onClick={() => setIsCreateStaffOrderModalOpen(true)}
-                  className="!hidden md:!inline-flex h-9 rounded-lg px-3.5 text-xs font-semibold items-center justify-center shrink-0"
-                >
-                  {t('ordersPage.createOrderBtn')}
-                </SushiButton>
               </div>
             </div>
           }
-        />
-      </div>
+      />
 
       {hasDateFilter && (
         <div className="flex items-center gap-2 text-2xs font-mono bg-sushi-surface text-sushi-text border border-sushi-border px-3 py-1.5 rounded-lg w-fit">
@@ -231,44 +221,50 @@ export default function OrdersPage() {
         </div>
       )}
 
-      <div className="bg-sushi-card border border-sushi-border rounded-xl p-3 sm:p-4">
-        <Tabs
-          activeKey={activeTab}
-          onChange={(key) => {
-            setActiveTab(key);
-            setPage(1);
-          }}
-          items={tabItems}
-          className="mb-2"
-        />
-
-        <OrderTable orders={filteredOrders} isLoading={isLoading} />
-
-        {totalPages > 1 && (
-          <div className="flex items-center justify-between pt-3 mt-3 border-t border-sushi-border text-xs text-sushi-text-muted">
-            <span className="font-mono text-2xs">
-              {t('ordersPage.pageLabel')} {page}/{totalPages} ({totalOrders}{' '}
-              {t('ordersPage.ordersUnit')})
-            </span>
-            <div className="flex gap-1.5">
-              <Button
-                size="small"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-              >
-                {t('ordersPage.prevPage')}
-              </Button>
-              <Button
-                size="small"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-              >
-                {t('ordersPage.nextPage')}
-              </Button>
+      <SushiDataPanel
+        toolbarClassName="pt-2 pb-0"
+        toolbar={
+          <Tabs
+            activeKey={activeTab}
+            onChange={(key) => {
+              setActiveTab(key);
+              setPage(1);
+            }}
+            items={tabItems}
+            className="mb-0"
+          />
+        }
+        footer={
+          totalPages > 1 ? (
+            <div className="flex items-center justify-between text-xs text-sushi-text-muted">
+              <span className="font-mono text-2xs">
+                {t('ordersPage.pageLabel')} {page}/{totalPages} ({totalOrders}{' '}
+                {t('ordersPage.ordersUnit')})
+              </span>
+              <div className="flex gap-1.5">
+                <Button
+                  size="small"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                >
+                  {t('ordersPage.prevPage')}
+                </Button>
+                <Button
+                  size="small"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                >
+                  {t('ordersPage.nextPage')}
+                </Button>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          ) : undefined
+        }
+      >
+        <div className="p-3 md:p-0">
+          <OrderTable orders={filteredOrders} isLoading={isLoading} />
+        </div>
+      </SushiDataPanel>
 
       <OrderDateFilterDrawer
         open={isFilterDrawerOpen}
@@ -288,6 +284,14 @@ export default function OrdersPage() {
       <SushiFloatingButton
         onClick={() => setIsCreateStaffOrderModalOpen(true)}
         ariaLabel={t('ordersPage.createOrderBtn')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={() => setIsCreateStaffOrderModalOpen(true)}
+        saveLabel={t('ordersPage.createOrderBtn')}
+        icon={<PhoneCall size={15} weight="fill" />}
       />
 
       <CreateStaffOrderModal

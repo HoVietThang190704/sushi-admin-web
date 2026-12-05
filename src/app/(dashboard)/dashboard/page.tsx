@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import {
   SushiPageHeader,
+  SushiDataPanel,
   SquaresFour,
   ForkKnife,
   Package,
@@ -64,19 +65,19 @@ export default function DashboardOverviewPage() {
   return (
     <div className="space-y-4 sm:space-y-5">
       {/* 1. Header */}
-      <div className="pb-3 border-b border-sushi-border flex items-center justify-between gap-3">
-        <SushiPageHeader
-          title={t('dashboard.overviewTitle')}
-          subtitle={t('dashboard.overviewSubtitle')}
-        />
-        <Link
-          href="/dashboard/reports"
-          className="h-8 px-3 rounded-lg bg-sushi-surface border border-sushi-border hover:border-zinc-600 text-xs font-medium text-sushi-text inline-flex items-center gap-1.5 shrink-0 transition-colors"
-        >
-          <ChartBar size={14} className="text-sushi-text-muted" />
-          <span>{t('dashboard.accountingReports')}</span>
-        </Link>
-      </div>
+      <SushiPageHeader
+        title={t('dashboard.overviewTitle')}
+        subtitle={t('dashboard.overviewSubtitle')}
+        extra={
+          <Link
+            href="/dashboard/reports"
+            className="h-8 px-3 rounded-lg bg-sushi-surface border border-sushi-border hover:border-zinc-600 text-xs font-medium text-sushi-text inline-flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            <ChartBar size={14} className="text-sushi-text-muted" />
+            <span>{t('dashboard.accountingReports')}</span>
+          </Link>
+        }
+      />
 
       {/* 2. Architectural Metric Ledger Grid (1px Divided) */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
@@ -163,15 +164,19 @@ export default function DashboardOverviewPage() {
       </div>
 
       {/* 3. Operations Quick-Access Strip */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="px-4 py-2.5 border-b border-sushi-border flex items-center justify-between">
-          <h2 className="text-2xs font-mono font-semibold uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.actionHubTitle')}
-          </h2>
-          <span className="text-2xs font-mono text-sushi-text-dim hidden sm:inline">
-            {t('dashboard.actionHubSubtitle')}
-          </span>
-        </div>
+      <SushiDataPanel
+        toolbarClassName="py-2.5 flex items-center justify-between"
+        toolbar={
+          <>
+            <h2 className="text-2xs font-mono font-semibold uppercase tracking-wider text-sushi-text-muted">
+              {t('dashboard.actionHubTitle')}
+            </h2>
+            <span className="text-2xs font-mono text-sushi-text-dim hidden sm:inline">
+              {t('dashboard.actionHubSubtitle')}
+            </span>
+          </>
+        }
+      >
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border">
           {[
@@ -244,26 +249,31 @@ export default function DashboardOverviewPage() {
             );
           })}
         </div>
-      </div>
+      </SushiDataPanel>
 
       {/* 4. Live Operational Split: Recent Orders Pipeline & Low-Stock Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left (7 cols): Recent Orders & Kitchen Status Pipeline */}
-        <div className="lg:col-span-7 rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-                ĐƠN HÀNG GẦN ĐÂY & TIẾN ĐỘ BẾP
-              </h3>
-            </div>
-            <Link
-              href="/dashboard/orders"
-              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>Xem tất cả đơn</span>
-              <ArrowRight size={11} />
-            </Link>
-          </div>
+        <SushiDataPanel
+          className="lg:col-span-7 flex flex-col"
+          toolbarClassName="flex items-center justify-between"
+          toolbar={
+            <>
+              <div className="flex items-center gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                  ĐƠN HÀNG GẦN ĐÂY & TIẾN ĐỘ BẾP
+                </h3>
+              </div>
+              <Link
+                href="/dashboard/orders"
+                className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <span>Xem tất cả đơn</span>
+                <ArrowRight size={11} />
+              </Link>
+            </>
+          }
+        >
 
           {/* Pipeline Mini Counters */}
           <div className="grid grid-cols-4 gap-px bg-sushi-border border-b border-sushi-border text-center">
@@ -347,22 +357,27 @@ export default function DashboardOverviewPage() {
               ))}
             </div>
           )}
-        </div>
+        </SushiDataPanel>
 
         {/* Right (5 cols): Low / Out-of-Stock Inventory Alerts */}
-        <div className="lg:col-span-5 rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-              CẢNH BÁO TỒN KHO CẦN NHẬP
-            </h3>
-            <Link
-              href="/dashboard/inventory"
-              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>Kiểm kho</span>
-              <ArrowRight size={11} />
-            </Link>
-          </div>
+        <SushiDataPanel
+          className="lg:col-span-5 flex flex-col"
+          toolbarClassName="flex items-center justify-between"
+          toolbar={
+            <>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                CẢNH BÁO TỒN KHO CẦN NHẬP
+              </h3>
+              <Link
+                href="/dashboard/inventory"
+                className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <span>Kiểm kho</span>
+                <ArrowRight size={11} />
+              </Link>
+            </>
+          }
+        >
 
           {alerts.length === 0 ? (
             <div className="flex-1 py-10 px-4 flex flex-col items-center justify-center text-center gap-2">
@@ -424,25 +439,30 @@ export default function DashboardOverviewPage() {
               })}
             </div>
           )}
-        </div>
+        </SushiDataPanel>
       </div>
 
       {/* 5. Two-Column Catalog Snapshot (Pure Typographic Ledger — No Thumbnails) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Recent Categories */}
-        <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-              {t('dashboard.recentCategoriesTitle')}
-            </h3>
-            <Link
-              href="/dashboard/categories"
-              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>{t('dashboard.viewAllCategories')}</span>
-              <ArrowRight size={11} />
-            </Link>
-          </div>
+        <SushiDataPanel
+          className="flex flex-col"
+          toolbarClassName="flex items-center justify-between"
+          toolbar={
+            <>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                {t('dashboard.recentCategoriesTitle')}
+              </h3>
+              <Link
+                href="/dashboard/categories"
+                className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <span>{t('dashboard.viewAllCategories')}</span>
+                <ArrowRight size={11} />
+              </Link>
+            </>
+          }
+        >
 
           {categories.length === 0 ? (
             <div className="py-10 text-center text-xs text-sushi-text-dim">
@@ -471,22 +491,27 @@ export default function DashboardOverviewPage() {
               ))}
             </div>
           )}
-        </div>
+        </SushiDataPanel>
 
         {/* Recent Products (Clean Typographic Row without Image Thumbnail) */}
-        <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden flex flex-col">
-          <div className="px-4 py-3 border-b border-sushi-border flex items-center justify-between">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
-              {t('dashboard.recentProductsTitle')}
-            </h3>
-            <Link
-              href="/dashboard/products"
-              className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
-            >
-              <span>{t('dashboard.viewAllProducts')}</span>
-              <ArrowRight size={11} />
-            </Link>
-          </div>
+        <SushiDataPanel
+          className="flex flex-col"
+          toolbarClassName="flex items-center justify-between"
+          toolbar={
+            <>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+                {t('dashboard.recentProductsTitle')}
+              </h3>
+              <Link
+                href="/dashboard/products"
+                className="text-2xs font-mono text-sushi-text-muted hover:text-white flex items-center gap-1 transition-colors"
+              >
+                <span>{t('dashboard.viewAllProducts')}</span>
+                <ArrowRight size={11} />
+              </Link>
+            </>
+          }
+        >
 
           {products.length === 0 ? (
             <div className="py-10 text-center text-xs text-sushi-text-dim">
@@ -537,7 +562,7 @@ export default function DashboardOverviewPage() {
               ))}
             </div>
           )}
-        </div>
+        </SushiDataPanel>
       </div>
     </div>
   );

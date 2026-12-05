@@ -5,14 +5,16 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
   SushiPageHeader,
+  SushiDataPanel,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
   SushiEmptyState,
   ResponsiveModalDrawer,
+  SushiModalFooter,
   Form,
   Input,
   InputNumber,
@@ -21,7 +23,6 @@ import {
   Space,
   Tag,
   App,
-  Card,
   Row,
   Col,
   Truck,
@@ -287,57 +288,46 @@ export function ShippingManagementView() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('shippingPage.title')}
-          subtitle={t('shippingPage.subtitle')}
-          extra={
-            <div className="flex items-center gap-2">
-              <Link href="/dashboard/branches">
-                <Button
-                  icon={<Storefront size={15} />}
-                  className="rounded-lg h-9 px-3 text-xs font-medium"
-                >
-                  {t('branchesPage.manageBtn')}
-                </Button>
-              </Link>
-              <div className="hidden md:block">
-                <SushiButton
-                  type="primary"
-                  icon={<Plus size={15} weight="bold" />}
-                  onClick={handleOpenCreate}
-                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-                >
-                  {t('shippingPage.addRuleButton')}
-                </SushiButton>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <SushiPageHeader
+        title={t('shippingPage.title')}
+        subtitle={t('shippingPage.subtitle')}
+        extra={
+          <Link href="/dashboard/branches">
+            <Button
+              icon={<Storefront size={15} />}
+              className="rounded-lg h-9 px-3 text-xs font-medium"
+            >
+              {t('branchesPage.manageBtn')}
+            </Button>
+          </Link>
+        }
+      />
 
-      {/* Desktop Table (>= md) */}
-      <div className="hidden md:block rounded-xl border border-sushi-border bg-sushi-card overflow-hidden">
-        <Table
-          dataSource={rules}
-          columns={columns}
-          rowKey="id"
-          loading={loadingRules || loadingBranches}
-          pagination={{ pageSize: 15 }}
-          locale={{
-            emptyText: (
-              <SushiEmptyState
-                icon={<Truck size={20} />}
-                title={t('shippingPage.emptyTitle')}
-                description={t('shippingPage.emptyDescDesktop')}
-              />
-            ),
-          }}
-        />
-      </div>
+      <SushiDataPanel>
+        {/* Desktop Table (>= md) */}
+        <div className="hidden md:block">
+          <Table
+            dataSource={rules}
+            columns={columns}
+            rowKey="id"
+            loading={loadingRules || loadingBranches}
+            scroll={{ x: 'max-content' }}
+            pagination={{ pageSize: 15 }}
+            locale={{
+              emptyText: (
+                <SushiEmptyState
+                  icon={<Truck size={20} />}
+                  title={t('shippingPage.emptyTitle')}
+                  description={t('shippingPage.emptyDescDesktop')}
+                />
+              ),
+            }}
+          />
+        </div>
 
-      {/* Danh sách Dạng Card chuẩn dùng chung SushiMobileCardList (< md) */}
-      <SushiMobileCardList
+        {/* Danh sách Dạng Card chuẩn dùng chung SushiMobileCardList (< md) */}
+        <div className="p-3 md:hidden">
+          <SushiMobileCardList
         items={rules}
         pageSize={10}
         loading={loadingRules || loadingBranches}
@@ -405,11 +395,21 @@ export function ShippingManagementView() {
           </SushiCardItem>
         )}
       />
+      </div>
+      </SushiDataPanel>
 
       {/* Nút Floating Action Button trên Mobile */}
       <SushiFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('shippingPage.addRuleButton')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('shippingPage.addRuleButton')}
+        icon={<Plus size={15} weight="bold" />}
       />
 
       {/* Modal / Bottom Sheet Thêm / Sửa */}
@@ -427,22 +427,13 @@ export function ShippingManagementView() {
         }
         onClose={() => setIsModalOpen(false)}
         footer={
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-            <Button
-              onClick={() => setIsModalOpen(false)}
-              className="w-full sm:w-auto h-10 sm:h-auto rounded-xl"
-            >
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="primary"
-              onClick={handleSubmit}
-              loading={upsertMutation.isPending}
-              className="w-full sm:w-auto h-10 sm:h-auto rounded-xl font-semibold"
-            >
-              {t('shippingPage.saveConfig')}
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={() => setIsModalOpen(false)}
+            onSubmit={handleSubmit}
+            cancelText={t('common.cancel')}
+            submitText={t('shippingPage.saveConfig')}
+            loading={upsertMutation.isPending}
+          />
         }
         className="[&_.ant-modal-content]:bg-sushi-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-sushi-border/80"
       >

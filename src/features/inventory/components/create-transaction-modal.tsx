@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { ResponsiveModalDrawer, Form, Input, InputNumber, Select, Button, Radio } from '@/components/ui';
+import { ResponsiveModalDrawer, SushiModalFooter, Form, Input, InputNumber, Select, Radio } from '@/components/ui';
 import { Ingredient, CreateTransactionInput, TransactionType } from '../types';
 import { useWarehouses } from '../hooks/use-inventory';
 import { createTransactionSchemaFactory } from '../schemas/inventory.schema';
@@ -269,19 +269,14 @@ export function CreateTransactionModal({
         </Form.Item>
 
         <Form.Item style={{ marginBottom: 0, marginTop: 16 }}>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-            <Button onClick={onClose} className="w-full sm:w-auto h-10 sm:h-auto rounded-xl">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={submitting}
-              className={`w-full sm:w-auto h-10 sm:h-auto rounded-xl font-semibold ${transactionType === 'OUT' ? 'bg-amber-600 border-amber-600' : ''}`}
-            >
-              {transactionType === 'IN' ? t('dashboard.stockIn') : t('dashboard.stockOut')}
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={onClose}
+            cancelText={t('common.cancel')}
+            submitText={transactionType === 'IN' ? t('dashboard.stockIn') : t('dashboard.stockOut')}
+            submitHtmlType="submit"
+            loading={submitting}
+            submitClassName={transactionType === 'OUT' ? '!bg-amber-600 !border-amber-600' : ''}
+          />
         </Form.Item>
       </Form>
     </ResponsiveModalDrawer>

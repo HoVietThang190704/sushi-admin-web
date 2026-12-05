@@ -129,6 +129,9 @@ export {
   EyeSlash,
   User,
   Users,
+  IdentificationBadge,
+  Buildings,
+  Warehouse,
   Key,
   House,
   Storefront,
@@ -411,6 +414,7 @@ export interface SushiPageHeaderProps {
   title: string;
   subtitle?: string;
   extra?: React.ReactNode;
+  bordered?: boolean;
   subtitleClassName?: string;
   className?: string;
 }
@@ -419,12 +423,15 @@ export function SushiPageHeader({
   title,
   subtitle,
   extra,
+  bordered = true,
   subtitleClassName,
   className,
 }: SushiPageHeaderProps) {
   return (
     <div
-      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${className || ''}`}
+      className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${
+        bordered ? 'pb-3 border-b border-sushi-border' : ''
+      } ${className || ''}`}
     >
       <div className="min-w-0">
         <h1 className="text-base sm:text-xl font-semibold text-sushi-text tracking-tight leading-snug">
@@ -451,3 +458,29 @@ export { ResponsiveModalDrawer } from './responsive-modal-drawer';
 export type { ResponsiveModalDrawerProps } from './responsive-modal-drawer';
 export { SushiFloatingButton } from './sushi-floating-button';
 export type { SushiFloatingButtonProps } from './sushi-floating-button';
+export { SushiSaveBar } from './sushi-save-bar';
+export type { SushiSaveBarProps } from './sushi-save-bar';
+export {
+  SushiSectionCard,
+  SushiCmsItemRow,
+  CdnImageUploadCard,
+  CdnUrlUploadBox,
+  SettingRangeSlider,
+  SushiMetricGrid,
+  SushiExportButton,
+  SushiDataPanel,
+  SushiModalFooter,
+  isRenderableImageUrl,
+} from './cms-controls';
+export type {
+  SushiSectionCardProps,
+  SushiCmsItemRowProps,
+  CdnImageUploadCardProps,
+  CdnUrlUploadBoxProps,
+  SettingRangeSliderProps,
+  SushiMetricItem,
+  SushiMetricGridProps,
+  SushiExportButtonProps,
+  SushiDataPanelProps,
+  SushiModalFooterProps,
+} from './cms-controls';

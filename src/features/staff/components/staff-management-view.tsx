@@ -4,9 +4,10 @@ import React, { useState, useMemo } from 'react';
 import {
   Table,
   Button,
-  SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
   SushiPageHeader,
+  SushiDataPanel,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
@@ -17,7 +18,6 @@ import {
   Space,
   Tag,
   App,
-  Modal,
   Plus,
   PencilSimple,
   Key,
@@ -393,28 +393,14 @@ export function StaffManagementView() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('staffPage.title')}
-          subtitle={t('staffPage.subtitle')}
-          extra={
-            <div className="hidden md:block">
-              <SushiButton
-                type="primary"
-                icon={<Plus size={15} weight="bold" />}
-                onClick={handleOpenCreate}
-                className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-              >
-                {t('staffPage.addStaffBtn')}
-              </SushiButton>
-            </div>
-          }
-        />
-      </div>
+      <SushiPageHeader
+        title={t('staffPage.title')}
+        subtitle={t('staffPage.subtitle')}
+      />
 
       {/* Unified Panel: Filter Bar + Staff List / Table */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border">
+      <SushiDataPanel
+        toolbar={
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
             <Input
               prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim" />}
@@ -477,7 +463,8 @@ export function StaffManagementView() {
               ]}
             />
           </div>
-        </div>
+        }
+      >
 
         {/* Mobile View */}
         <div className="p-3 block lg:hidden">
@@ -583,29 +570,37 @@ export function StaffManagementView() {
         </div>
 
         {/* Desktop Table View */}
-        <div className="hidden lg:block">
+        <div className="hidden md:block">
           <Table
             columns={columns}
             dataSource={staffList}
             rowKey="id"
             loading={isLoading}
+            scroll={{ x: 'max-content' }}
             pagination={{
               current: page,
               pageSize: limit,
               total: totalItems,
               onChange: (p) => setPage(p),
               showSizeChanger: false,
-              className: 'p-4',
             }}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       {/* Mobile Floating Add Button */}
       <SushiFloatingButton
         icon={<Plus size={22} weight="bold" />}
         onClick={handleOpenCreate}
         aria-label={t('staffPage.addStaffBtn')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('staffPage.addStaffBtn')}
+        icon={<Plus size={15} weight="bold" />}
       />
 
       {/* 4. Modal / Drawer Tạo & Chỉnh Sửa Nhân Viên */}
@@ -733,9 +728,10 @@ export function StaffManagementView() {
         </Form>
       </ResponsiveModalDrawer>
 
-      {/* 5. Modal Thông Báo Mật Khẩu Tạm Thời (Chỉ hiển thị 1 lần) */}
-      <Modal
+      {/* 5. Modal / Drawer Thông Báo Mật Khẩu Tạm Thời (Chỉ hiển thị 1 lần) */}
+      <ResponsiveModalDrawer
         open={tempPasswordModal.open}
+        width={460}
         title={
           <div className="flex items-center space-x-2 text-emerald-400">
             <CheckCircle size={22} weight="fill" />
@@ -744,17 +740,18 @@ export function StaffManagementView() {
             </span>
           </div>
         }
-        onCancel={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
-        footer={[
-          <Button
-            key="close"
-            type="primary"
-            onClick={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
-            className="sushi-button-primary"
-          >
-            Đã Lưu Mật Khẩu
-          </Button>,
-        ]}
+        onClose={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
+        footer={
+          <div className="flex justify-end">
+            <Button
+              type="primary"
+              onClick={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
+              className="sushi-button-primary w-full sm:w-auto h-10 sm:h-auto rounded-xl"
+            >
+              Đã Lưu Mật Khẩu
+            </Button>
+          </div>
+        }
         destroyOnHidden
       >
         <div className="py-3 space-y-4">
@@ -781,7 +778,7 @@ export function StaffManagementView() {
             * Nhân viên sẽ được yêu cầu thiết lập mật khẩu mới ngay trong lần đầu tiên đăng nhập.
           </p>
         </div>
-      </Modal>
+      </ResponsiveModalDrawer>
     </div>
   );
 }
