@@ -1,36 +1,34 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import {
   Form,
   Input,
   Switch,
   Button,
-  SushiButton,
+  SushiSaveBar,
   App,
   Storefront,
   CheckCircle,
   WarningCircle,
-  Trash,
   ResponsiveModalDrawer,
   Tabs,
+  SushiSectionCard,
+  SushiCmsItemRow,
+  CdnImageUploadCard,
+  CdnUrlUploadBox,
+  SettingRangeSlider,
+  isRenderableImageUrl,
 } from '@/components/ui';
 import {
   PhoneCall,
   FloppyDisk,
   Images,
   Plus,
-  UploadSimple,
-  Spinner,
-  ArrowCounterClockwise,
-  LinkSimple,
-  PencilSimple,
   SquaresFour,
   Newspaper,
   BookOpenText,
   Palette,
-  DotsSixVertical,
   Sun,
   Moon,
 } from '@phosphor-icons/react';
@@ -48,6 +46,7 @@ import {
   FOOTER_COLOR_PRESETS,
   getJapanesePatternDataUri,
 } from '../utils/japanese-patterns';
+import { JapanesePatternSelector } from './japanese-pattern-selector';
 import { catalogApi } from '@/features/catalog/api/catalog.api';
 import { useTranslation } from '@/lib/i18n';
 
@@ -307,8 +306,8 @@ const STORE_BG_SCOPE_OPTIONS: Array<{
 }> = [
   {
     id: 'home_menu',
-    label: 'Trang chủ & Thực đơn (Khuyên dùng)',
-    desc: 'Áp dụng cho Trang chủ, Thực đơn & Chi tiết món; giữ trang Thanh toán tối giản dễ điền thông tin.',
+    label: 'Các trang chính (Khuyên dùng)',
+    desc: 'Áp dụng xuyên suốt Trang chủ, Thực đơn, Tra cứu đơn & Giỏ hàng; giữ trang Thanh toán tối giản dễ điền thông tin.',
   },
   {
     id: 'home',
@@ -1227,7 +1226,7 @@ export function StoreSettingsView() {
   };
 
   return (
-    <div className="space-y-4 max-w-4xl">
+    <div className="space-y-4 max-w-4xl md:pb-20">
       <input
         type="file"
         ref={fileInputRef}
@@ -1271,16 +1270,11 @@ export function StoreSettingsView() {
                 children: (
                   <div className="space-y-4 pt-1">
                     {/* Card 1: Trạng thái đặt hàng Storefront */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-3.5">
-                      <div className="flex items-center justify-between pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-center gap-2">
-                          <Storefront size={18} className="text-sushi-gold" />
-                          <span className="font-semibold text-sm text-sushi-text">
-                            {t('storeSettingsPage.storefrontSectionTitle')}
-                          </span>
-                        </div>
-
-                        {isOrderingEnabled ? (
+                    <SushiSectionCard
+                      icon={<Storefront size={18} />}
+                      title={t('storeSettingsPage.storefrontSectionTitle')}
+                      headerRight={
+                        isOrderingEnabled ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
                             <CheckCircle size={13} weight="fill" />
                             {t('storeSettingsPage.statusReceiving')}
@@ -1290,9 +1284,9 @@ export function StoreSettingsView() {
                             <WarningCircle size={13} weight="fill" />
                             {t('storeSettingsPage.statusCallOnly')}
                           </span>
-                        )}
-                      </div>
-
+                        )
+                      }
+                    >
                       <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-sushi-border/60">
                         <div className="space-y-1 min-w-0 pr-2">
                           <div className="text-sm font-semibold text-sushi-text">
@@ -1316,19 +1310,13 @@ export function StoreSettingsView() {
                           />
                         </Form.Item>
                       </div>
-                    </div>
+                    </SushiSectionCard>
 
                     {/* Card 2: Hotline nhận đơn */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-3.5">
-                      <div className="flex items-center justify-between pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-center gap-2">
-                          <PhoneCall size={18} className="text-sushi-gold" />
-                          <span className="font-semibold text-sm text-sushi-text">
-                            {t('storeSettingsPage.hotlineSectionTitle')}
-                          </span>
-                        </div>
-                      </div>
-
+                    <SushiSectionCard
+                      icon={<PhoneCall size={18} />}
+                      title={t('storeSettingsPage.hotlineSectionTitle')}
+                    >
                       <div className="space-y-2">
                         <Form.Item
                           name="contactPhone"
@@ -1366,7 +1354,7 @@ export function StoreSettingsView() {
                           {t('storeSettingsPage.hotlineHint')}
                         </p>
                       </div>
-                    </div>
+                    </SushiSectionCard>
                   </div>
                 ),
               },
@@ -1392,10 +1380,9 @@ export function StoreSettingsView() {
                         STORE_BG_SCOPE_OPTIONS.find(
                           (s) => s.id === backgroundConfig.scope,
                         ) || STORE_BG_SCOPE_OPTIONS[0];
-                      const isCustomStoreBgUrlValid =
-                        backgroundConfig.customBgImageUrl.startsWith('/') ||
-                        backgroundConfig.customBgImageUrl.startsWith('http://') ||
-                        backgroundConfig.customBgImageUrl.startsWith('https://');
+                      const isCustomStoreBgUrlValid = isRenderableImageUrl(
+                        backgroundConfig.customBgImageUrl,
+                      );
                       const previewStorePatternStyle =
                         backgroundConfig.patternPreset !== 'none' &&
                         backgroundConfig.patternPreset !== 'custom'
@@ -1407,48 +1394,19 @@ export function StoreSettingsView() {
                           : {};
 
                       return (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                            <div className="flex items-start gap-2.5">
-                              <Palette
-                                size={18}
-                                className="text-sushi-gold shrink-0 mt-0.5"
-                              />
-                              <div>
-                                <span className="font-semibold text-sm text-sushi-text block">
-                                  Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)
-                                </span>
-                                <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                                  Thêm ảnh nền không gian quán (Cloudinary CDN) hoặc hoa văn Nhật Bản chạy xuyên suốt cửa hàng, tự động phủ lớp bảo vệ chữ cho cả Chế độ Sáng & Tối.
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                              <Button
-                                size="small"
-                                onClick={handleRestoreDefaultStoreBg}
-                                className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                              >
-                                <ArrowCounterClockwise size={13} />
-                                <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                              </Button>
-                            </div>
-                          </div>
-
-                          <div
+                        <SushiSectionCard
+                          icon={<Palette size={18} />}
+                          title="Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)"
+                          description="Thêm ảnh nền không gian quán (Cloudinary CDN) hoặc hoa văn Nhật Bản chạy xuyên suốt cửa hàng, tự động phủ lớp bảo vệ chữ cho cả Chế độ Sáng & Tối."
+                          onRestoreDefault={handleRestoreDefaultStoreBg}
+                          restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                        >
+                          <SushiCmsItemRow
+                            badge="Nền Web"
+                            isEditing={isEditingStoreBg}
                             onClick={() => setIsEditingStoreBg(true)}
-                            className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 rounded-xl border transition-all cursor-pointer select-none ${
-                              isEditingStoreBg
-                                ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                : 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700 hover:bg-white/[0.02]'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                Nền Web
-                              </span>
-
+                            editLabel="Tùy chỉnh nền"
+                            thumbnail={
                               <div
                                 className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center bg-zinc-950"
                                 style={
@@ -1477,269 +1435,147 @@ export function StoreSettingsView() {
                                   {activeBgPatternInfo.japanese.slice(0, 2)}
                                 </span>
                               </div>
-
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center flex-wrap gap-1.5">
-                                  <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
-                                    {activeBgPatternInfo.name}
-                                  </span>
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
-                                    {activeBgPatternInfo.japanese}
-                                  </span>
-                                  {backgroundConfig.patternPreset !== 'none' && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
-                                      {activeScopeInfo.label.replace(
-                                        ' (Khuyên dùng)',
-                                        '',
-                                      )}
-                                    </span>
-                                  )}
-                                </div>
-                                <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                  {backgroundConfig.patternPreset === 'none'
-                                    ? 'Đang sử dụng nền trơn tối giản mặc định • Nhấn Tùy chỉnh để tải ảnh nền cửa hàng'
-                                    : backgroundConfig.patternPreset === 'custom'
-                                      ? `Lớp phủ bảo vệ chữ: ${backgroundConfig.overlayOpacity}% • Làm mờ: ${backgroundConfig.blurPx}px • Kiểu: ${backgroundConfig.imageSizing === 'repeat' ? 'Lặp vân (Repeat)' : 'Phủ khung (Cover)'}`
-                                      : `Độ nét hoa văn vàng kim: ${backgroundConfig.patternOpacity}% • Hiển thị: ${activeScopeInfo.label}`}
+                            }
+                            title={activeBgPatternInfo.name}
+                            titleBadges={
+                              <>
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+                                  {activeBgPatternInfo.japanese}
                                 </span>
-                              </div>
-                            </div>
-
-                            <div
-                              className="flex items-center justify-end shrink-0 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0"
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              <Button
-                                size="small"
-                                onClick={() => setIsEditingStoreBg(true)}
-                                className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                              >
-                                <PencilSimple size={13} />
-                                <span>Tùy chỉnh nền</span>
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
+                                {backgroundConfig.patternPreset !== 'none' && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
+                                    {activeScopeInfo.label.replace(
+                                      ' (Khuyên dùng)',
+                                      '',
+                                    )}
+                                  </span>
+                                )}
+                              </>
+                            }
+                            subtitle={
+                              backgroundConfig.patternPreset === 'none'
+                                ? 'Đang sử dụng nền trơn tối giản mặc định • Nhấn Tùy chỉnh để tải ảnh nền cửa hàng'
+                                : backgroundConfig.patternPreset === 'custom'
+                                  ? `Lớp phủ bảo vệ chữ: ${backgroundConfig.overlayOpacity}% • Làm mờ: ${backgroundConfig.blurPx}px • Kiểu: ${backgroundConfig.imageSizing === 'repeat' ? 'Lặp vân (Repeat)' : 'Phủ khung (Cover)'}`
+                                  : `Độ nét hoa văn vàng kim: ${backgroundConfig.patternOpacity}% • Hiển thị: ${activeScopeInfo.label}`
+                            }
+                          />
+                        </SushiSectionCard>
                       );
                     })()}
 
                     {/* Card 3: Quản lý Banner Trang Chủ */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-start gap-2.5">
-                          <Images
-                            size={18}
-                            className="text-sushi-gold shrink-0 mt-0.5"
-                          />
-                          <div>
-                            <span className="font-semibold text-sm text-sushi-text block">
-                              {t('storeSettingsPage.heroBannersTitle')}
-                            </span>
-                            <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                              {t('storeSettingsPage.heroBannersDesc')}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                          <Button
-                            size="small"
-                            onClick={handleRestoreDefaultBanners}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                          >
-                            <ArrowCounterClockwise size={13} />
-                            <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                          </Button>
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={handleAddBanner}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                          >
-                            <Plus size={13} weight="bold" />
-                            <span>{t('storeSettingsPage.addSlideBtn')}</span>
-                          </Button>
-                        </div>
-                      </div>
-
+                    <SushiSectionCard
+                      icon={<Images size={18} />}
+                      title={t('storeSettingsPage.heroBannersTitle')}
+                      description={t('storeSettingsPage.heroBannersDesc')}
+                      onRestoreDefault={handleRestoreDefaultBanners}
+                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                      headerRight={
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={handleAddBanner}
+                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
+                        >
+                          <Plus size={13} weight="bold" />
+                          <span>{t('storeSettingsPage.addSlideBtn')}</span>
+                        </Button>
+                      }
+                    >
                       <div className="space-y-2.5">
-                        {banners.map((banner, index) => {
-                          const isSlideActive = banner.isActive !== false;
-                          const isEditingThis = editingBannerId === banner.id;
-                          const isDragging = draggedBannerIdx === index;
-                          const isDragOver = dragOverBannerIdx === index;
-
-                          return (
-                            <div
-                              key={banner.id}
-                              data-dnd-list="banner"
-                              data-dnd-index={index}
-                              draggable
-                              onDragStart={(e) => {
+                        {banners.map((banner, index) => (
+                          <SushiCmsItemRow
+                            key={banner.id}
+                            badge={`Slide #${index + 1}`}
+                            title={banner.highlightTitle || 'Chưa đặt tiêu đề'}
+                            titleBadges={
+                              !banner.imageUrl?.trim() ? (
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+                                  Chưa có ảnh
+                                </span>
+                              ) : undefined
+                            }
+                            subtitle={banner.leadTitle}
+                            isActive={banner.isActive !== false}
+                            isEditing={editingBannerId === banner.id}
+                            isDragging={draggedBannerIdx === index}
+                            isDragOver={dragOverBannerIdx === index}
+                            onClick={() => setEditingBannerId(banner.id)}
+                            editLabel={t('storeSettingsPage.editBtn')}
+                            switchConfig={{
+                              checked: banner.isActive !== false,
+                              onChange: (checked) =>
+                                handleBannerChange(
+                                  banner.id,
+                                  'isActive',
+                                  checked,
+                                ),
+                              checkedLabel: t('storeSettingsPage.switchOn'),
+                              uncheckedLabel: t('storeSettingsPage.switchOff'),
+                            }}
+                            onDelete={
+                              banners.length > 1
+                                ? () => handleRemoveBanner(banner.id)
+                                : undefined
+                            }
+                            deleteTitle="Xóa slide này"
+                            onPointerDragStart={(e) =>
+                              startPointerDrag(e, 'banner', index)
+                            }
+                            dndItemProps={{
+                              'data-dnd-list': 'banner',
+                              'data-dnd-index': index,
+                              draggable: true,
+                              onDragStart: (e) => {
                                 setDraggedBannerIdx(index);
                                 e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData('text/plain', String(index));
-                              }}
-                              onDragOver={(e) => {
+                                e.dataTransfer.setData(
+                                  'text/plain',
+                                  String(index),
+                                );
+                              },
+                              onDragOver: (e) => {
                                 e.preventDefault();
                                 e.dataTransfer.dropEffect = 'move';
                                 if (dragOverBannerIdx !== index) {
                                   setDragOverBannerIdx(index);
                                 }
-                              }}
-                              onDragLeave={() => {
+                              },
+                              onDragLeave: () => {
                                 if (dragOverBannerIdx === index) {
                                   setDragOverBannerIdx(null);
                                 }
-                              }}
-                              onDrop={(e) => {
+                              },
+                              onDrop: (e) => {
                                 e.preventDefault();
-                                if (draggedBannerIdx !== null && draggedBannerIdx !== index) {
+                                if (
+                                  draggedBannerIdx !== null &&
+                                  draggedBannerIdx !== index
+                                ) {
                                   handleReorderBanners(draggedBannerIdx, index);
                                 }
                                 setDraggedBannerIdx(null);
                                 setDragOverBannerIdx(null);
-                              }}
-                              onDragEnd={() => {
+                              },
+                              onDragEnd: () => {
                                 setDraggedBannerIdx(null);
                                 setDragOverBannerIdx(null);
-                              }}
-                              className={`rounded-xl border transition-all overflow-hidden ${
-                                isDragging
-                                  ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/60 scale-[1.01] z-10 relative'
-                                  : isDragOver
-                                    ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/50'
-                                    : isEditingThis
-                                      ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                      : isSlideActive
-                                        ? 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700'
-                                        : 'bg-zinc-950/40 border-zinc-800/60 opacity-65'
-                              }`}
-                            >
-                              <div
-                                onClick={() => setEditingBannerId(banner.id)}
-                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 cursor-pointer select-none hover:bg-white/[0.02] transition-colors"
-                              >
-                                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                                  {/* Tay nắm kéo thả (Hỗ trợ cả Touch Mobile & Mouse Desktop) */}
-                                  <div
-                                    title="Chạm giữ và kéo để thay đổi thứ tự hiển thị"
-                                    onClick={(e) => e.stopPropagation()}
-                                    onPointerDown={(e) =>
-                                      startPointerDrag(e, 'banner', index)
-                                    }
-                                    style={{ touchAction: 'none' }}
-                                    className="p-2 -ml-1.5 rounded-lg cursor-grab active:cursor-grabbing text-zinc-400 hover:text-sushi-gold active:text-sushi-gold hover:bg-white/5 active:bg-sushi-gold/15 transition-colors shrink-0 touch-none select-none"
-                                  >
-                                    <DotsSixVertical size={20} weight="bold" />
-                                  </div>
-
-                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                    Slide #{index + 1}
-                                  </span>
-
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center flex-wrap gap-1.5">
-                                      <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
-                                        {banner.highlightTitle ||
-                                          'Chưa đặt tiêu đề'}
-                                      </span>
-                                      {!banner.imageUrl?.trim() && (
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                          Chưa có ảnh
-                                        </span>
-                                      )}
-                                    </div>
-                                    {banner.leadTitle && (
-                                      <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                        {banner.leadTitle}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div
-                                  className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0 shrink-0"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <div className="flex items-center gap-1.5">
-                                    <Switch
-                                      size="small"
-                                      checked={isSlideActive}
-                                      onChange={(checked) =>
-                                        handleBannerChange(
-                                          banner.id,
-                                          'isActive',
-                                          checked,
-                                        )
-                                      }
-                                      checkedChildren={t('storeSettingsPage.switchOn')}
-                                      unCheckedChildren={t('storeSettingsPage.switchOff')}
-                                    />
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5">
-                                    <Button
-                                      size="small"
-                                      onClick={() =>
-                                        setEditingBannerId(banner.id)
-                                      }
-                                      className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                    >
-                                      <PencilSimple size={13} />
-                                      <span>{t('storeSettingsPage.editBtn')}</span>
-                                    </Button>
-                                    {banners.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleRemoveBanner(banner.id)
-                                        }
-                                        title="Xóa slide này"
-                                        className="p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
-                                      >
-                                        <Trash size={15} />
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
+                              },
+                            }}
+                          />
+                        ))}
                       </div>
-                    </div>
+                    </SushiSectionCard>
 
                     {/* Card 3.5: Quản lý Triết Lý & Câu Chuyện Thương Hiệu (Brand Story & CDN) */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-start gap-2.5">
-                          <BookOpenText
-                            size={18}
-                            className="text-sushi-gold shrink-0 mt-0.5"
-                          />
-                          <div>
-                            <span className="font-semibold text-sm text-sushi-text block">
-                              {t('storeSettingsPage.brandStoryTitle')}
-                            </span>
-                            <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                              {t('storeSettingsPage.brandStoryDesc')}
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                          <Button
-                            size="small"
-                            onClick={handleRestoreDefaultBrandStory}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                          >
-                            <ArrowCounterClockwise size={13} />
-                            <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                          </Button>
-                        </div>
-                      </div>
-
+                    <SushiSectionCard
+                      icon={<BookOpenText size={18} />}
+                      title={t('storeSettingsPage.brandStoryTitle')}
+                      description={t('storeSettingsPage.brandStoryDesc')}
+                      onRestoreDefault={handleRestoreDefaultBrandStory}
+                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                    >
                       <div className="space-y-2.5">
                         {(
                           [
@@ -1772,440 +1608,245 @@ export function StoreSettingsView() {
                               badge: 'Phần #4',
                               title: '2 Ảnh Món Ăn Nghệ Thuật (Cloudinary CDN)',
                               subtitle: brandStory.craftTiles
-                                .map((t) => t.caption)
+                                .map((tile) => tile.caption)
                                 .join(' & '),
                             },
                           ] as const
-                        ).map((block) => {
-                          const isEditingThis = editingStoryBlock === block.key;
-                          return (
-                            <div
-                              key={block.key}
-                              onClick={() => setEditingStoryBlock(block.key)}
-                              className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 rounded-xl border transition-all cursor-pointer select-none ${
-                                isEditingThis
-                                  ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                  : 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700 hover:bg-white/[0.02]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                  {block.badge}
-                                </span>
-
-                                <div className="min-w-0 flex-1">
-                                  <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1 block">
-                                    {block.title}
-                                  </span>
-                                  <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                    {block.subtitle}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div
-                                className="flex items-center justify-end shrink-0 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Button
-                                  size="small"
-                                  onClick={() =>
-                                    setEditingStoryBlock(block.key)
-                                  }
-                                  className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                >
-                                  <PencilSimple size={13} />
-                                  <span>{t('storeSettingsPage.editBtn')}</span>
-                                </Button>
-                              </div>
-                            </div>
-                          );
-                        })}
+                        ).map((block) => (
+                          <SushiCmsItemRow
+                            key={block.key}
+                            badge={block.badge}
+                            title={block.title}
+                            subtitle={block.subtitle}
+                            isEditing={editingStoryBlock === block.key}
+                            onClick={() => setEditingStoryBlock(block.key)}
+                            editLabel={t('storeSettingsPage.editBtn')}
+                          />
+                        ))}
                       </div>
-                    </div>
+                    </SushiSectionCard>
 
                     {/* Card 4: Quản lý Thực Đơn Đặc Sắc */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-start gap-2.5">
-                          <SquaresFour
-                            size={18}
-                            className="text-sushi-gold shrink-0 mt-0.5"
-                          />
-                          <div>
-                            <span className="font-semibold text-sm text-sushi-text block">
-                              {t('storeSettingsPage.curatedCategoriesTitle')}
-                            </span>
-                            <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                              Tùy chỉnh hình ảnh CDN, tên danh mục, chữ Nhật trang trí và từ khóa lọc chuyển tới trang Thực đơn.
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                          <Button
-                            size="small"
-                            onClick={handleRestoreDefaultCategories}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                          >
-                            <ArrowCounterClockwise size={13} />
-                            <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                          </Button>
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={handleAddCategory}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                          >
-                            <Plus size={13} weight="bold" />
-                            <span>{t('storeSettingsPage.addCategoryBtn')}</span>
-                          </Button>
-                        </div>
-                      </div>
-
+                    <SushiSectionCard
+                      icon={<SquaresFour size={18} />}
+                      title={t('storeSettingsPage.curatedCategoriesTitle')}
+                      description="Tùy chỉnh hình ảnh CDN, tên danh mục, chữ Nhật trang trí và từ khóa lọc chuyển tới trang Thực đơn."
+                      onRestoreDefault={handleRestoreDefaultCategories}
+                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                      headerRight={
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={handleAddCategory}
+                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
+                        >
+                          <Plus size={13} weight="bold" />
+                          <span>{t('storeSettingsPage.addCategoryBtn')}</span>
+                        </Button>
+                      }
+                    >
                       <div className="space-y-2.5">
-                        {categories.map((cat, index) => {
-                          const isItemActive = cat.isActive !== false;
-                          const isEditingThis = editingCategoryId === cat.id;
-                          const isDragging = draggedCatIdx === index;
-                          const isDragOver = dragOverCatIdx === index;
-
-                          return (
-                            <div
-                              key={cat.id}
-                              data-dnd-list="category"
-                              data-dnd-index={index}
-                              draggable
-                              onDragStart={(e) => {
+                        {categories.map((cat, index) => (
+                          <SushiCmsItemRow
+                            key={cat.id}
+                            badge={`Mục #${index + 1}`}
+                            title={cat.title || 'Chưa đặt tên danh mục'}
+                            titleBadges={
+                              <>
+                                {cat.japanese && (
+                                  <span className="text-2xs text-sushi-gold/80 font-serif shrink-0">
+                                    ({cat.japanese})
+                                  </span>
+                                )}
+                                {!cat.imageUrl?.trim() && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+                                    Chưa có ảnh
+                                  </span>
+                                )}
+                              </>
+                            }
+                            subtitle={cat.desc}
+                            isActive={cat.isActive !== false}
+                            isEditing={editingCategoryId === cat.id}
+                            isDragging={draggedCatIdx === index}
+                            isDragOver={dragOverCatIdx === index}
+                            onClick={() => setEditingCategoryId(cat.id)}
+                            editLabel={t('storeSettingsPage.editBtn')}
+                            switchConfig={{
+                              checked: cat.isActive !== false,
+                              onChange: (checked) =>
+                                handleCategoryChange(
+                                  cat.id,
+                                  'isActive',
+                                  checked,
+                                ),
+                              checkedLabel: t('storeSettingsPage.switchOn'),
+                              uncheckedLabel: t('storeSettingsPage.switchOff'),
+                            }}
+                            onDelete={
+                              categories.length > 1
+                                ? () => handleRemoveCategory(cat.id)
+                                : undefined
+                            }
+                            deleteTitle="Xóa danh mục này"
+                            onPointerDragStart={(e) =>
+                              startPointerDrag(e, 'category', index)
+                            }
+                            dndItemProps={{
+                              'data-dnd-list': 'category',
+                              'data-dnd-index': index,
+                              draggable: true,
+                              onDragStart: (e) => {
                                 setDraggedCatIdx(index);
                                 e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData('text/plain', String(index));
-                              }}
-                              onDragOver={(e) => {
+                                e.dataTransfer.setData(
+                                  'text/plain',
+                                  String(index),
+                                );
+                              },
+                              onDragOver: (e) => {
                                 e.preventDefault();
                                 e.dataTransfer.dropEffect = 'move';
                                 if (dragOverCatIdx !== index) {
                                   setDragOverCatIdx(index);
                                 }
-                              }}
-                              onDragLeave={() => {
+                              },
+                              onDragLeave: () => {
                                 if (dragOverCatIdx === index) {
                                   setDragOverCatIdx(null);
                                 }
-                              }}
-                              onDrop={(e) => {
+                              },
+                              onDrop: (e) => {
                                 e.preventDefault();
-                                if (draggedCatIdx !== null && draggedCatIdx !== index) {
+                                if (
+                                  draggedCatIdx !== null &&
+                                  draggedCatIdx !== index
+                                ) {
                                   handleReorderCategories(draggedCatIdx, index);
                                 }
                                 setDraggedCatIdx(null);
                                 setDragOverCatIdx(null);
-                              }}
-                              onDragEnd={() => {
+                              },
+                              onDragEnd: () => {
                                 setDraggedCatIdx(null);
                                 setDragOverCatIdx(null);
-                              }}
-                              className={`rounded-xl border transition-all overflow-hidden ${
-                                isDragging
-                                  ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/60 scale-[1.01] z-10 relative'
-                                  : isDragOver
-                                    ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/50'
-                                    : isEditingThis
-                                      ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                      : isItemActive
-                                        ? 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700'
-                                        : 'bg-zinc-950/40 border-zinc-800/60 opacity-65'
-                              }`}
-                            >
-                              <div
-                                onClick={() => setEditingCategoryId(cat.id)}
-                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 cursor-pointer select-none hover:bg-white/[0.02] transition-colors"
-                              >
-                                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                                  {/* Tay nắm kéo thả (Hỗ trợ cả Touch Mobile & Mouse Desktop) */}
-                                  <div
-                                    title="Chạm giữ và kéo để thay đổi thứ tự hiển thị"
-                                    onClick={(e) => e.stopPropagation()}
-                                    onPointerDown={(e) =>
-                                      startPointerDrag(e, 'category', index)
-                                    }
-                                    style={{ touchAction: 'none' }}
-                                    className="p-2 -ml-1.5 rounded-lg cursor-grab active:cursor-grabbing text-zinc-400 hover:text-sushi-gold active:text-sushi-gold hover:bg-white/5 active:bg-sushi-gold/15 transition-colors shrink-0 touch-none select-none"
-                                  >
-                                    <DotsSixVertical size={20} weight="bold" />
-                                  </div>
-
-                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                    Mục #{index + 1}
-                                  </span>
-
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center flex-wrap gap-1.5">
-                                      <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
-                                        {cat.title || 'Chưa đặt tên danh mục'}
-                                      </span>
-                                      {cat.japanese && (
-                                        <span className="text-2xs text-sushi-gold/80 font-serif shrink-0">
-                                          ({cat.japanese})
-                                        </span>
-                                      )}
-                                      {!cat.imageUrl?.trim() && (
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                          Chưa có ảnh
-                                        </span>
-                                      )}
-                                    </div>
-                                    {cat.desc && (
-                                      <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                        {cat.desc}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div
-                                  className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0 shrink-0"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <div className="flex items-center gap-1.5">
-                                    <Switch
-                                      size="small"
-                                      checked={isItemActive}
-                                      onChange={(checked) =>
-                                        handleCategoryChange(
-                                          cat.id,
-                                          'isActive',
-                                          checked,
-                                        )
-                                      }
-                                      checkedChildren={t('storeSettingsPage.switchOn')}
-                                      unCheckedChildren={t('storeSettingsPage.switchOff')}
-                                    />
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5">
-                                    <Button
-                                      size="small"
-                                      onClick={() =>
-                                        setEditingCategoryId(cat.id)
-                                      }
-                                      className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                    >
-                                      <PencilSimple size={13} />
-                                      <span>{t('storeSettingsPage.editBtn')}</span>
-                                    </Button>
-                                    {categories.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleRemoveCategory(cat.id)
-                                        }
-                                        title="Xóa danh mục này"
-                                        className="p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
-                                      >
-                                        <Trash size={15} />
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
+                              },
+                            }}
+                          />
+                        ))}
                       </div>
-                    </div>
+                    </SushiSectionCard>
 
                     {/* Card 5: Quản lý Tin Tức & Khuyến Mãi */}
-                    <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                        <div className="flex items-start gap-2.5">
-                          <Newspaper
-                            size={18}
-                            className="text-sushi-gold shrink-0 mt-0.5"
-                          />
-                          <div>
-                            <span className="font-semibold text-sm text-sushi-text block">
-                              {t('storeSettingsPage.culinaryNewsTitle')}
-                            </span>
-                            <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                              Cập nhật các chương trình ưu đãi, món mới theo mùa và câu chuyện ẩm thực trên trang chủ.
-                            </span>
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                          <Button
-                            size="small"
-                            onClick={handleRestoreDefaultNews}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                          >
-                            <ArrowCounterClockwise size={13} />
-                            <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                          </Button>
-                          <Button
-                            size="small"
-                            type="primary"
-                            onClick={handleAddNews}
-                            className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                          >
-                            <Plus size={13} weight="bold" />
-                            <span>{t('storeSettingsPage.addNewsBtn')}</span>
-                          </Button>
-                        </div>
-                      </div>
-
+                    <SushiSectionCard
+                      icon={<Newspaper size={18} />}
+                      title={t('storeSettingsPage.culinaryNewsTitle')}
+                      description="Cập nhật các chương trình ưu đãi, món mới theo mùa và câu chuyện ẩm thực trên trang chủ."
+                      onRestoreDefault={handleRestoreDefaultNews}
+                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                      headerRight={
+                        <Button
+                          size="small"
+                          type="primary"
+                          onClick={handleAddNews}
+                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
+                        >
+                          <Plus size={13} weight="bold" />
+                          <span>{t('storeSettingsPage.addNewsBtn')}</span>
+                        </Button>
+                      }
+                    >
                       <div className="space-y-2.5">
-                        {newsList.map((post, index) => {
-                          const isItemActive = post.isActive !== false;
-                          const isEditingThis = editingNewsId === post.id;
-                          const isDragging = draggedNewsIdx === index;
-                          const isDragOver = dragOverNewsIdx === index;
-
-                          return (
-                            <div
-                              key={post.id}
-                              data-dnd-list="news"
-                              data-dnd-index={index}
-                              draggable
-                              onDragStart={(e) => {
+                        {newsList.map((post, index) => (
+                          <SushiCmsItemRow
+                            key={post.id}
+                            badge={`Bài #${index + 1}`}
+                            title={post.title || 'Chưa đặt tiêu đề bài viết'}
+                            titleBadges={
+                              <>
+                                {post.tag && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-sushi-text-muted border border-zinc-700 shrink-0">
+                                    {post.tag}
+                                  </span>
+                                )}
+                                {!post.imageUrl?.trim() && (
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
+                                    Chưa có ảnh
+                                  </span>
+                                )}
+                              </>
+                            }
+                            subtitle={
+                              post.date ? `Ngày đăng: ${post.date}` : undefined
+                            }
+                            isActive={post.isActive !== false}
+                            isEditing={editingNewsId === post.id}
+                            isDragging={draggedNewsIdx === index}
+                            isDragOver={dragOverNewsIdx === index}
+                            onClick={() => setEditingNewsId(post.id)}
+                            editLabel={t('storeSettingsPage.editBtn')}
+                            switchConfig={{
+                              checked: post.isActive !== false,
+                              onChange: (checked) =>
+                                handleNewsChange(post.id, 'isActive', checked),
+                              checkedLabel: t('storeSettingsPage.switchOn'),
+                              uncheckedLabel: t('storeSettingsPage.switchOff'),
+                            }}
+                            onDelete={
+                              newsList.length > 1
+                                ? () => handleRemoveNews(post.id)
+                                : undefined
+                            }
+                            deleteTitle="Xóa bài viết này"
+                            onPointerDragStart={(e) =>
+                              startPointerDrag(e, 'news', index)
+                            }
+                            dndItemProps={{
+                              'data-dnd-list': 'news',
+                              'data-dnd-index': index,
+                              draggable: true,
+                              onDragStart: (e) => {
                                 setDraggedNewsIdx(index);
                                 e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData('text/plain', String(index));
-                              }}
-                              onDragOver={(e) => {
+                                e.dataTransfer.setData(
+                                  'text/plain',
+                                  String(index),
+                                );
+                              },
+                              onDragOver: (e) => {
                                 e.preventDefault();
                                 e.dataTransfer.dropEffect = 'move';
                                 if (dragOverNewsIdx !== index) {
                                   setDragOverNewsIdx(index);
                                 }
-                              }}
-                              onDragLeave={() => {
+                              },
+                              onDragLeave: () => {
                                 if (dragOverNewsIdx === index) {
                                   setDragOverNewsIdx(null);
                                 }
-                              }}
-                              onDrop={(e) => {
+                              },
+                              onDrop: (e) => {
                                 e.preventDefault();
-                                if (draggedNewsIdx !== null && draggedNewsIdx !== index) {
+                                if (
+                                  draggedNewsIdx !== null &&
+                                  draggedNewsIdx !== index
+                                ) {
                                   handleReorderNews(draggedNewsIdx, index);
                                 }
                                 setDraggedNewsIdx(null);
                                 setDragOverNewsIdx(null);
-                              }}
-                              onDragEnd={() => {
+                              },
+                              onDragEnd: () => {
                                 setDraggedNewsIdx(null);
                                 setDragOverNewsIdx(null);
-                              }}
-                              className={`rounded-xl border transition-all overflow-hidden ${
-                                isDragging
-                                  ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/60 scale-[1.01] z-10 relative'
-                                  : isDragOver
-                                    ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/50'
-                                    : isEditingThis
-                                      ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                      : isItemActive
-                                        ? 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700'
-                                        : 'bg-zinc-950/40 border-zinc-800/60 opacity-65'
-                              }`}
-                            >
-                              <div
-                                onClick={() => setEditingNewsId(post.id)}
-                                className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 cursor-pointer select-none hover:bg-white/[0.02] transition-colors"
-                              >
-                                <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
-                                  {/* Tay nắm kéo thả (Hỗ trợ cả Touch Mobile & Mouse Desktop) */}
-                                  <div
-                                    title="Chạm giữ và kéo để thay đổi thứ tự hiển thị"
-                                    onClick={(e) => e.stopPropagation()}
-                                    onPointerDown={(e) =>
-                                      startPointerDrag(e, 'news', index)
-                                    }
-                                    style={{ touchAction: 'none' }}
-                                    className="p-2 -ml-1.5 rounded-lg cursor-grab active:cursor-grabbing text-zinc-400 hover:text-sushi-gold active:text-sushi-gold hover:bg-white/5 active:bg-sushi-gold/15 transition-colors shrink-0 touch-none select-none"
-                                  >
-                                    <DotsSixVertical size={20} weight="bold" />
-                                  </div>
-
-                                  <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                    Bài #{index + 1}
-                                  </span>
-
-                                  <div className="min-w-0 flex-1">
-                                    <div className="flex items-center flex-wrap gap-1.5">
-                                      <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
-                                        {post.title ||
-                                          'Chưa đặt tiêu đề bài viết'}
-                                      </span>
-                                      {post.tag && (
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-sushi-text-muted border border-zinc-700 shrink-0">
-                                          {post.tag}
-                                        </span>
-                                      )}
-                                      {!post.imageUrl?.trim() && (
-                                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                          Chưa có ảnh
-                                        </span>
-                                      )}
-                                    </div>
-                                    {post.date && (
-                                      <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                        Ngày đăng: {post.date}
-                                      </span>
-                                    )}
-                                  </div>
-                                </div>
-
-                                <div
-                                  className="flex items-center justify-between sm:justify-end gap-2 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0 shrink-0"
-                                  onClick={(e) => e.stopPropagation()}
-                                >
-                                  <div className="flex items-center gap-1.5">
-                                    <Switch
-                                      size="small"
-                                      checked={isItemActive}
-                                      onChange={(checked) =>
-                                        handleNewsChange(
-                                          post.id,
-                                          'isActive',
-                                          checked,
-                                        )
-                                      }
-                                      checkedChildren={t('storeSettingsPage.switchOn')}
-                                      unCheckedChildren={t('storeSettingsPage.switchOff')}
-                                    />
-                                  </div>
-
-                                  <div className="flex items-center gap-1.5">
-                                    <Button
-                                      size="small"
-                                      onClick={() => setEditingNewsId(post.id)}
-                                      className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                    >
-                                      <PencilSimple size={13} />
-                                      <span>{t('storeSettingsPage.editBtn')}</span>
-                                    </Button>
-                                    {newsList.length > 1 && (
-                                      <button
-                                        type="button"
-                                        onClick={() =>
-                                          handleRemoveNews(post.id)
-                                        }
-                                        title="Xóa bài viết này"
-                                        className="p-1.5 rounded-lg text-red-400 hover:text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer"
-                                      >
-                                        <Trash size={15} />
-                                      </button>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                          );
-                        })}
+                              },
+                            }}
+                          />
+                        ))}
                       </div>
-                    </div>
+                    </SushiSectionCard>
 
-                    {/* Card 6: Quản lý {t('storeSettingsPage.footerSettingsTitle')} */}
+                    {/* Card 6: Quản lý Chân Trang & Hoa Văn Nhật Bản */}
                     {(() => {
                       const activePatternInfo =
                         JAPANESE_PATTERNS.find(
@@ -2222,52 +1863,20 @@ export function StoreSettingsView() {
                           : {};
 
                       return (
-                        <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
-                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
-                            <div className="flex items-start gap-2.5">
-                              <Palette
-                                size={18}
-                                className="text-sushi-gold shrink-0 mt-0.5"
-                              />
-                              <div>
-                                <span className="font-semibold text-sm text-sushi-text block">
-                                  Chân Trang & Hoa Văn Nhật Bản (Footer Background & Content)
-                                </span>
-                                <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
-                                  {t('storeSettingsPage.footerSettingsDesc')}
-                                </span>
-                              </div>
-                            </div>
-
-                            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
-                              <Button
-                                size="small"
-                                onClick={handleRestoreDefaultFooter}
-                                className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
-                              >
-                                <ArrowCounterClockwise size={13} />
-                                <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
-                              </Button>
-                            </div>
-                          </div>
-
+                        <SushiSectionCard
+                          icon={<Palette size={18} />}
+                          title="Chân Trang & Hoa Văn Nhật Bản (Footer Background & Content)"
+                          description={t('storeSettingsPage.footerSettingsDesc')}
+                          onRestoreDefault={handleRestoreDefaultFooter}
+                          restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
+                        >
                           <div className="space-y-2.5">
-                            {/* Mục 1: Hoa văn & Màu nền Footer */}
-                            <div
-                              onClick={() =>
-                                setEditingFooterBlock('background')
-                              }
-                              className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 rounded-xl border transition-all cursor-pointer select-none ${
-                                editingFooterBlock === 'background'
-                                  ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                  : 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700 hover:bg-white/[0.02]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                  Nền #1
-                                </span>
-
+                            <SushiCmsItemRow
+                              badge="Nền #1"
+                              isEditing={editingFooterBlock === 'background'}
+                              onClick={() => setEditingFooterBlock('background')}
+                              editLabel="Chọn hoa văn"
+                              thumbnail={
                                 <div
                                   className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center"
                                   style={{
@@ -2285,81 +1894,26 @@ export function StoreSettingsView() {
                                     {activePatternInfo.japanese.slice(0, 2)}
                                   </span>
                                 </div>
-
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center flex-wrap gap-1.5">
-                                    <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
-                                      Hoa Văn & Màu Nền Chân Trang ({activePatternInfo.name})
-                                    </span>
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
-                                      {activePatternInfo.japanese}
-                                    </span>
-                                  </div>
-                                  <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                    Màu nền: {footerConfig.bgColor} • Độ nét hoa văn: {footerConfig.patternOpacity}%
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div
-                                className="flex items-center justify-end shrink-0 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Button
-                                  size="small"
-                                  onClick={() =>
-                                    setEditingFooterBlock('background')
-                                  }
-                                  className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                >
-                                  <PencilSimple size={13} />
-                                  <span>Chọn hoa văn</span>
-                                </Button>
-                              </div>
-                            </div>
-
-                            {/* Mục 2: Nội dung & Giờ phục vụ trên Footer */}
-                            <div
-                              onClick={() => setEditingFooterBlock('content')}
-                              className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 rounded-xl border transition-all cursor-pointer select-none ${
-                                editingFooterBlock === 'content'
-                                  ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
-                                  : 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700 hover:bg-white/[0.02]'
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
-                                  Nội dung #2
+                              }
+                              title={`Hoa Văn & Màu Nền Chân Trang (${activePatternInfo.name})`}
+                              titleBadges={
+                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+                                  {activePatternInfo.japanese}
                                 </span>
+                              }
+                              subtitle={`Màu nền: ${footerConfig.bgColor} • Độ nét hoa văn: ${footerConfig.patternOpacity}%`}
+                            />
 
-                                <div className="min-w-0 flex-1">
-                                  <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1 block">
-                                    Thông Tin Giới Thiệu, Giờ Phục Vụ & Bản Quyền
-                                  </span>
-                                  <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
-                                    {footerConfig.openingDays} ({footerConfig.openingHours}) • {footerConfig.addressNote}
-                                  </span>
-                                </div>
-                              </div>
-
-                              <div
-                                className="flex items-center justify-end shrink-0 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0"
-                                onClick={(e) => e.stopPropagation()}
-                              >
-                                <Button
-                                  size="small"
-                                  onClick={() =>
-                                    setEditingFooterBlock('content')
-                                  }
-                                  className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
-                                >
-                                  <PencilSimple size={13} />
-                                  <span>{t('storeSettingsPage.editBtn')}</span>
-                                </Button>
-                              </div>
-                            </div>
+                            <SushiCmsItemRow
+                              badge="Nội dung #2"
+                              isEditing={editingFooterBlock === 'content'}
+                              onClick={() => setEditingFooterBlock('content')}
+                              editLabel={t('storeSettingsPage.editBtn')}
+                              title="Thông Tin Giới Thiệu, Giờ Phục Vụ & Bản Quyền"
+                              subtitle={`${footerConfig.openingDays} (${footerConfig.openingHours}) • ${footerConfig.addressNote}`}
+                            />
                           </div>
-                        </div>
+                        </SushiSectionCard>
                       );
                     })()}
                   </div>
@@ -2379,10 +1933,6 @@ export function StoreSettingsView() {
             const isUploadingThis =
               uploadingTarget?.section === 'banner' &&
               uploadingTarget?.id === activeBanner.id;
-            const isBannerUrlValid =
-              activeBanner.imageUrl.startsWith('/') ||
-              activeBanner.imageUrl.startsWith('http://') ||
-              activeBanner.imageUrl.startsWith('https://');
 
             return (
               <ResponsiveModalDrawer
@@ -2401,65 +1951,24 @@ export function StoreSettingsView() {
               >
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5 space-y-2.5">
-                      <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-950 flex items-center justify-center">
-                        {isBannerUrlValid ? (
-                          <Image
-                            src={activeBanner.imageUrl}
-                            alt={
-                              activeBanner.highlightTitle ||
-                              `Banner ${activeIndex + 1}`
-                            }
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="text-center p-4 space-y-1">
-                            <Images size={28} className="text-zinc-600 mx-auto" />
-                            <p className="text-2xs text-zinc-500">
-                              Chưa có ảnh Banner
-                            </p>
-                          </div>
-                        )}
-                        {isUploadingThis && (
-                          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-sushi-gold">
-                            <Spinner size={22} className="animate-spin" />
-                            <span className="text-2xs font-medium">
-                              Đang tải lên CDN...
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <Button
-                        onClick={() => triggerUpload('banner', activeBanner.id)}
-                        disabled={isUploadingThis}
-                        className="w-full h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-                      >
-                        <UploadSimple size={15} />
-                        <span>Tải ảnh từ máy lên Cloudinary CDN</span>
-                      </Button>
-
-                      <div className="space-y-1">
-                        <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                          <LinkSimple size={12} />
-                          <span>Hoặc dán trực tiếp URL ảnh CDN:</span>
-                        </span>
-                        <Input
-                          size="middle"
-                          value={activeBanner.imageUrl}
-                          onChange={(e) =>
-                            handleBannerChange(
-                              activeBanner.id,
-                              'imageUrl',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="https://res.cloudinary.com/... hoặc link ảnh CDN"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
+                    <div className="md:col-span-5">
+                      <CdnImageUploadCard
+                        imageUrl={activeBanner.imageUrl}
+                        alt={
+                          activeBanner.highlightTitle ||
+                          `Banner ${activeIndex + 1}`
+                        }
+                        aspectClass="aspect-[16/9]"
+                        emptyText="Chưa có ảnh Banner"
+                        placeholder="https://res.cloudinary.com/... hoặc link ảnh CDN"
+                        isUploading={isUploadingThis}
+                        onTriggerUpload={() =>
+                          triggerUpload('banner', activeBanner.id)
+                        }
+                        onUrlChange={(url) =>
+                          handleBannerChange(activeBanner.id, 'imageUrl', url)
+                        }
+                      />
                     </div>
 
                     <div className="md:col-span-7 space-y-2.5">
@@ -2798,10 +2307,6 @@ export function StoreSettingsView() {
                         const isUploadingThis =
                           uploadingTarget?.section === 'storyTile' &&
                           uploadingTarget?.id === String(idx);
-                        const isUrlValid =
-                          tile.imageUrl.startsWith('/') ||
-                          tile.imageUrl.startsWith('http://') ||
-                          tile.imageUrl.startsWith('https://');
 
                         return (
                           <div
@@ -2812,68 +2317,20 @@ export function StoreSettingsView() {
                               Ảnh nghệ thuật #{idx + 1}
                             </span>
 
-                            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-950 flex items-center justify-center">
-                              {isUrlValid ? (
-                                <Image
-                                  src={tile.imageUrl}
-                                  alt={tile.caption || `Craft Tile ${idx + 1}`}
-                                  fill
-                                  unoptimized
-                                  className="object-cover"
-                                />
-                              ) : (
-                                <div className="text-center p-4 space-y-1">
-                                  <Images
-                                    size={26}
-                                    className="text-zinc-600 mx-auto"
-                                  />
-                                  <p className="text-2xs text-zinc-500">
-                                    Chưa có ảnh
-                                  </p>
-                                </div>
-                              )}
-                              {isUploadingThis && (
-                                <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-sushi-gold">
-                                  <Spinner
-                                    size={22}
-                                    className="animate-spin"
-                                  />
-                                  <span className="text-2xs font-medium">
-                                    Đang tải lên CDN...
-                                  </span>
-                                </div>
-                              )}
-                            </div>
-
-                            <Button
-                              onClick={() =>
+                            <CdnImageUploadCard
+                              imageUrl={tile.imageUrl}
+                              alt={tile.caption || `Craft Tile ${idx + 1}`}
+                              aspectClass="aspect-[4/3]"
+                              uploadButtonText="Tải ảnh lên Cloudinary CDN"
+                              urlLabel="URL ảnh CDN:"
+                              isUploading={isUploadingThis}
+                              onTriggerUpload={() =>
                                 triggerUpload('storyTile', String(idx))
                               }
-                              disabled={isUploadingThis}
-                              className="w-full h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-                            >
-                              <UploadSimple size={15} />
-                              <span>Tải ảnh lên Cloudinary CDN</span>
-                            </Button>
-
-                            <div className="space-y-1">
-                              <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                                <LinkSimple size={12} />
-                                <span>URL ảnh CDN:</span>
-                              </span>
-                              <Input
-                                value={tile.imageUrl}
-                                onChange={(e) =>
-                                  handleTileChange(
-                                    idx,
-                                    'imageUrl',
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="https://res.cloudinary.com/..."
-                                className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
-                              />
-                            </div>
+                              onUrlChange={(url) =>
+                                handleTileChange(idx, 'imageUrl', url)
+                              }
+                            />
 
                             <div className="space-y-1">
                               <label className="text-2xs text-sushi-text-muted block">
@@ -2925,10 +2382,6 @@ export function StoreSettingsView() {
             const isUploadingThis =
               uploadingTarget?.section === 'category' &&
               uploadingTarget?.id === activeCat.id;
-            const isUrlValid =
-              activeCat.imageUrl.startsWith('/') ||
-              activeCat.imageUrl.startsWith('http://') ||
-              activeCat.imageUrl.startsWith('https://');
 
             return (
               <ResponsiveModalDrawer
@@ -2950,62 +2403,19 @@ export function StoreSettingsView() {
               >
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5 space-y-2.5">
-                      <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-950 flex items-center justify-center">
-                        {isUrlValid ? (
-                          <Image
-                            src={activeCat.imageUrl}
-                            alt={
-                              activeCat.title || `Category ${activeIndex + 1}`
-                            }
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="text-center p-4 space-y-1">
-                            <Images size={28} className="text-zinc-600 mx-auto" />
-                            <p className="text-2xs text-zinc-500">{t('storeSettingsPage.noImageTag')}</p>
-                          </div>
-                        )}
-                        {isUploadingThis && (
-                          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-sushi-gold">
-                            <Spinner size={22} className="animate-spin" />
-                            <span className="text-2xs font-medium">
-                              Đang tải lên CDN...
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <Button
-                        onClick={() => triggerUpload('category', activeCat.id)}
-                        disabled={isUploadingThis}
-                        className="w-full h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-                      >
-                        <UploadSimple size={15} />
-                        <span>Tải ảnh từ máy lên Cloudinary CDN</span>
-                      </Button>
-
-                      <div className="space-y-1">
-                        <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                          <LinkSimple size={12} />
-                          <span>Hoặc dán trực tiếp URL ảnh CDN:</span>
-                        </span>
-                        <Input
-                          size="middle"
-                          value={activeCat.imageUrl}
-                          onChange={(e) =>
-                            handleCategoryChange(
-                              activeCat.id,
-                              'imageUrl',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="https://res.cloudinary.com/..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
+                    <div className="md:col-span-5">
+                      <CdnImageUploadCard
+                        imageUrl={activeCat.imageUrl}
+                        alt={activeCat.title || `Category ${activeIndex + 1}`}
+                        emptyText={t('storeSettingsPage.noImageTag')}
+                        isUploading={isUploadingThis}
+                        onTriggerUpload={() =>
+                          triggerUpload('category', activeCat.id)
+                        }
+                        onUrlChange={(url) =>
+                          handleCategoryChange(activeCat.id, 'imageUrl', url)
+                        }
+                      />
                     </div>
 
                     <div className="md:col-span-7 space-y-2.5">
@@ -3111,10 +2521,6 @@ export function StoreSettingsView() {
             const isUploadingThis =
               uploadingTarget?.section === 'news' &&
               uploadingTarget?.id === activeNews.id;
-            const isUrlValid =
-              activeNews.imageUrl.startsWith('/') ||
-              activeNews.imageUrl.startsWith('http://') ||
-              activeNews.imageUrl.startsWith('https://');
 
             return (
               <ResponsiveModalDrawer
@@ -3136,62 +2542,19 @@ export function StoreSettingsView() {
               >
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5 space-y-2.5">
-                      <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-950 flex items-center justify-center">
-                        {isUrlValid ? (
-                          <Image
-                            src={activeNews.imageUrl}
-                            alt={
-                              activeNews.title || `News ${activeIndex + 1}`
-                            }
-                            fill
-                            unoptimized
-                            className="object-cover"
-                          />
-                        ) : (
-                          <div className="text-center p-4 space-y-1">
-                            <Images size={28} className="text-zinc-600 mx-auto" />
-                            <p className="text-2xs text-zinc-500">{t('storeSettingsPage.noImageTag')}</p>
-                          </div>
-                        )}
-                        {isUploadingThis && (
-                          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-sushi-gold">
-                            <Spinner size={22} className="animate-spin" />
-                            <span className="text-2xs font-medium">
-                              Đang tải lên CDN...
-                            </span>
-                          </div>
-                        )}
-                      </div>
-
-                      <Button
-                        onClick={() => triggerUpload('news', activeNews.id)}
-                        disabled={isUploadingThis}
-                        className="w-full h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-                      >
-                        <UploadSimple size={15} />
-                        <span>Tải ảnh từ máy lên Cloudinary CDN</span>
-                      </Button>
-
-                      <div className="space-y-1">
-                        <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                          <LinkSimple size={12} />
-                          <span>Hoặc dán trực tiếp URL ảnh CDN:</span>
-                        </span>
-                        <Input
-                          size="middle"
-                          value={activeNews.imageUrl}
-                          onChange={(e) =>
-                            handleNewsChange(
-                              activeNews.id,
-                              'imageUrl',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="https://res.cloudinary.com/..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
+                    <div className="md:col-span-5">
+                      <CdnImageUploadCard
+                        imageUrl={activeNews.imageUrl}
+                        alt={activeNews.title || `News ${activeIndex + 1}`}
+                        emptyText={t('storeSettingsPage.noImageTag')}
+                        isUploading={isUploadingThis}
+                        onTriggerUpload={() =>
+                          triggerUpload('news', activeNews.id)
+                        }
+                        onUrlChange={(url) =>
+                          handleNewsChange(activeNews.id, 'imageUrl', url)
+                        }
+                      />
                     </div>
 
                     <div className="md:col-span-7 space-y-2.5">
@@ -3291,10 +2654,9 @@ export function StoreSettingsView() {
             if (!isEditingStoreBg) return null;
 
             const isUploadingStoreBg = uploadingTarget?.section === 'storeBg';
-            const isCustomStoreUrlValid =
-              backgroundConfig.customBgImageUrl.startsWith('/') ||
-              backgroundConfig.customBgImageUrl.startsWith('http://') ||
-              backgroundConfig.customBgImageUrl.startsWith('https://');
+            const isCustomStoreUrlValid = isRenderableImageUrl(
+              backgroundConfig.customBgImageUrl,
+            );
             const isLightPreview = storeBgPreviewTheme === 'light';
 
             const liveStorePatternStyle =
@@ -3471,129 +2833,28 @@ export function StoreSettingsView() {
                   </div>
 
                   {/* Chọn chế độ Ảnh Nền CDN / Hoa Văn Nhật Wagara / Nền Trơn */}
-                  <div className="space-y-2">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
-                      Chọn kiểu nền cửa hàng (Ảnh tải lên CDN, Hoa văn Nhật Wagara hoặc Nền trơn)
-                    </label>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                      {[
-                        ...JAPANESE_PATTERNS.filter(
-                          (p) => p.id === 'custom' || p.id === 'none',
-                        ),
-                        ...JAPANESE_PATTERNS.filter(
-                          (p) => p.id !== 'custom' && p.id !== 'none',
-                        ),
-                      ].map((pat) => {
-                        const isSelected =
-                          backgroundConfig.patternPreset === pat.id;
-                        const thumbPattern =
-                          pat.id !== 'none' && pat.id !== 'custom'
-                            ? getJapanesePatternDataUri(
-                                pat.id,
-                                0.32,
-                                '#d4a853',
-                              )
-                            : {};
-
-                        return (
-                          <button
-                            key={pat.id}
-                            type="button"
-                            onClick={() =>
-                              handleStoreBgFieldChange('patternPreset', pat.id)
-                            }
-                            className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                              isSelected
-                                ? 'bg-sushi-gold/10 border-sushi-gold ring-1 ring-sushi-gold/40'
-                                : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
-                            }`}
-                          >
-                            <div
-                              className="w-12 h-12 rounded-lg border border-amber-500/30 shrink-0 flex items-center justify-center overflow-hidden bg-zinc-950"
-                              style={
-                                thumbPattern.backgroundImage
-                                  ? {
-                                      backgroundImage:
-                                        thumbPattern.backgroundImage,
-                                      backgroundSize:
-                                        pat.id === 'seigaiha'
-                                          ? '36px 18px'
-                                          : '28px 28px',
-                                    }
-                                  : undefined
-                              }
-                            >
-                              <span className="text-2xs font-bold text-amber-400/90 drop-shadow">
-                                {pat.japanese.slice(0, 2)}
-                              </span>
-                            </div>
-
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center justify-between gap-1">
-                                <span className="text-xs font-semibold text-sushi-text truncate">
-                                  {pat.name}
-                                </span>
-                                <span className="text-[10px] font-medium text-sushi-gold shrink-0">
-                                  {pat.japanese}
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-sushi-text-muted line-clamp-2 mt-0.5 leading-snug">
-                                {pat.meaning}
-                              </p>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
+                  <JapanesePatternSelector
+                    label="Chọn kiểu nền cửa hàng (Ảnh tải lên CDN, Hoa văn Nhật Wagara hoặc Nền trơn)"
+                    value={backgroundConfig.patternPreset}
+                    prioritizeCustomAndNone
+                    onChange={(presetId) =>
+                      handleStoreBgFieldChange('patternPreset', presetId)
+                    }
+                  />
 
                   {/* Cấu hình chi tiết khi chọn Ảnh Nền Tùy Chỉnh CDN */}
                   {backgroundConfig.patternPreset === 'custom' && (
-                    <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3.5">
-                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div>
-                          <span className="text-xs font-semibold text-sushi-gold block">
-                            Tải ảnh nền cửa hàng lên Cloudinary CDN
-                          </span>
-                          <span className="text-[11px] text-sushi-text-muted">
-                            Khuyến nghị ảnh ngang chất lượng cao (JPG, PNG, WEBP tối đa 5MB — tự động tối ưu tốc độ tải).
-                          </span>
-                        </div>
-                        <Button
-                          size="small"
-                          onClick={() => triggerUpload('storeBg', 'storeBg')}
-                          disabled={isUploadingStoreBg}
-                          className="h-8 rounded-lg border-sushi-border text-sushi-text hover:text-white flex items-center gap-1.5 text-2xs shrink-0"
-                        >
-                          {isUploadingStoreBg ? (
-                            <Spinner size={14} className="animate-spin" />
-                          ) : (
-                            <UploadSimple size={14} />
-                          )}
-                          <span>
-                            {isUploadingStoreBg
-                              ? 'Đang tải lên CDN...'
-                              : 'Chọn ảnh từ máy'}
-                          </span>
-                        </Button>
-                      </div>
-
-                      <Input
-                        value={backgroundConfig.customBgImageUrl}
-                        onChange={(e) =>
-                          handleBgUrlInputChange('storeBg', e.target.value)
-                        }
-                        onPaste={(e) => handleBgInputPaste('storeBg', e)}
-                        placeholder="https://res.cloudinary.com/... hoặc dán trực tiếp ảnh / link ảnh nền"
-                        prefix={
-                          <LinkSimple
-                            size={14}
-                            className="text-sushi-text-muted mr-1"
-                          />
-                        }
-                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
-                      />
-
+                    <CdnUrlUploadBox
+                      title="Tải ảnh nền cửa hàng lên Cloudinary CDN"
+                      hint="Khuyến nghị ảnh ngang chất lượng cao (JPG, PNG, WEBP tối đa 5MB — tự động tối ưu tốc độ tải)."
+                      url={backgroundConfig.customBgImageUrl}
+                      isUploading={isUploadingStoreBg}
+                      onTriggerUpload={() => triggerUpload('storeBg', 'storeBg')}
+                      onUrlChange={(val) =>
+                        handleBgUrlInputChange('storeBg', val)
+                      }
+                      onPaste={(e) => handleBgInputPaste('storeBg', e)}
+                    >
                       {/* Kiểu hiển thị ảnh: Cover vs Repeat */}
                       <div className="space-y-1.5">
                         <label className="text-2xs font-medium text-sushi-text-muted block">
@@ -3640,102 +2901,57 @@ export function StoreSettingsView() {
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                        {/* Thanh trượt Smart Overlay */}
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-2xs font-medium text-sushi-text-muted">
-                              Độ đậm lớp phủ bảo vệ chữ (Overlay)
-                            </span>
-                            <span className="text-xs font-bold text-sushi-gold">
-                              {backgroundConfig.overlayOpacity}%
-                            </span>
-                          </div>
-                          <input
-                            type="range"
-                            min={50}
-                            max={96}
-                            step={1}
-                            value={backgroundConfig.overlayOpacity}
-                            onChange={(e) =>
-                              handleStoreBgFieldChange(
-                                'overlayOpacity',
-                                Number(e.target.value),
-                              )
-                            }
-                            className="w-full accent-amber-500 cursor-pointer"
-                          />
-                          <div className="flex justify-between text-[10px] text-sushi-text-muted">
-                            <span>Rõ ảnh (55%)</span>
-                            <span>Chuẩn F&B (88%)</span>
-                            <span>Rất dịu (95%)</span>
-                          </div>
-                        </div>
-
-                        {/* Thanh trượt Độ mờ hậu cảnh */}
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between">
-                            <span className="text-2xs font-medium text-sushi-text-muted">
-                              Độ làm mờ hậu cảnh (Blur)
-                            </span>
-                            <span className="text-xs font-bold text-sushi-gold">
-                              {backgroundConfig.blurPx}px
-                            </span>
-                          </div>
-                          <input
-                            type="range"
-                            min={0}
-                            max={12}
-                            step={1}
-                            value={backgroundConfig.blurPx}
-                            onChange={(e) =>
-                              handleStoreBgFieldChange(
-                                'blurPx',
-                                Number(e.target.value),
-                              )
-                            }
-                            className="w-full accent-amber-500 cursor-pointer"
-                          />
-                          <div className="flex justify-between text-[10px] text-sushi-text-muted">
-                            <span>Sắc nét (0px)</span>
-                            <span>Dịu nhẹ (4px)</span>
-                            <span>Mờ sâu (12px)</span>
-                          </div>
-                        </div>
+                        <SettingRangeSlider
+                          label="Độ đậm lớp phủ bảo vệ chữ (Overlay)"
+                          value={backgroundConfig.overlayOpacity}
+                          min={50}
+                          max={96}
+                          marks={[
+                            'Rõ ảnh (55%)',
+                            'Chuẩn F&B (88%)',
+                            'Rất dịu (95%)',
+                          ]}
+                          onChange={(val) =>
+                            handleStoreBgFieldChange('overlayOpacity', val)
+                          }
+                        />
+                        <SettingRangeSlider
+                          label="Độ làm mờ hậu cảnh (Blur)"
+                          value={backgroundConfig.blurPx}
+                          unit="px"
+                          min={0}
+                          max={12}
+                          marks={[
+                            'Sắc nét (0px)',
+                            'Dịu nhẹ (4px)',
+                            'Mờ sâu (12px)',
+                          ]}
+                          onChange={(val) =>
+                            handleStoreBgFieldChange('blurPx', val)
+                          }
+                        />
                       </div>
-                    </div>
+                    </CdnUrlUploadBox>
                   )}
 
                   {/* Cấu hình Độ sắc nét khi chọn Hoa Văn Nhật Wagara */}
                   {backgroundConfig.patternPreset !== 'none' &&
                     backgroundConfig.patternPreset !== 'custom' && (
-                      <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
-                        <div className="flex items-center justify-between">
-                          <label className="text-2xs font-medium text-sushi-text-muted">
-                            Độ sắc nét hoa văn Nhật Wagara trên trang
-                          </label>
-                          <span className="text-xs font-bold text-sushi-gold">
-                            {backgroundConfig.patternOpacity}%
-                          </span>
-                        </div>
-                        <input
-                          type="range"
+                      <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800">
+                        <SettingRangeSlider
+                          label="Độ sắc nét hoa văn Nhật Wagara trên trang"
+                          value={backgroundConfig.patternOpacity}
                           min={5}
                           max={45}
-                          step={1}
-                          value={backgroundConfig.patternOpacity}
-                          onChange={(e) =>
-                            handleStoreBgFieldChange(
-                              'patternOpacity',
-                              Number(e.target.value),
-                            )
+                          marks={[
+                            'Chìm tinh tế (8%)',
+                            'Mặc định (14%)',
+                            'Rõ nét (30%+)',
+                          ]}
+                          onChange={(val) =>
+                            handleStoreBgFieldChange('patternOpacity', val)
                           }
-                          className="w-full accent-amber-500 cursor-pointer"
                         />
-                        <div className="flex justify-between text-[10px] text-sushi-text-muted">
-                          <span>Chìm tinh tế (8%)</span>
-                          <span>Mặc định (14%)</span>
-                          <span>Rõ nét (30%+)</span>
-                        </div>
                       </div>
                     )}
 
@@ -3795,10 +3011,9 @@ export function StoreSettingsView() {
 
             const isUploadingFooterBg =
               uploadingTarget?.section === 'footerBg';
-            const isCustomUrlValid =
-              footerConfig.customBgImageUrl.startsWith('/') ||
-              footerConfig.customBgImageUrl.startsWith('http://') ||
-              footerConfig.customBgImageUrl.startsWith('https://');
+            const isCustomUrlValid = isRenderableImageUrl(
+              footerConfig.customBgImageUrl,
+            );
 
             const livePatternStyle =
               footerConfig.patternPreset !== 'none' &&
@@ -3889,78 +3104,13 @@ export function StoreSettingsView() {
                       </div>
 
                       {/* Chọn Họa tiết Hoa văn Nhật Bản (Wagara) */}
-                      <div className="space-y-2">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Chọn họa tiết hoa văn Nhật Bản truyền thống (Wagara Pattern)
-                        </label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                          {JAPANESE_PATTERNS.map((pat) => {
-                            const isSelected =
-                              footerConfig.patternPreset === pat.id;
-                            const thumbPattern =
-                              pat.id !== 'none' && pat.id !== 'custom'
-                                ? getJapanesePatternDataUri(
-                                    pat.id,
-                                    0.32,
-                                    '#d4a853',
-                                  )
-                                : {};
-
-                            return (
-                              <button
-                                key={pat.id}
-                                type="button"
-                                onClick={() =>
-                                  handleFooterFieldChange(
-                                    'patternPreset',
-                                    pat.id,
-                                  )
-                                }
-                                className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                                  isSelected
-                                    ? 'bg-sushi-gold/10 border-sushi-gold ring-1 ring-sushi-gold/40'
-                                    : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
-                                }`}
-                              >
-                                <div
-                                  className="w-12 h-12 rounded-lg border border-amber-500/30 shrink-0 flex items-center justify-center overflow-hidden"
-                                  style={{
-                                    backgroundColor: footerConfig.bgColor,
-                                    ...(thumbPattern.backgroundImage
-                                      ? {
-                                          backgroundImage:
-                                            thumbPattern.backgroundImage,
-                                          backgroundSize:
-                                            pat.id === 'seigaiha'
-                                              ? '36px 18px'
-                                              : '28px 28px',
-                                        }
-                                      : {}),
-                                  }}
-                                >
-                                  <span className="text-2xs font-bold text-amber-400/90 drop-shadow">
-                                    {pat.japanese.slice(0, 2)}
-                                  </span>
-                                </div>
-
-                                <div className="min-w-0 flex-1">
-                                  <div className="flex items-center justify-between gap-1">
-                                    <span className="text-xs font-semibold text-sushi-text truncate">
-                                      {pat.name}
-                                    </span>
-                                    <span className="text-[10px] font-medium text-sushi-gold shrink-0">
-                                      {pat.japanese}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-sushi-text-muted line-clamp-2 mt-0.5 leading-snug">
-                                    {pat.meaning}
-                                  </p>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                      <JapanesePatternSelector
+                        value={footerConfig.patternPreset}
+                        thumbBgColor={footerConfig.bgColor}
+                        onChange={(presetId) =>
+                          handleFooterFieldChange('patternPreset', presetId)
+                        }
+                      />
 
                       {/* Chọn Tông Màu Nền & Độ Nét Hoa Văn */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
@@ -4034,97 +3184,47 @@ export function StoreSettingsView() {
 
                         {footerConfig.patternPreset !== 'none' &&
                           footerConfig.patternPreset !== 'custom' && (
-                            <div className="space-y-2">
-                              <div className="flex items-center justify-between">
-                                <label className="text-2xs font-medium text-sushi-text-muted">
-                                  Độ sắc nét hoa văn vàng kim
-                                </label>
-                                <span className="text-xs font-bold text-sushi-gold">
-                                  {footerConfig.patternOpacity}%
-                                </span>
-                              </div>
-                              <input
-                                type="range"
-                                min={6}
-                                max={45}
-                                step={1}
-                                value={footerConfig.patternOpacity}
-                                onChange={(e) =>
-                                  handleFooterFieldChange(
-                                    'patternOpacity',
-                                    Number(e.target.value),
-                                  )
-                                }
-                                className="w-full accent-amber-500 cursor-pointer"
-                              />
-                              <div className="flex justify-between text-[10px] text-sushi-text-muted">
-                                <span>Chìm tinh tế (8%)</span>
-                                <span>Mặc định (16%)</span>
-                                <span>Rõ nét (35%+)</span>
-                              </div>
-                            </div>
+                            <SettingRangeSlider
+                              label="Độ sắc nét hoa văn vàng kim"
+                              value={footerConfig.patternOpacity}
+                              min={6}
+                              max={45}
+                              marks={[
+                                'Chìm tinh tế (8%)',
+                                'Mặc định (16%)',
+                                'Rõ nét (35%+)',
+                              ]}
+                              onChange={(val) =>
+                                handleFooterFieldChange('patternOpacity', val)
+                              }
+                            />
                           )}
                       </div>
 
                       {/* Nếu chọn Ảnh Nền Tùy Chỉnh CDN */}
                       {footerConfig.patternPreset === 'custom' && (
-                        <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3">
-                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span className="text-xs font-semibold text-sushi-gold">
-                              Tải ảnh nền Footer lên Cloudinary CDN
-                            </span>
-                            <Button
-                              size="small"
-                              onClick={() =>
-                                triggerUpload('footerBg', 'footer')
-                              }
-                              disabled={isUploadingFooterBg}
-                              className="h-8 rounded-lg border-sushi-border text-sushi-text hover:text-white flex items-center gap-1.5 text-2xs"
-                            >
-                              <UploadSimple size={14} />
-                              <span>
-                                {isUploadingFooterBg
-                                  ? 'Đang tải lên CDN...'
-                                  : 'Chọn ảnh từ máy'}
-                              </span>
-                            </Button>
-                          </div>
-
-                          <Input
-                            value={footerConfig.customBgImageUrl}
-                            onChange={(e) =>
-                              handleBgUrlInputChange('footerBg', e.target.value)
+                        <CdnUrlUploadBox
+                          title="Tải ảnh nền Footer lên Cloudinary CDN"
+                          url={footerConfig.customBgImageUrl}
+                          isUploading={isUploadingFooterBg}
+                          onTriggerUpload={() =>
+                            triggerUpload('footerBg', 'footer')
+                          }
+                          onUrlChange={(val) =>
+                            handleBgUrlInputChange('footerBg', val)
+                          }
+                          onPaste={(e) => handleBgInputPaste('footerBg', e)}
+                        >
+                          <SettingRangeSlider
+                            label="Độ tối lớp phủ bảo vệ chữ (Overlay Opacity)"
+                            value={footerConfig.overlayOpacity}
+                            min={30}
+                            max={95}
+                            onChange={(val) =>
+                              handleFooterFieldChange('overlayOpacity', val)
                             }
-                            onPaste={(e) => handleBgInputPaste('footerBg', e)}
-                            placeholder="https://res.cloudinary.com/... hoặc dán trực tiếp ảnh / URL ảnh nền"
-                            className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
                           />
-
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between">
-                              <span className="text-2xs text-sushi-text-muted">
-                                Độ tối lớp phủ bảo vệ chữ (Overlay Opacity)
-                              </span>
-                              <span className="text-xs font-bold text-sushi-gold">
-                                {footerConfig.overlayOpacity}%
-                              </span>
-                            </div>
-                            <input
-                              type="range"
-                              min={30}
-                              max={95}
-                              step={1}
-                              value={footerConfig.overlayOpacity}
-                              onChange={(e) =>
-                                handleFooterFieldChange(
-                                  'overlayOpacity',
-                                  Number(e.target.value),
-                                )
-                              }
-                              className="w-full accent-amber-500 cursor-pointer"
-                            />
-                          </div>
-                        </div>
+                        </CdnUrlUploadBox>
                       )}
                     </div>
                   )}
@@ -4252,19 +3352,13 @@ export function StoreSettingsView() {
             );
           })()}
 
-          {/* Save Button */}
-          <div className="pt-2">
-            <SushiButton
-              type="primary"
-              htmlType="submit"
-              size="large"
-              loading={updateMutation.isPending}
-              icon={<FloppyDisk size={18} weight="bold" />}
-              className="w-full sm:w-auto h-12 sm:h-11 px-8 rounded-xl text-sm flex items-center justify-center gap-2"
-            >
-              {t('storeSettingsPage.saveBtn')}
-            </SushiButton>
-          </div>
+          {/* Thanh Save Bar nổi trên Desktop & nút Lưu trên Mobile */}
+          <SushiSaveBar
+            onSave={() => form.submit()}
+            saveLabel={t('storeSettingsPage.saveBtn')}
+            loading={updateMutation.isPending}
+            icon={<FloppyDisk size={17} weight="bold" />}
+          />
         </div>
       </Form>
     </div>

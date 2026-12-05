@@ -9,12 +9,10 @@ export default function SettingsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('paymentSettingsPage.title')}
-          subtitle={t('paymentSettingsPage.subtitle')}
-        />
-      </div>
+      <SushiPageHeader
+        title={t('paymentSettingsPage.title')}
+        subtitle={t('paymentSettingsPage.subtitle')}
+      />
       <PaymentSettingsView />
     </div>
   );

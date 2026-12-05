@@ -3,10 +3,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveModalDrawer,
+  SushiModalFooter,
   Form,
   Input,
   InputNumber,
-  Button,
 } from '@/components/ui';
 import { CreateIngredientInput } from '../types';
 import { createIngredientSchemaFactory } from '../schemas/inventory.schema';
@@ -134,19 +134,13 @@ export function CreateIngredientModal({
         </div>
 
         <Form.Item style={{ marginBottom: 0, marginTop: 16 }}>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-            <Button onClick={onClose} className="w-full sm:w-auto h-10 sm:h-auto rounded-xl">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={submitting}
-              className="w-full sm:w-auto h-10 sm:h-auto rounded-xl font-semibold"
-            >
-              {t('common.create')}
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={onClose}
+            cancelText={t('common.cancel')}
+            submitText={t('common.create')}
+            submitHtmlType="submit"
+            loading={submitting}
+          />
         </Form.Item>
       </Form>
     </ResponsiveModalDrawer>

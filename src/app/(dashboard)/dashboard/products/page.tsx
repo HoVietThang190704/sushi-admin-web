@@ -3,8 +3,10 @@
 import { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import {
-  SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
+  SushiExportButton,
+  SushiDataPanel,
   Plus,
   SushiPageHeader,
   Select,
@@ -14,7 +16,7 @@ import {
   Funnel,
   App,
 } from '@/components/ui';
-import { X, FileXls } from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
 import { exportToExcelWorkbook } from '@/lib/excel-export';
 import {
   Product,
@@ -127,96 +129,83 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('dashboard.productsTitle')}
-          subtitle={t('dashboard.productsSubtitle')}
-          extra={
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExportProductsExcel}
-                disabled={filteredProducts.length === 0}
-                className="h-9 rounded-lg px-3 bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <FileXls size={15} weight="bold" />
-                <span>Xuất Excel</span>
-              </button>
-
-              <div className="hidden md:block">
-                <SushiButton
-                  type="primary"
-                  icon={<Plus size={15} weight="bold" />}
-                  onClick={handleOpenCreate}
-                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-                >
-                  {t('dashboard.addProduct')}
-                </SushiButton>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <SushiPageHeader
+        title={t('dashboard.productsTitle')}
+        subtitle={t('dashboard.productsSubtitle')}
+        extra={
+          <div className="md:hidden">
+            <SushiExportButton
+              onClick={handleExportProductsExcel}
+              disabled={filteredProducts.length === 0}
+            />
+          </div>
+        }
+      />
 
       {/* Unified Toolbar & Table Panel */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border flex flex-col md:flex-row md:items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2 flex-1 w-full">
-            <div className="flex-1 sm:w-72 min-w-0">
-              <Input
-                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
-                placeholder={t('dashboard.searchProductPlaceholder')}
-                allowClear
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="rounded-lg h-9 w-full text-xs"
-              />
-            </div>
-
-            <Button
-              icon={
-                <Funnel
-                  size={15}
-                  weight={hasActiveFilters ? 'fill' : 'regular'}
+      <SushiDataPanel
+        toolbarClassName="flex flex-col md:flex-row md:items-center justify-between gap-2.5"
+        toolbar={
+          <>
+            <div className="flex items-center gap-2 flex-1 w-full">
+              <div className="flex-1 sm:w-72 min-w-0">
+                <Input
+                  prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
+                  placeholder={t('dashboard.searchProductPlaceholder')}
+                  allowClear
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  className="rounded-lg h-9 w-full text-xs"
                 />
-              }
-              onClick={() => setIsFilterDrawerOpen(true)}
-              className="h-9 rounded-lg px-2.5 flex items-center justify-center shrink-0 sm:hidden"
-              title="Mở bộ lọc danh mục"
-            />
+              </div>
 
-            <div className="hidden sm:block sm:w-56">
-              <Select
-                className="w-full h-9"
-                placeholder={t('dashboard.allCategoriesFilter')}
-                allowClear
-                value={selectedCategoryId || undefined}
-                onChange={(val) => setSelectedCategoryId(val)}
-                options={[
-                  { value: '', label: t('dashboard.allCategoriesFilter') },
-                  ...categoryOptions,
-                ]}
-              />
+              <div className="sm:hidden shrink-0">
+                <Button
+                  icon={
+                    <Funnel
+                      size={15}
+                      weight={hasActiveFilters ? 'fill' : 'regular'}
+                    />
+                  }
+                  onClick={() => setIsFilterDrawerOpen(true)}
+                  className="h-9 rounded-lg px-2.5 flex items-center justify-center"
+                  title="Mở bộ lọc danh mục"
+                />
+              </div>
+
+              <div className="hidden sm:block sm:w-56">
+                <Select
+                  className="w-full h-9"
+                  placeholder={t('dashboard.allCategoriesFilter')}
+                  allowClear
+                  value={selectedCategoryId || undefined}
+                  onChange={(val) => setSelectedCategoryId(val)}
+                  options={[
+                    { value: '', label: t('dashboard.allCategoriesFilter') },
+                    ...categoryOptions,
+                  ]}
+                />
+              </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
-              >
-                <X size={12} />
-                <span>{t('dashboard.clearFilter')}</span>
-              </button>
-            )}
-            <span>
-              {filteredProducts.length}/{products.length} {t('common.itemsCount')}
-            </span>
-          </div>
-        </div>
-
+            <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
+              {hasActiveFilters && (
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
+                >
+                  <X size={12} />
+                  <span>{t('dashboard.clearFilter')}</span>
+                </button>
+              )}
+              <span>
+                {filteredProducts.length}/{products.length} {t('common.itemsCount')}
+              </span>
+            </div>
+          </>
+        }
+      >
         <div className="p-3 md:p-0">
           <ProductTable
             products={filteredProducts}
@@ -225,7 +214,7 @@ export default function ProductsPage() {
             onDelete={handleDelete}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       <ProductFilterDrawer
         open={isFilterDrawerOpen}
@@ -240,6 +229,20 @@ export default function ProductsPage() {
       <SushiFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('dashboard.addProduct')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('dashboard.addProduct')}
+        icon={<Plus size={15} weight="bold" />}
+        extra={
+          <SushiExportButton
+            onClick={handleExportProductsExcel}
+            disabled={filteredProducts.length === 0}
+          />
+        }
       />
 
       <CreateProductModal

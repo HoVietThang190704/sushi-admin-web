@@ -9,12 +9,10 @@ export default function StoreSettingsPage() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('storeSettingsPage.title')}
-          subtitle={t('storeSettingsPage.subtitle')}
-        />
-      </div>
+      <SushiPageHeader
+        title={t('storeSettingsPage.title')}
+        subtitle={t('storeSettingsPage.subtitle')}
+      />
       <StoreSettingsView />
     </div>
   );

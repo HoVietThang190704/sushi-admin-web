@@ -7,7 +7,10 @@ import {
   Button,
   SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
   SushiPageHeader,
+  SushiMetricGrid,
+  SushiDataPanel,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
@@ -261,114 +264,80 @@ export function WarehouseManagementView() {
 
   return (
     <div className="space-y-4 pb-8">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('warehousesPage.title')}
-          subtitle={t('warehousesPage.subtitle')}
-          extra={
-            <div className="flex items-center gap-2">
-              <Link href="/dashboard/inventory">
-                <Button
-                  icon={<Package size={15} />}
-                  className="rounded-lg h-9 px-3 text-xs font-medium"
-                >
-                  {t('warehousesPage.viewStockBtn')}
-                </Button>
-              </Link>
-              <div className="hidden md:block">
-                <SushiButton
-                  type="primary"
-                  icon={<Plus size={15} weight="bold" />}
-                  onClick={handleOpenCreate}
-                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-                >
-                  {t('warehousesPage.addBtn')}
-                </SushiButton>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <SushiPageHeader
+        title={t('warehousesPage.title')}
+        subtitle={t('warehousesPage.subtitle')}
+        extra={
+          <Link href="/dashboard/inventory">
+            <Button
+              icon={<Package size={15} />}
+              className="rounded-lg h-9 px-3 text-xs font-medium"
+            >
+              {t('warehousesPage.viewStockBtn')}
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Architectural Metric Ledger Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('warehousesPage.kpiTotal')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text">
-              {warehouses.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('warehousesPage.warehousesUnit')}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('warehousesPage.kpiActive')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-emerald-400">
-              {warehouses.filter((w) => w.isActive).length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('common.active')}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('warehousesPage.kpiLinkedBranches')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text">
-              {totalLinkedBranches}
-            </span>
-            <Link
-              href="/dashboard/branches"
-              className="text-2xs text-sushi-text-muted hover:text-white hover:underline font-mono"
-            >
-              {t('warehousesPage.manageBranchesLink')} →
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('warehousesPage.kpiTrackedStocks')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text">
-              {totalStockItems}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              SKU
-            </span>
-          </div>
-        </div>
-      </div>
+      <SushiMetricGrid
+        items={[
+          {
+            key: 'total',
+            label: t('warehousesPage.kpiTotal'),
+            value: warehouses.length,
+            subRight: t('warehousesPage.warehousesUnit'),
+          },
+          {
+            key: 'active',
+            label: t('warehousesPage.kpiActive'),
+            value: warehouses.filter((w) => w.isActive).length,
+            valueClassName: 'text-emerald-400',
+            subRight: t('common.active'),
+          },
+          {
+            key: 'linked',
+            label: t('warehousesPage.kpiLinkedBranches'),
+            value: totalLinkedBranches,
+            subRight: (
+              <Link
+                href="/dashboard/branches"
+                className="text-sushi-text-muted hover:text-white hover:underline"
+              >
+                {t('warehousesPage.manageBranchesLink')} →
+              </Link>
+            ),
+          },
+          {
+            key: 'stocks',
+            label: t('warehousesPage.kpiTrackedStocks'),
+            value: totalStockItems,
+            subRight: 'SKU',
+          },
+        ]}
+      />
 
       {/* Unified Panel: Search + List / Table */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="w-full sm:w-80">
-            <Input
-              prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
-              placeholder={t('warehousesPage.searchPlaceholder')}
-              allowClear
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-lg h-9 text-xs"
-            />
-          </div>
-          <div className="text-2xs font-mono text-sushi-text-dim">
-            {filteredWarehouses.length}/{warehouses.length} {t('warehousesPage.warehousesUnit')}
-          </div>
-        </div>
+      <SushiDataPanel
+        toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        toolbar={
+          <>
+            <div className="w-full sm:w-80">
+              <Input
+                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+                placeholder={t('warehousesPage.searchPlaceholder')}
+                allowClear
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="rounded-lg h-9 text-xs"
+              />
+            </div>
+            <div className="text-2xs font-mono text-sushi-text-dim">
+              {filteredWarehouses.length}/{warehouses.length} {t('warehousesPage.warehousesUnit')}
+            </div>
+          </>
+        }
+      >
 
         <div className="p-3 md:hidden">
           <SushiMobileCardList
@@ -439,14 +408,23 @@ export function WarehouseManagementView() {
             columns={columns}
             dataSource={filteredWarehouses}
             loading={isLoading}
+            scroll={{ x: 'max-content' }}
             pagination={{ pageSize: 10 }}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       <SushiFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('warehousesPage.addBtn')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('warehousesPage.addBtn')}
+        icon={<Plus size={15} weight="bold" />}
       />
 
       <ResponsiveModalDrawer

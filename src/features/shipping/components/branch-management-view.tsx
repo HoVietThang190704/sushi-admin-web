@@ -7,7 +7,10 @@ import {
   Button,
   SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
   SushiPageHeader,
+  SushiMetricGrid,
+  SushiDataPanel,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
@@ -25,10 +28,8 @@ import {
   Trash,
   MapPin,
   Storefront,
-  Database,
   Truck,
   MagnifyingGlass,
-  CheckCircle,
   WarningCircle,
 } from '@/components/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -309,125 +310,94 @@ export function BranchManagementView() {
 
   return (
     <div className="space-y-4 pb-8">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('branchesPage.title')}
-          subtitle={t('branchesPage.subtitle')}
-          extra={
-            <div className="flex items-center gap-2">
-              <Link href="/dashboard/shipping">
-                <Button
-                  icon={<Truck size={15} />}
-                  className="rounded-lg h-9 px-3 text-xs font-medium"
-                >
-                  {t('branchesPage.shippingRulesBtn')}
-                </Button>
-              </Link>
-              <div className="hidden md:block">
-                <SushiButton
-                  type="primary"
-                  icon={<Plus size={15} weight="bold" />}
-                  onClick={handleOpenCreate}
-                  className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-                >
-                  {t('branchesPage.addBtn')}
-                </SushiButton>
-              </div>
-            </div>
-          }
-        />
-      </div>
+      <SushiPageHeader
+        title={t('branchesPage.title')}
+        subtitle={t('branchesPage.subtitle')}
+        extra={
+          <Link href="/dashboard/shipping">
+            <Button
+              icon={<Truck size={15} />}
+              className="rounded-lg h-9 px-3 text-xs font-medium"
+            >
+              {t('branchesPage.shippingRulesBtn')}
+            </Button>
+          </Link>
+        }
+      />
 
       {/* Architectural Metric Ledger Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('branchesPage.kpiTotal')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text">
-              {branches.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('branchesPage.branchesUnit')}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('branchesPage.kpiActive')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-emerald-400">
-              {branches.filter((b) => b.isActive).length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('common.active')}
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('branchesPage.kpiLinkedWarehouse')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text">
-              {branches.filter((b) => Boolean(b.warehouseId)).length}
-            </span>
-            <Link
-              href="/dashboard/warehouses"
-              className="text-2xs text-sushi-text-muted hover:text-white hover:underline font-mono"
-            >
-              {t('warehousesPage.manageBtn')} →
-            </Link>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-              {t('branchesPage.kpiUnlinkedWarehouse')}
-            </span>
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                unlinkedCount > 0 ? 'bg-amber-400 animate-pulse' : 'bg-emerald-500'
-              }`}
-            />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span
-              className={`text-xl sm:text-2xl font-semibold font-mono ${
-                unlinkedCount > 0 ? 'text-amber-400' : 'text-emerald-400'
-              }`}
-            >
-              {unlinkedCount}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {unlinkedCount > 0 ? t('branchesPage.needWarehouse') : t('dashboard.alertSafe')}
-            </span>
-          </div>
-        </div>
-      </div>
+      <SushiMetricGrid
+        items={[
+          {
+            key: 'total',
+            label: t('branchesPage.kpiTotal'),
+            value: branches.length,
+            subRight: t('branchesPage.branchesUnit'),
+          },
+          {
+            key: 'active',
+            label: t('branchesPage.kpiActive'),
+            value: branches.filter((b) => b.isActive).length,
+            valueClassName: 'text-emerald-400',
+            subRight: t('common.active'),
+          },
+          {
+            key: 'linked',
+            label: t('branchesPage.kpiLinkedWarehouse'),
+            value: branches.filter((b) => Boolean(b.warehouseId)).length,
+            subRight: (
+              <Link
+                href="/dashboard/warehouses"
+                className="text-sushi-text-muted hover:text-white hover:underline"
+              >
+                {t('warehousesPage.manageBtn')} →
+              </Link>
+            ),
+          },
+          {
+            key: 'unlinked',
+            label: t('branchesPage.kpiUnlinkedWarehouse'),
+            value: unlinkedCount,
+            valueClassName:
+              unlinkedCount > 0 ? 'text-amber-400' : 'text-emerald-400',
+            topRight: (
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  unlinkedCount > 0
+                    ? 'bg-amber-400 animate-pulse'
+                    : 'bg-emerald-500'
+                }`}
+              />
+            ),
+            subRight:
+              unlinkedCount > 0
+                ? t('branchesPage.needWarehouse')
+                : t('dashboard.alertSafe'),
+          },
+        ]}
+      />
 
       {/* Unified Panel: Search + List / Table */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="w-full sm:w-80">
-            <Input
-              prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
-              placeholder={t('branchesPage.searchPlaceholder')}
-              allowClear
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-lg h-9 text-xs"
-            />
-          </div>
-          <div className="text-2xs font-mono text-sushi-text-dim">
-            {filteredBranches.length}/{branches.length} {t('branchesPage.branchesUnit')}
-          </div>
-        </div>
+      <SushiDataPanel
+        toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        toolbar={
+          <>
+            <div className="w-full sm:w-80">
+              <Input
+                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+                placeholder={t('branchesPage.searchPlaceholder')}
+                allowClear
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="rounded-lg h-9 text-xs"
+              />
+            </div>
+            <div className="text-2xs font-mono text-sushi-text-dim">
+              {filteredBranches.length}/{branches.length} {t('branchesPage.branchesUnit')}
+            </div>
+          </>
+        }
+      >
 
         <div className="p-3 md:hidden">
           <SushiMobileCardList
@@ -501,15 +471,24 @@ export function BranchManagementView() {
             columns={columns}
             dataSource={filteredBranches}
             loading={loadingBranches}
+            scroll={{ x: 'max-content' }}
             pagination={{ pageSize: 10, showSizeChanger: false }}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       {/* Mobile FAB */}
       <SushiFloatingButton
         onClick={handleOpenCreate}
         label={t('branchesPage.addBtn')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('branchesPage.addBtn')}
+        icon={<Plus size={15} weight="bold" />}
       />
 
       {/* Modal Tạo / Sửa Chi Nhánh */}

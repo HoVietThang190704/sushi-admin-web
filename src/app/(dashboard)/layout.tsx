@@ -123,7 +123,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               direction === 'forward' ? 'mobile-slide-in-right' : 'mobile-slide-in-left'
             }`}
           >
-            <Content className="m-3 sm:m-6 pb-20 md:pb-6 min-h-[320px]">
+            <Content className="m-3 sm:m-6 pb-20 md:pb-20 min-h-[320px]">
               {children}
             </Content>
           </div>

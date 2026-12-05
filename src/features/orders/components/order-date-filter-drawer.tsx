@@ -1,11 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Drawer, Modal, Button, DatePicker } from '@/components/ui';
-import { CalendarBlank, X } from '@phosphor-icons/react';
+import { ResponsiveModalDrawer, Button, DatePicker } from '@/components/ui';
+import { CalendarBlank } from '@phosphor-icons/react';
 import dayjs, { Dayjs } from 'dayjs';
-import { SUSHICOLORS } from '@/lib/theme';
-import { useIsMobile } from '@/lib/hooks/use-is-mobile';
 import { useTranslation } from '@/lib/i18n';
 
 interface OrderDateFilterDrawerProps {
@@ -21,14 +19,12 @@ interface OrderDateFilterDrawerProps {
 function FilterForm({
   startDate,
   endDate,
-  title,
   onClose,
   onApply,
   onReset,
 }: {
   startDate?: string;
   endDate?: string;
-  title?: string;
   onClose: () => void;
   onApply: (filter: { startDate?: string; endDate?: string }) => void;
   onReset: () => void;
@@ -72,21 +68,6 @@ function FilterForm({
 
   return (
     <div className="space-y-5 max-w-lg mx-auto">
-      {/* Header: BỘ LỌC + Nút đóng X */}
-      <div className="flex items-center justify-between pb-3 border-b border-sushi-border">
-        <h3 className="text-base font-bold uppercase tracking-wider text-sushi-text font-sans">
-          {title || t('ordersPage.filterModalTitle')}
-        </h3>
-        <button
-          type="button"
-          onClick={onClose}
-          className="w-8 h-8 rounded-full flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
-          aria-label={t('ordersPage.closeFilterAria')}
-        >
-          <X size={20} />
-        </button>
-      </div>
-
       {/* Lựa chọn nhanh */}
       <div className="flex items-center gap-2">
         <span className="text-xs text-sushi-text-muted shrink-0">{t('ordersPage.quickFilterLabel')}:</span>
@@ -179,75 +160,29 @@ export function OrderDateFilterDrawer({
   onApply,
   onReset,
 }: OrderDateFilterDrawerProps) {
-  const isMobile = useIsMobile();
+  const { t } = useTranslation();
 
-  // Desktop (>= 768px): Modal căn giữa nhỏ gọn, không choán toàn màn hình
-  if (!isMobile) {
-    return (
-      <Modal
-        open={open}
-        onCancel={onClose}
-        width={480}
-        centered
-        footer={null}
-        closable={false}
-        styles={{
-          body: {
-            backgroundColor: SUSHICOLORS.card,
-            padding: 0,
-          },
-        }}
-        className="[&_.ant-modal-content]:bg-sushi-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-sushi-border [&_.ant-modal-content]:rounded-2xl"
-      >
-        {open && (
-          <FilterForm
-            key={`${startDate || ''}-${endDate || ''}`}
-            startDate={startDate}
-            endDate={endDate}
-            title={title}
-            onClose={onClose}
-            onApply={onApply}
-            onReset={onReset}
-          />
-        )}
-      </Modal>
-    );
-  }
-
-  // Mobile (< 768px): Bottom Sheet Drawer vuốt từ dưới lên giữ nguyên 100%
   return (
-    <Drawer
+    <ResponsiveModalDrawer
       open={open}
       onClose={onClose}
-      placement="bottom"
-      closable={false}
-      size="auto"
-      styles={{
-        wrapper: { maxHeight: '90vh' },
-        section: {
-          borderTopLeftRadius: '24px',
-          borderTopRightRadius: '24px',
-          overflow: 'hidden',
-          backgroundColor: SUSHICOLORS.card,
-        },
-        body: {
-          padding: '20px',
-          backgroundColor: SUSHICOLORS.card,
-        },
-      }}
-      className="rounded-t-3xl overflow-hidden [&_.ant-drawer-body]:p-5 [&_.ant-drawer-body]:bg-sushi-card [&_.ant-drawer-section]:bg-sushi-card [&_.ant-drawer-content]:bg-sushi-card"
+      width={480}
+      title={
+        <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-sushi-text font-sans">
+          {title || t('ordersPage.filterModalTitle')}
+        </span>
+      }
     >
       {open && (
         <FilterForm
           key={`${startDate || ''}-${endDate || ''}`}
           startDate={startDate}
           endDate={endDate}
-          title={title}
           onClose={onClose}
           onApply={onApply}
           onReset={onReset}
         />
       )}
-    </Drawer>
+    </ResponsiveModalDrawer>
   );
 }

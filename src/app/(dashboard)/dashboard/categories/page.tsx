@@ -2,8 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import {
-  SushiButton,
   SushiFloatingButton,
+  SushiSaveBar,
+  SushiDataPanel,
   Plus,
   SushiPageHeader,
   Input,
@@ -76,43 +77,32 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-4">
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('dashboard.categoriesTitle')}
-          subtitle={t('dashboard.categoriesSubtitle')}
-          extra={
-            <div className="hidden md:block">
-              <SushiButton
-                type="primary"
-                icon={<Plus size={15} weight="bold" />}
-                onClick={handleOpenCreate}
-                className="h-9 rounded-lg px-3.5 text-xs font-semibold"
-              >
-                {t('dashboard.addCategory')}
-              </SushiButton>
+      <SushiPageHeader
+        title={t('dashboard.categoriesTitle')}
+        subtitle={t('dashboard.categoriesSubtitle')}
+      />
+
+      <SushiDataPanel
+        toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+        toolbar={
+          <>
+            <div className="w-full sm:w-72">
+              <Input
+                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+                placeholder={t('dashboard.searchCategoryPlaceholder')}
+                allowClear
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="rounded-lg h-9 text-xs"
+              />
             </div>
-          }
-        />
-      </div>
 
-      <div className="rounded-xl bg-sushi-card border border-sushi-border overflow-hidden">
-        <div className="p-3 sm:px-4 border-b border-sushi-border flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div className="w-full sm:w-72">
-            <Input
-              prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
-              placeholder={t('dashboard.searchCategoryPlaceholder')}
-              allowClear
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="rounded-lg h-9 text-xs"
-            />
-          </div>
-
-          <div className="text-2xs font-mono text-sushi-text-dim">
-            {filteredCategories.length}/{categories.length} {t('common.itemsCount')}
-          </div>
-        </div>
-
+            <div className="text-2xs font-mono text-sushi-text-dim">
+              {filteredCategories.length}/{categories.length} {t('common.itemsCount')}
+            </div>
+          </>
+        }
+      >
         <div className="p-3 md:p-0">
           <CategoryTable
             categories={filteredCategories}
@@ -122,11 +112,19 @@ export default function CategoriesPage() {
             onReorder={!search.trim() ? handleReorder : undefined}
           />
         </div>
-      </div>
+      </SushiDataPanel>
 
       <SushiFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('dashboard.addCategory')}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={handleOpenCreate}
+        saveLabel={t('dashboard.addCategory')}
+        icon={<Plus size={15} weight="bold" />}
       />
 
       <CreateCategoryModal

@@ -6,8 +6,8 @@ import dayjs from 'dayjs';
 import {
   Table,
   Button,
-  SushiButton,
   ResponsiveModalDrawer,
+  SushiModalFooter,
   Form,
   InputNumber,
   Input,
@@ -439,7 +439,7 @@ export function WarehouseStockView() {
       />
 
       {/* 2. Giao diện Desktop Table (>= md) */}
-      <div className="hidden md:block bg-sushi-card border border-sushi-border/80 rounded-2xl overflow-hidden shadow-sm">
+      <div className="hidden md:block rounded-xl border border-sushi-border overflow-hidden">
         <Table
           columns={columns}
           dataSource={filteredStocks}
@@ -470,22 +470,13 @@ export function WarehouseStockView() {
         open={isAdjustModalOpen}
         onClose={() => setIsAdjustModalOpen(false)}
         footer={
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-            <Button
-              onClick={() => setIsAdjustModalOpen(false)}
-              className="w-full sm:w-auto h-10 rounded-xl"
-            >
-              {t('common.cancel')}
-            </Button>
-            <SushiButton
-              type="primary"
-              onClick={handleSaveAdjustment}
-              loading={adjustStockMutation.isPending}
-              className="w-full sm:w-auto h-10 rounded-xl"
-            >
-              {t('warehouseView.confirmBtn')}
-            </SushiButton>
-          </div>
+          <SushiModalFooter
+            onCancel={() => setIsAdjustModalOpen(false)}
+            onSubmit={handleSaveAdjustment}
+            cancelText={t('common.cancel')}
+            submitText={t('warehouseView.confirmBtn')}
+            loading={adjustStockMutation.isPending}
+          />
         }
       >
         <Form form={form} layout="vertical" className="pt-2">

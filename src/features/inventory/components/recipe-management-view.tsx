@@ -11,7 +11,6 @@ import {
   Select,
   Tag,
   Space,
-  Empty,
   Popconfirm,
   CookingPot,
   Plus,
@@ -390,7 +389,7 @@ export function RecipeManagementView({
       />
 
       {/* 2. Giao diện Desktop Table (>= md) */}
-      <div className="hidden md:block bg-sushi-card border border-sushi-border/80 rounded-2xl overflow-hidden shadow-sm">
+      <div className="hidden md:block rounded-xl border border-sushi-border overflow-hidden">
         <Table
           columns={columns}
           dataSource={filteredProducts}
@@ -399,7 +398,12 @@ export function RecipeManagementView({
           pagination={{ pageSize: 10, showSizeChanger: true }}
           scroll={{ x: 'max-content' }}
           locale={{
-            emptyText: <Empty description={t('recipeView.emptyTitle')} />,
+            emptyText: (
+              <SushiEmptyState
+                icon={<CookingPot size={20} />}
+                title={t('recipeView.emptyTitle')}
+              />
+            ),
           }}
         />
       </div>

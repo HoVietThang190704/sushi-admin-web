@@ -61,10 +61,12 @@ export function AdminSidebar({
   const menuItems = useMemo(
     () => {
       const userRole = user?.role;
-      return NAV_ITEMS.filter((item) => {
+      const visibleItems = NAV_ITEMS.filter((item) => {
         if (!item.roles || item.roles.length === 0) return true;
         return userRole ? (item.roles as readonly string[]).includes(userRole) : false;
-      }).map((item) => {
+      });
+
+      const buildMenuItem = (item: (typeof NAV_ITEMS)[number]) => {
         const IconComponent = item.icon;
         const isActive = selectedKey === item.key;
         const isParentActive = activeParentKey === item.key;
@@ -124,9 +126,41 @@ export function AdminSidebar({
             </span>
           ),
         };
-      });
+      };
+
+      if (collapsed) {
+        return visibleItems.map(buildMenuItem);
+      }
+
+      const grouped: Array<{
+        type: 'group';
+        key: string;
+        label: React.ReactNode;
+        children: ReturnType<typeof buildMenuItem>[];
+      }> = [];
+
+      for (const item of visibleItems) {
+        const groupKey = item.groupKey ?? 'dashboard.navGroupSales';
+        let group = grouped.find((g) => g.key === groupKey);
+        if (!group) {
+          group = {
+            type: 'group',
+            key: groupKey,
+            label: (
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-zinc-500">
+                {t(groupKey)}
+              </span>
+            ),
+            children: [],
+          };
+          grouped.push(group);
+        }
+        group.children.push(buildMenuItem(item));
+      }
+
+      return grouped;
     },
-    [selectedKey, activeParentKey, user?.role, t]
+    [selectedKey, activeParentKey, user?.role, t, collapsed]
   );
 
   const handleMenuClick = ({ key }: { key: string }) => {
@@ -178,7 +212,7 @@ export function AdminSidebar({
       </div>
 
       {/* Main Navigation */}
-      <div className="flex-1 py-3 overflow-y-auto overflow-x-hidden">
+      <div className="flex-1 py-3 overflow-y-auto overflow-x-hidden sushi-no-scrollbar">
         <Menu
           theme="dark"
           selectedKeys={[selectedKey]}

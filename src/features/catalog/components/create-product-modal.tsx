@@ -4,6 +4,7 @@ import { useState, useRef, useMemo, useEffect } from 'react';
 import Image from 'next/image';
 import {
   ResponsiveModalDrawer,
+  SushiModalFooter,
   Form,
   Input,
   InputNumber,
@@ -377,19 +378,13 @@ export function CreateProductModal({
 
         {/* Buttons */}
         <Form.Item style={{ marginBottom: 0, marginTop: 20 }}>
-          <div className="grid grid-cols-2 gap-3 sm:flex sm:justify-end">
-            <Button onClick={handleModalClose} className="w-full sm:w-auto h-10 sm:h-auto rounded-xl">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={submitting}
-              className="w-full sm:w-auto h-10 sm:h-auto rounded-xl font-semibold"
-            >
-              {isEditing ? t('dashboard.saveChanges') : t('common.create')}
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={handleModalClose}
+            cancelText={t('common.cancel')}
+            submitText={isEditing ? t('dashboard.saveChanges') : t('common.create')}
+            submitHtmlType="submit"
+            loading={submitting}
+          />
         </Form.Item>
       </Form>
     </ResponsiveModalDrawer>

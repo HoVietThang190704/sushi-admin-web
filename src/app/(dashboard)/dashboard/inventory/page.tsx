@@ -4,7 +4,11 @@ import React, { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import {
   SushiPageHeader,
+  SushiDataPanel,
   SushiButton,
+  SushiSaveBar,
+  SushiMetricGrid,
+  SushiExportButton,
   Button,
   Plus,
   ArrowRight,
@@ -334,123 +338,89 @@ export default function InventoryPage() {
   return (
     <div className="space-y-4">
       {/* 1. Header & Action Bar */}
-      <div className="pb-3 border-b border-sushi-border">
-        <SushiPageHeader
-          title={t('dashboard.inventoryTitle')}
-          subtitle={t('dashboard.inventorySubtitle')}
-          extra={
-            <div className="grid grid-cols-2 sm:flex w-full sm:w-auto items-center gap-1.5 sm:gap-2">
-              <button
-                type="button"
-                onClick={handleExportFullInventoryWorkbook}
-                className="h-9 rounded-lg px-2.5 bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <FileXls size={15} weight="bold" className="shrink-0" />
-                <span className="truncate">Xuất Excel Kho</span>
-              </button>
-
-              <Button
-                icon={<ArrowRight size={14} className="shrink-0" />}
-                onClick={() => handleOpenStockOut()}
-                className="h-9 rounded-lg px-2.5 text-xs font-medium flex items-center justify-center"
-              >
-                <span className="truncate">{t('dashboard.stockOut')}</span>
-              </Button>
-
-              <Button
-                icon={<CookingPot size={14} className="shrink-0" />}
-                onClick={() => setIsIngredientModalOpen(true)}
-                className="h-9 rounded-lg px-2.5 text-xs font-medium flex items-center justify-center"
-              >
-                <span className="truncate sm:hidden">{t('dashboard.addIngredientShort')}</span>
-                <span className="hidden sm:inline">{t('dashboard.addIngredient')}</span>
-              </Button>
-
-              <SushiButton
-                type="primary"
-                icon={<Plus size={14} weight="bold" className="shrink-0" />}
-                onClick={() => handleOpenStockIn()}
-                className="h-9 rounded-lg px-3 text-xs font-semibold flex items-center justify-center"
-              >
-                <span className="truncate">{t('dashboard.stockIn')}</span>
-              </SushiButton>
-            </div>
-          }
-        />
-      </div>
-
-      {/* 2. Architectural Metric Ledger Grid (1px Divided - No Skittles Icons) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalIngredients')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {ingredients.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              SKU
-            </span>
-          </div>
-        </div>
-
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-              {t('dashboard.alertItemsCount')}
-            </span>
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                alertCount > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'
-              }`}
+      <SushiPageHeader
+        title={t('dashboard.inventoryTitle')}
+        subtitle={t('dashboard.inventorySubtitle')}
+        extra={
+          <div className="grid grid-cols-2 sm:flex md:hidden w-full sm:w-auto items-center gap-1.5 sm:gap-2">
+            <SushiExportButton
+              onClick={handleExportFullInventoryWorkbook}
+              label="Xuất Excel Kho"
+              className="px-2.5 rounded-lg"
             />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span
-              className={`text-xl sm:text-2xl font-semibold font-mono tracking-tight ${
-                alertCount > 0 ? 'text-rose-400' : 'text-emerald-400'
-              }`}
+
+            <Button
+              icon={<ArrowRight size={14} className="shrink-0" />}
+              onClick={() => handleOpenStockOut()}
+              className="h-9 rounded-lg px-2.5 text-xs font-medium flex items-center justify-center"
             >
-              {alertCount}
-            </span>
-            <span className="text-2xs font-mono text-sushi-text-dim truncate">
-              {alertCount > 0 ? t('dashboard.alertNeedRestock') : t('dashboard.alertSafe')}
-            </span>
-          </div>
-        </div>
+              <span className="truncate">{t('dashboard.stockOut')}</span>
+            </Button>
 
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalStockInCount')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {stockInTransactions.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('dashboard.stockInSlips')}
-            </span>
-          </div>
-        </div>
+            <Button
+              icon={<CookingPot size={14} className="shrink-0" />}
+              onClick={() => setIsIngredientModalOpen(true)}
+              className="h-9 rounded-lg px-2.5 text-xs font-medium flex items-center justify-center"
+            >
+              <span className="truncate sm:hidden">{t('dashboard.addIngredientShort')}</span>
+              <span className="hidden sm:inline">{t('dashboard.addIngredient')}</span>
+            </Button>
 
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalStockOutCount')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {stockOutTransactions.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('dashboard.stockOutSlips')}
-            </span>
+            <SushiButton
+              type="primary"
+              icon={<Plus size={14} weight="bold" className="shrink-0" />}
+              onClick={() => handleOpenStockIn()}
+              className="h-9 rounded-lg px-3 text-xs font-semibold flex items-center justify-center"
+            >
+              <span className="truncate">{t('dashboard.stockIn')}</span>
+            </SushiButton>
           </div>
-        </div>
-      </div>
+        }
+      />
+
+      {/* 2. Architectural Metric Ledger Grid */}
+      <SushiMetricGrid
+        items={[
+          {
+            key: 'total-ingredients',
+            label: t('dashboard.totalIngredients'),
+            value: ingredients.length,
+            subRight: 'SKU',
+          },
+          {
+            key: 'alert-items',
+            label: t('dashboard.alertItemsCount'),
+            value: alertCount,
+            valueClassName: alertCount > 0 ? 'text-rose-400' : 'text-emerald-400',
+            topRight: (
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  alertCount > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'
+                }`}
+              />
+            ),
+            subRight:
+              alertCount > 0
+                ? t('dashboard.alertNeedRestock')
+                : t('dashboard.alertSafe'),
+          },
+          {
+            key: 'stock-in',
+            label: t('dashboard.totalStockInCount'),
+            value: stockInTransactions.length,
+            subRight: t('dashboard.stockInSlips'),
+          },
+          {
+            key: 'stock-out',
+            label: t('dashboard.totalStockOutCount'),
+            value: stockOutTransactions.length,
+            subRight: t('dashboard.stockOutSlips'),
+          },
+        ]}
+      />
 
       {/* 3. Unified Inventory Workspace (Tabs + Contextual Toolbar) */}
-      <div className="rounded-xl bg-sushi-card border border-sushi-border p-3 sm:p-4 space-y-3">
+      <SushiDataPanel className="p-3 sm:p-4 space-y-3">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -496,16 +466,18 @@ export default function InventoryPage() {
                         />
                       </div>
 
-                      <Button
-                        icon={
-                          <Funnel
-                            size={15}
-                            weight={hasActiveRecipeFilters ? 'fill' : 'regular'}
-                          />
-                        }
-                        onClick={() => setIsRecipeFilterDrawerOpen(true)}
-                        className="h-9 rounded-lg px-2.5 flex items-center justify-center shrink-0 sm:hidden"
-                      />
+                      <div className="sm:hidden shrink-0">
+                        <Button
+                          icon={
+                            <Funnel
+                              size={15}
+                              weight={hasActiveRecipeFilters ? 'fill' : 'regular'}
+                            />
+                          }
+                          onClick={() => setIsRecipeFilterDrawerOpen(true)}
+                          className="h-9 rounded-lg px-2.5 flex items-center justify-center"
+                        />
+                      </div>
 
                       <div className="hidden sm:block sm:w-52">
                         <Select
@@ -585,16 +557,18 @@ export default function InventoryPage() {
                         />
                       </div>
 
-                      <Button
-                        icon={
-                          <Funnel
-                            size={15}
-                            weight={hasActiveFilters ? 'fill' : 'regular'}
-                          />
-                        }
-                        onClick={() => setIsFilterDrawerOpen(true)}
-                        className="h-9 rounded-lg px-2.5 flex items-center justify-center shrink-0 sm:hidden"
-                      />
+                      <div className="sm:hidden shrink-0">
+                        <Button
+                          icon={
+                            <Funnel
+                              size={15}
+                              weight={hasActiveFilters ? 'fill' : 'regular'}
+                            />
+                          }
+                          onClick={() => setIsFilterDrawerOpen(true)}
+                          className="h-9 rounded-lg px-2.5 flex items-center justify-center"
+                        />
+                      </div>
 
                       <div className="hidden sm:block sm:w-44">
                         <Select
@@ -672,7 +646,7 @@ export default function InventoryPage() {
             },
           ]}
         />
-      </div>
+      </SushiDataPanel>
 
       <CreateIngredientModal
         open={isIngredientModalOpen}
@@ -701,6 +675,36 @@ export default function InventoryPage() {
         onReset={handleResetFilters}
         totalFilteredCount={filteredIngredients.length}
         alertCount={alertCount}
+      />
+
+      <SushiSaveBar
+        desktopOnly
+        enableShortcut={false}
+        onSave={() => handleOpenStockIn()}
+        saveLabel={t('dashboard.stockIn')}
+        icon={<Plus size={15} weight="bold" />}
+        extra={
+          <div className="flex items-center gap-2">
+            <SushiExportButton
+              onClick={handleExportFullInventoryWorkbook}
+              label="Xuất Excel Kho"
+            />
+            <Button
+              icon={<ArrowRight size={14} />}
+              onClick={() => handleOpenStockOut()}
+              className="h-9 rounded-xl px-3 text-xs font-medium inline-flex items-center"
+            >
+              {t('dashboard.stockOut')}
+            </Button>
+            <Button
+              icon={<CookingPot size={14} />}
+              onClick={() => setIsIngredientModalOpen(true)}
+              className="h-9 rounded-xl px-3 text-xs font-medium inline-flex items-center"
+            >
+              {t('dashboard.addIngredient')}
+            </Button>
+          </div>
+        }
       />
 
       <RecipeFilterDrawer
