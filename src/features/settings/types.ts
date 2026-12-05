@@ -98,6 +98,16 @@ export interface FooterConfig {
   copyrightText?: string;
 }
 
+export interface StoreBackgroundConfig {
+  patternPreset?: JapanesePatternPreset | string;
+  customBgImageUrl?: string;
+  imageSizing?: 'cover' | 'repeat';
+  overlayOpacity?: number;
+  blurPx?: number;
+  patternOpacity?: number;
+  scope?: 'home' | 'home_menu' | 'all';
+}
+
 export interface StoreConfig {
   id: string;
   key: string;
@@ -108,6 +118,7 @@ export interface StoreConfig {
   curatedCategories?: CuratedCategoryItem[] | null;
   culinaryNews?: CulinaryNewsItem[] | null;
   footerConfig?: FooterConfig | null;
+  backgroundConfig?: StoreBackgroundConfig | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -120,4 +131,5 @@ export interface UpdateStoreConfigInput {
   curatedCategories?: CuratedCategoryItem[];
   culinaryNews?: CulinaryNewsItem[];
   footerConfig?: FooterConfig;
+  backgroundConfig?: StoreBackgroundConfig;
 }

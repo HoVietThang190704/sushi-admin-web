@@ -31,6 +31,8 @@ import {
   BookOpenText,
   Palette,
   DotsSixVertical,
+  Sun,
+  Moon,
 } from '@phosphor-icons/react';
 import { useStoreConfig, useUpdateStoreConfig } from '../hooks/use-settings';
 import {
@@ -39,6 +41,7 @@ import {
   CulinaryNewsItem,
   BrandStoryConfig,
   FooterConfig,
+  StoreBackgroundConfig,
 } from '../types';
 import {
   JAPANESE_PATTERNS,
@@ -50,6 +53,38 @@ import { useTranslation } from '@/lib/i18n';
 
 const VIETNAM_PHONE_REGEX =
   /^(0|\+84)[35789]\d{8}$|^1[89]00\d{4,6}$|^(02\d{1,2})\d{7,8}$/;
+
+function dataUrlToImageFile(
+  dataUrl: string,
+  filePrefix = 'background',
+): File | null {
+  try {
+    const trimmed = dataUrl.trim();
+    const match = trimmed.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
+    if (!match) return null;
+    const mime = match[1].toLowerCase();
+    const base64Data = match[2].replace(/\s+/g, '');
+    const binaryStr = atob(base64Data);
+    const len = binaryStr.length;
+    const bytes = new Uint8Array(len);
+    for (let i = 0; i < len; i++) {
+      bytes[i] = binaryStr.charCodeAt(i);
+    }
+    const ext =
+      mime === 'image/png'
+        ? 'png'
+        : mime === 'image/webp'
+          ? 'webp'
+          : mime === 'image/gif'
+            ? 'gif'
+            : 'jpg';
+    return new File([bytes], `${filePrefix}-${Date.now()}.${ext}`, {
+      type: mime,
+    });
+  } catch {
+    return null;
+  }
+}
 
 const DEFAULT_HERO_BANNERS: HeroBannerItem[] = [
   {
@@ -255,11 +290,49 @@ const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
   copyrightText: '© 2026 HANBI SUSHI Platform. All rights reserved.',
 };
 
+const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = {
+  patternPreset: 'none',
+  customBgImageUrl: '',
+  imageSizing: 'cover',
+  overlayOpacity: 88,
+  blurPx: 0,
+  patternOpacity: 14,
+  scope: 'home_menu',
+};
+
+const STORE_BG_SCOPE_OPTIONS: Array<{
+  id: 'home_menu' | 'home' | 'all';
+  label: string;
+  desc: string;
+}> = [
+  {
+    id: 'home_menu',
+    label: 'Trang chủ & Thực đơn (Khuyên dùng)',
+    desc: 'Áp dụng cho Trang chủ, Thực đơn & Chi tiết món; giữ trang Thanh toán tối giản dễ điền thông tin.',
+  },
+  {
+    id: 'home',
+    label: 'Chỉ Trang chủ',
+    desc: 'Chỉ hiển thị làm nền trên Trang chủ cửa hàng.',
+  },
+  {
+    id: 'all',
+    label: 'Toàn bộ cửa hàng',
+    desc: 'Áp dụng xuyên suốt mọi trang (trừ màn hình Đăng nhập/Đăng ký).',
+  },
+];
+
 type BrandStoryBlockKey = 'card' | 'story' | 'pillars' | 'tiles';
 type FooterBlockKey = 'background' | 'content';
 
 type UploadTarget = {
-  section: 'banner' | 'category' | 'news' | 'storyTile' | 'footerBg';
+  section:
+    | 'banner'
+    | 'category'
+    | 'news'
+    | 'storyTile'
+    | 'footerBg'
+    | 'storeBg';
   id: string;
 };
 
@@ -302,6 +375,13 @@ export function StoreSettingsView() {
   const [customFooter, setCustomFooter] = useState<FooterConfig | null>(null);
   const [editingFooterBlock, setEditingFooterBlock] =
     useState<FooterBlockKey | null>(null);
+
+  const [customStoreBg, setCustomStoreBg] =
+    useState<StoreBackgroundConfig | null>(null);
+  const [isEditingStoreBg, setIsEditingStoreBg] = useState(false);
+  const [storeBgPreviewTheme, setStoreBgPreviewTheme] = useState<
+    'light' | 'dark'
+  >('light');
 
   const [uploadingTarget, setUploadingTarget] = useState<UploadTarget | null>(
     null,
@@ -395,6 +475,41 @@ export function StoreSettingsView() {
               DEFAULT_FOOTER_CONFIG.copyrightText,
           }
         : DEFAULT_FOOTER_CONFIG;
+
+  const backgroundConfig: Required<StoreBackgroundConfig> =
+    customStoreBg !== null
+      ? { ...DEFAULT_STORE_BACKGROUND_CONFIG, ...customStoreBg }
+      : config?.backgroundConfig && typeof config.backgroundConfig === 'object'
+        ? {
+            patternPreset:
+              config.backgroundConfig.patternPreset ||
+              DEFAULT_STORE_BACKGROUND_CONFIG.patternPreset,
+            customBgImageUrl:
+              config.backgroundConfig.customBgImageUrl ??
+              DEFAULT_STORE_BACKGROUND_CONFIG.customBgImageUrl,
+            imageSizing:
+              config.backgroundConfig.imageSizing === 'repeat'
+                ? 'repeat'
+                : DEFAULT_STORE_BACKGROUND_CONFIG.imageSizing,
+            overlayOpacity:
+              typeof config.backgroundConfig.overlayOpacity === 'number'
+                ? config.backgroundConfig.overlayOpacity
+                : DEFAULT_STORE_BACKGROUND_CONFIG.overlayOpacity,
+            blurPx:
+              typeof config.backgroundConfig.blurPx === 'number'
+                ? config.backgroundConfig.blurPx
+                : DEFAULT_STORE_BACKGROUND_CONFIG.blurPx,
+            patternOpacity:
+              typeof config.backgroundConfig.patternOpacity === 'number'
+                ? config.backgroundConfig.patternOpacity
+                : DEFAULT_STORE_BACKGROUND_CONFIG.patternOpacity,
+            scope:
+              config.backgroundConfig.scope === 'home' ||
+              config.backgroundConfig.scope === 'all'
+                ? config.backgroundConfig.scope
+                : DEFAULT_STORE_BACKGROUND_CONFIG.scope,
+          }
+        : DEFAULT_STORE_BACKGROUND_CONFIG;
 
   // Watch values for live preview
   const isOrderingEnabled = Form.useWatch('customerOrderingEnabled', form);
@@ -738,9 +853,120 @@ export function StoreSettingsView() {
     );
   };
 
+  // ================= HANDLERS: ẢNH NỀN & HOA VĂN TOÀN CỬA HÀNG =================
+  const handleStoreBgFieldChange = <K extends keyof StoreBackgroundConfig>(
+    field: K,
+    value: StoreBackgroundConfig[K],
+  ) => {
+    setCustomStoreBg({
+      ...backgroundConfig,
+      [field]: value,
+    });
+  };
+
+  const handleRestoreDefaultStoreBg = () => {
+    setCustomStoreBg(DEFAULT_STORE_BACKGROUND_CONFIG);
+    message.info(
+      'Đã khôi phục Nền cửa hàng về chế độ Nền trơn mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
+    );
+  };
+
+  const uploadBgFileToCdn = async (
+    section: 'storeBg' | 'footerBg',
+    file: File,
+    sourceLabel = 'Đã tải ảnh lên Cloudinary CDN thành công!',
+  ): Promise<string | null> => {
+    if (!file.type.startsWith('image/')) {
+      message.error('Vui lòng chọn hoặc dán file hình ảnh hợp lệ (PNG, JPG, WEBP)!');
+      return null;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      message.error('Dung lượng ảnh tối đa cho phép là 5MB!');
+      return null;
+    }
+    try {
+      setUploadingTarget({ section, id: section });
+      const res = await catalogApi.uploadImage(file);
+      if (section === 'storeBg') {
+        setCustomStoreBg((prev) => ({
+          ...(prev ?? backgroundConfig),
+          patternPreset: 'custom',
+          customBgImageUrl: res.url,
+        }));
+      } else {
+        setCustomFooter((prev) => ({
+          ...(prev ?? footerConfig),
+          patternPreset: 'custom',
+          customBgImageUrl: res.url,
+        }));
+      }
+      message.success(sourceLabel);
+      return res.url;
+    } catch (err: unknown) {
+      const msg =
+        err instanceof Error ? err.message : 'Tải ảnh lên Cloudinary CDN thất bại';
+      message.error(msg);
+      return null;
+    } finally {
+      setUploadingTarget(null);
+    }
+  };
+
+  const handleBgUrlInputChange = (
+    section: 'storeBg' | 'footerBg',
+    rawValue: string,
+  ) => {
+    const trimmed = rawValue.trim();
+    if (trimmed.startsWith('data:image/')) {
+      const convertedFile = dataUrlToImageFile(trimmed, section);
+      if (!convertedFile) {
+        message.error(
+          'Chuỗi ảnh Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" hoặc dùng link ảnh trực tiếp (https://...)!',
+        );
+        return;
+      }
+      void uploadBgFileToCdn(
+        section,
+        convertedFile,
+        'Đã tự động chuyển ảnh Base64 vừa dán lên Cloudinary CDN!',
+      );
+      return;
+    }
+
+    if (section === 'storeBg') {
+      handleStoreBgFieldChange('customBgImageUrl', rawValue);
+    } else {
+      handleFooterFieldChange('customBgImageUrl', rawValue);
+    }
+  };
+
+  const handleBgInputPaste = (
+    section: 'storeBg' | 'footerBg',
+    e: React.ClipboardEvent<HTMLInputElement>,
+  ) => {
+    const files = e.clipboardData?.files;
+    if (files && files.length > 0) {
+      const imgFile = Array.from(files).find((f) => f.type.startsWith('image/'));
+      if (imgFile) {
+        e.preventDefault();
+        void uploadBgFileToCdn(
+          section,
+          imgFile,
+          'Đã tải ảnh dán từ Clipboard lên Cloudinary CDN!',
+        );
+      }
+    }
+  };
+
   // ================= HANDLERS: CLOUDINARY CDN UPLOAD DÙNG CHUNG =================
   const triggerUpload = (
-    section: 'banner' | 'category' | 'news' | 'storyTile' | 'footerBg',
+    section:
+      | 'banner'
+      | 'category'
+      | 'news'
+      | 'storyTile'
+      | 'footerBg'
+      | 'storeBg',
     id: string,
   ) => {
     setTargetUpload({ section, id });
@@ -779,6 +1005,12 @@ export function StoreSettingsView() {
       } else if (target.section === 'footerBg') {
         setCustomFooter({
           ...footerConfig,
+          patternPreset: 'custom',
+          customBgImageUrl: res.url,
+        });
+      } else if (target.section === 'storeBg') {
+        setCustomStoreBg({
+          ...backgroundConfig,
           patternPreset: 'custom',
           customBgImageUrl: res.url,
         });
@@ -842,6 +1074,77 @@ export function StoreSettingsView() {
       return;
     }
 
+    let resolvedStoreBgUrl = backgroundConfig.customBgImageUrl?.trim() || '';
+    if (resolvedStoreBgUrl.startsWith('data:image/')) {
+      const converted = dataUrlToImageFile(resolvedStoreBgUrl, 'storeBg');
+      if (!converted) {
+        setIsEditingStoreBg(true);
+        message.error(
+          'Chuỗi ảnh nền Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" để tải lên CDN!',
+        );
+        return;
+      }
+      const uploadedUrl = await uploadBgFileToCdn(
+        'storeBg',
+        converted,
+        'Đã tự động chuyển ảnh nền cửa hàng lên Cloudinary CDN!',
+      );
+      if (!uploadedUrl) {
+        setIsEditingStoreBg(true);
+        return;
+      }
+      resolvedStoreBgUrl = uploadedUrl;
+    }
+
+    if (
+      backgroundConfig.patternPreset === 'custom' &&
+      !resolvedStoreBgUrl
+    ) {
+      setIsEditingStoreBg(true);
+      message.error(
+        'Vui lòng tải ảnh nền cửa hàng lên CDN hoặc nhập URL ảnh (hoặc chọn Nền trơn / Hoa văn Nhật)!',
+      );
+      return;
+    }
+
+    if (resolvedStoreBgUrl.length > 8192) {
+      setIsEditingStoreBg(true);
+      message.error(
+        'Đường dẫn URL ảnh nền cửa hàng quá dài (tối đa 8192 ký tự). Vui lòng tải ảnh lên Cloudinary CDN!',
+      );
+      return;
+    }
+
+    let resolvedFooterBgUrl = footerConfig.customBgImageUrl?.trim() || '';
+    if (resolvedFooterBgUrl.startsWith('data:image/')) {
+      const converted = dataUrlToImageFile(resolvedFooterBgUrl, 'footerBg');
+      if (!converted) {
+        setEditingFooterBlock('background');
+        message.error(
+          'Chuỗi ảnh nền chân trang Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" để tải lên CDN!',
+        );
+        return;
+      }
+      const uploadedUrl = await uploadBgFileToCdn(
+        'footerBg',
+        converted,
+        'Đã tự động chuyển ảnh nền chân trang lên Cloudinary CDN!',
+      );
+      if (!uploadedUrl) {
+        setEditingFooterBlock('background');
+        return;
+      }
+      resolvedFooterBgUrl = uploadedUrl;
+    }
+
+    if (resolvedFooterBgUrl.length > 8192) {
+      setEditingFooterBlock('background');
+      message.error(
+        'Đường dẫn URL ảnh nền chân trang quá dài (tối đa 8192 ký tự). Vui lòng tải ảnh lên Cloudinary CDN!',
+      );
+      return;
+    }
+
     try {
       await updateMutation.mutateAsync({
         customerOrderingEnabled: values.customerOrderingEnabled,
@@ -894,7 +1197,7 @@ export function StoreSettingsView() {
         })),
         footerConfig: {
           patternPreset: footerConfig.patternPreset?.trim() || 'seigaiha',
-          customBgImageUrl: footerConfig.customBgImageUrl?.trim() || '',
+          customBgImageUrl: resolvedFooterBgUrl,
           bgColor: footerConfig.bgColor?.trim() || '#0b0e14',
           overlayOpacity: footerConfig.overlayOpacity ?? 82,
           patternOpacity: footerConfig.patternOpacity ?? 16,
@@ -904,6 +1207,16 @@ export function StoreSettingsView() {
           closingNote: footerConfig.closingNote?.trim() || '',
           addressNote: footerConfig.addressNote?.trim() || '',
           copyrightText: footerConfig.copyrightText?.trim() || '',
+        },
+        backgroundConfig: {
+          patternPreset: backgroundConfig.patternPreset?.trim() || 'none',
+          customBgImageUrl: resolvedStoreBgUrl,
+          imageSizing:
+            backgroundConfig.imageSizing === 'repeat' ? 'repeat' : 'cover',
+          overlayOpacity: backgroundConfig.overlayOpacity ?? 88,
+          blurPx: backgroundConfig.blurPx ?? 0,
+          patternOpacity: backgroundConfig.patternOpacity ?? 14,
+          scope: backgroundConfig.scope || 'home_menu',
         },
       });
       message.success('Cập nhật cấu hình cửa hàng & Giao diện trang chủ thành công!');
@@ -1067,6 +1380,149 @@ export function StoreSettingsView() {
                 ),
                 children: (
                   <div className="space-y-4 pt-1">
+                    {/* Card Nền Cửa Hàng: Ảnh Nền & Hoa Văn Toàn Cửa Hàng */}
+                    {(() => {
+                      const activeBgPatternInfo =
+                        JAPANESE_PATTERNS.find(
+                          (p) => p.id === backgroundConfig.patternPreset,
+                        ) ||
+                        JAPANESE_PATTERNS.find((p) => p.id === 'none') ||
+                        JAPANESE_PATTERNS[0];
+                      const activeScopeInfo =
+                        STORE_BG_SCOPE_OPTIONS.find(
+                          (s) => s.id === backgroundConfig.scope,
+                        ) || STORE_BG_SCOPE_OPTIONS[0];
+                      const isCustomStoreBgUrlValid =
+                        backgroundConfig.customBgImageUrl.startsWith('/') ||
+                        backgroundConfig.customBgImageUrl.startsWith('http://') ||
+                        backgroundConfig.customBgImageUrl.startsWith('https://');
+                      const previewStorePatternStyle =
+                        backgroundConfig.patternPreset !== 'none' &&
+                        backgroundConfig.patternPreset !== 'custom'
+                          ? getJapanesePatternDataUri(
+                              backgroundConfig.patternPreset,
+                              0.28,
+                              '#d4a853',
+                            )
+                          : {};
+
+                      return (
+                        <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
+                          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
+                            <div className="flex items-start gap-2.5">
+                              <Palette
+                                size={18}
+                                className="text-sushi-gold shrink-0 mt-0.5"
+                              />
+                              <div>
+                                <span className="font-semibold text-sm text-sushi-text block">
+                                  Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)
+                                </span>
+                                <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
+                                  Thêm ảnh nền không gian quán (Cloudinary CDN) hoặc hoa văn Nhật Bản chạy xuyên suốt cửa hàng, tự động phủ lớp bảo vệ chữ cho cả Chế độ Sáng & Tối.
+                                </span>
+                              </div>
+                            </div>
+
+                            <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
+                              <Button
+                                size="small"
+                                onClick={handleRestoreDefaultStoreBg}
+                                className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
+                              >
+                                <ArrowCounterClockwise size={13} />
+                                <span>{t('storeSettingsPage.restoreDefaultBtn')}</span>
+                              </Button>
+                            </div>
+                          </div>
+
+                          <div
+                            onClick={() => setIsEditingStoreBg(true)}
+                            className={`flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 px-3.5 py-3 rounded-xl border transition-all cursor-pointer select-none ${
+                              isEditingStoreBg
+                                ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
+                                : 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700 hover:bg-white/[0.02]'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2.5 min-w-0">
+                              <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
+                                Nền Web
+                              </span>
+
+                              <div
+                                className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center bg-zinc-950"
+                                style={
+                                  previewStorePatternStyle.backgroundImage
+                                    ? {
+                                        backgroundImage:
+                                          previewStorePatternStyle.backgroundImage,
+                                        backgroundSize: '28px 14px',
+                                      }
+                                    : undefined
+                                }
+                              >
+                                {backgroundConfig.patternPreset === 'custom' &&
+                                  isCustomStoreBgUrlValid && (
+                                    <>
+                                      <div
+                                        className="absolute inset-0 bg-cover bg-center"
+                                        style={{
+                                          backgroundImage: `url("${backgroundConfig.customBgImageUrl}")`,
+                                        }}
+                                      />
+                                      <div className="absolute inset-0 bg-black/45" />
+                                    </>
+                                  )}
+                                <span className="relative z-10 text-[10px] font-bold text-sushi-gold drop-shadow">
+                                  {activeBgPatternInfo.japanese.slice(0, 2)}
+                                </span>
+                              </div>
+
+                              <div className="min-w-0 flex-1">
+                                <div className="flex items-center flex-wrap gap-1.5">
+                                  <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
+                                    {activeBgPatternInfo.name}
+                                  </span>
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+                                    {activeBgPatternInfo.japanese}
+                                  </span>
+                                  {backgroundConfig.patternPreset !== 'none' && (
+                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
+                                      {activeScopeInfo.label.replace(
+                                        ' (Khuyên dùng)',
+                                        '',
+                                      )}
+                                    </span>
+                                  )}
+                                </div>
+                                <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
+                                  {backgroundConfig.patternPreset === 'none'
+                                    ? 'Đang sử dụng nền trơn tối giản mặc định • Nhấn Tùy chỉnh để tải ảnh nền cửa hàng'
+                                    : backgroundConfig.patternPreset === 'custom'
+                                      ? `Lớp phủ bảo vệ chữ: ${backgroundConfig.overlayOpacity}% • Làm mờ: ${backgroundConfig.blurPx}px • Kiểu: ${backgroundConfig.imageSizing === 'repeat' ? 'Lặp vân (Repeat)' : 'Phủ khung (Cover)'}`
+                                      : `Độ nét hoa văn vàng kim: ${backgroundConfig.patternOpacity}% • Hiển thị: ${activeScopeInfo.label}`}
+                                </span>
+                              </div>
+                            </div>
+
+                            <div
+                              className="flex items-center justify-end shrink-0 pt-2 sm:pt-0 border-t border-zinc-800/70 sm:border-t-0"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Button
+                                size="small"
+                                onClick={() => setIsEditingStoreBg(true)}
+                                className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
+                              >
+                                <PencilSimple size={13} />
+                                <span>Tùy chỉnh nền</span>
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* Card 3: Quản lý Banner Trang Chủ */}
                     <div className="p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4">
                       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
@@ -2830,6 +3286,509 @@ export function StoreSettingsView() {
             );
           })()}
 
+          {/* Popup / Bottom Sheet Chi tiết Ảnh Nền & Hoa Văn Toàn Cửa Hàng */}
+          {(() => {
+            if (!isEditingStoreBg) return null;
+
+            const isUploadingStoreBg = uploadingTarget?.section === 'storeBg';
+            const isCustomStoreUrlValid =
+              backgroundConfig.customBgImageUrl.startsWith('/') ||
+              backgroundConfig.customBgImageUrl.startsWith('http://') ||
+              backgroundConfig.customBgImageUrl.startsWith('https://');
+            const isLightPreview = storeBgPreviewTheme === 'light';
+
+            const liveStorePatternStyle =
+              backgroundConfig.patternPreset !== 'none' &&
+              backgroundConfig.patternPreset !== 'custom'
+                ? getJapanesePatternDataUri(
+                    backgroundConfig.patternPreset,
+                    (backgroundConfig.patternOpacity ?? 14) / 100,
+                    isLightPreview ? '#b8862d' : '#d4a853',
+                  )
+                : {};
+
+            return (
+              <ResponsiveModalDrawer
+                open={isEditingStoreBg}
+                onClose={() => setIsEditingStoreBg(false)}
+                width={800}
+                title={
+                  <div className="flex items-center gap-2">
+                    <Palette size={18} className="text-sushi-gold shrink-0" />
+                    <span>
+                      Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)
+                    </span>
+                  </div>
+                }
+              >
+                <div className="space-y-4">
+                  {/* Khung Live Preview Cửa Hàng (Có nút chuyển thử Light / Dark Mode) */}
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold">
+                        Xem trước trực tiếp trên Storefront (Live Preview)
+                      </label>
+                      <div className="inline-flex items-center rounded-lg border border-zinc-700 bg-zinc-900 p-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setStoreBgPreviewTheme('light')}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-medium transition-all cursor-pointer ${
+                            isLightPreview
+                              ? 'bg-white text-zinc-900 shadow-xs'
+                              : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          <Sun size={13} weight="fill" />
+                          <span>Nền Sáng (Light)</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStoreBgPreviewTheme('dark')}
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-medium transition-all cursor-pointer ${
+                            !isLightPreview
+                              ? 'bg-zinc-800 text-amber-400 shadow-xs border border-amber-500/30'
+                              : 'text-zinc-400 hover:text-white'
+                          }`}
+                        >
+                          <Moon size={13} weight="fill" />
+                          <span>Nền Tối (Dark)</span>
+                        </button>
+                      </div>
+                    </div>
+
+                    <div
+                      className={`relative rounded-xl border p-4 sm:p-5 overflow-hidden transition-colors duration-300 ${
+                        isLightPreview
+                          ? 'bg-white border-zinc-300 text-zinc-900'
+                          : 'bg-[#171921] border-amber-500/30 text-zinc-100'
+                      }`}
+                    >
+                      {/* Lớp Hoa văn Nhật Wagara */}
+                      {liveStorePatternStyle.backgroundImage && (
+                        <div
+                          className="pointer-events-none absolute inset-0"
+                          style={{
+                            backgroundImage:
+                              liveStorePatternStyle.backgroundImage,
+                            backgroundSize:
+                              liveStorePatternStyle.backgroundSize,
+                          }}
+                        />
+                      )}
+
+                      {/* Lớp Ảnh nền CDN + Blur + Smart Overlay */}
+                      {backgroundConfig.patternPreset === 'custom' &&
+                        isCustomStoreUrlValid && (
+                          <>
+                            <div
+                              className={`pointer-events-none absolute inset-0 ${
+                                backgroundConfig.imageSizing === 'repeat'
+                                  ? 'bg-repeat'
+                                  : 'bg-cover bg-center bg-no-repeat'
+                              } ${(backgroundConfig.blurPx ?? 0) > 0 ? 'scale-105' : ''}`}
+                              style={{
+                                backgroundImage: `url("${backgroundConfig.customBgImageUrl}")`,
+                                ...(backgroundConfig.imageSizing === 'repeat'
+                                  ? { backgroundSize: '260px auto' }
+                                  : {}),
+                                ...((backgroundConfig.blurPx ?? 0) > 0
+                                  ? {
+                                      filter: `blur(${backgroundConfig.blurPx}px)`,
+                                    }
+                                  : {}),
+                              }}
+                            />
+                            <div
+                              className="pointer-events-none absolute inset-0 transition-colors duration-300"
+                              style={{
+                                backgroundColor: isLightPreview
+                                  ? '#ffffff'
+                                  : '#171921',
+                                opacity:
+                                  (backgroundConfig.overlayOpacity ?? 88) / 100,
+                              }}
+                            />
+                          </>
+                        )}
+
+                      {/* Nội dung mô phỏng Section & Thẻ món ăn */}
+                      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="space-y-1 max-w-sm">
+                          <div
+                            className={`text-[10px] font-bold uppercase tracking-widest ${
+                              isLightPreview ? 'text-red-600' : 'text-red-400'
+                            }`}
+                          >
+                            THỰC ĐƠN ĐẶC SẮC • お品書き
+                          </div>
+                          <div className="text-sm sm:text-base font-bold tracking-tight">
+                            Tinh Hoa Sushi & Sashimi Tươi Sống
+                          </div>
+                          <p
+                            className={`text-2xs leading-relaxed ${
+                              isLightPreview
+                                ? 'text-zinc-600'
+                                : 'text-zinc-300'
+                            }`}
+                          >
+                            Kiểm tra độ tương phản chữ tiêu đề và thẻ món ăn bên phải khi đổi Sáng/Tối.
+                          </p>
+                        </div>
+
+                        {/* Thẻ món ăn mẫu giữ nền đặc bg-card */}
+                        <div
+                          className={`flex items-center gap-3 rounded-xl border p-2.5 shadow-sm shrink-0 ${
+                            isLightPreview
+                              ? 'bg-white border-zinc-200/90 text-zinc-900'
+                              : 'bg-[#212430] border-zinc-700/80 text-zinc-100'
+                          }`}
+                        >
+                          <div className="size-11 rounded-lg bg-gradient-to-br from-red-500/20 to-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xs font-bold text-amber-500 shrink-0">
+                            鮨
+                          </div>
+                          <div className="min-w-0 pr-1">
+                            <div className="text-xs font-semibold truncate">
+                              Set Nigiri Cá Hồi Na Uy
+                            </div>
+                            <div className="flex items-center gap-2 mt-0.5">
+                              <span
+                                className={`text-xs font-bold ${
+                                  isLightPreview
+                                    ? 'text-red-600'
+                                    : 'text-red-400'
+                                }`}
+                              >
+                                189.000đ
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-medium">
+                                + Chọn món
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Chọn chế độ Ảnh Nền CDN / Hoa Văn Nhật Wagara / Nền Trơn */}
+                  <div className="space-y-2">
+                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                      Chọn kiểu nền cửa hàng (Ảnh tải lên CDN, Hoa văn Nhật Wagara hoặc Nền trơn)
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      {[
+                        ...JAPANESE_PATTERNS.filter(
+                          (p) => p.id === 'custom' || p.id === 'none',
+                        ),
+                        ...JAPANESE_PATTERNS.filter(
+                          (p) => p.id !== 'custom' && p.id !== 'none',
+                        ),
+                      ].map((pat) => {
+                        const isSelected =
+                          backgroundConfig.patternPreset === pat.id;
+                        const thumbPattern =
+                          pat.id !== 'none' && pat.id !== 'custom'
+                            ? getJapanesePatternDataUri(
+                                pat.id,
+                                0.32,
+                                '#d4a853',
+                              )
+                            : {};
+
+                        return (
+                          <button
+                            key={pat.id}
+                            type="button"
+                            onClick={() =>
+                              handleStoreBgFieldChange('patternPreset', pat.id)
+                            }
+                            className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                              isSelected
+                                ? 'bg-sushi-gold/10 border-sushi-gold ring-1 ring-sushi-gold/40'
+                                : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
+                            }`}
+                          >
+                            <div
+                              className="w-12 h-12 rounded-lg border border-amber-500/30 shrink-0 flex items-center justify-center overflow-hidden bg-zinc-950"
+                              style={
+                                thumbPattern.backgroundImage
+                                  ? {
+                                      backgroundImage:
+                                        thumbPattern.backgroundImage,
+                                      backgroundSize:
+                                        pat.id === 'seigaiha'
+                                          ? '36px 18px'
+                                          : '28px 28px',
+                                    }
+                                  : undefined
+                              }
+                            >
+                              <span className="text-2xs font-bold text-amber-400/90 drop-shadow">
+                                {pat.japanese.slice(0, 2)}
+                              </span>
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center justify-between gap-1">
+                                <span className="text-xs font-semibold text-sushi-text truncate">
+                                  {pat.name}
+                                </span>
+                                <span className="text-[10px] font-medium text-sushi-gold shrink-0">
+                                  {pat.japanese}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-sushi-text-muted line-clamp-2 mt-0.5 leading-snug">
+                                {pat.meaning}
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Cấu hình chi tiết khi chọn Ảnh Nền Tùy Chỉnh CDN */}
+                  {backgroundConfig.patternPreset === 'custom' && (
+                    <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3.5">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                          <span className="text-xs font-semibold text-sushi-gold block">
+                            Tải ảnh nền cửa hàng lên Cloudinary CDN
+                          </span>
+                          <span className="text-[11px] text-sushi-text-muted">
+                            Khuyến nghị ảnh ngang chất lượng cao (JPG, PNG, WEBP tối đa 5MB — tự động tối ưu tốc độ tải).
+                          </span>
+                        </div>
+                        <Button
+                          size="small"
+                          onClick={() => triggerUpload('storeBg', 'storeBg')}
+                          disabled={isUploadingStoreBg}
+                          className="h-8 rounded-lg border-sushi-border text-sushi-text hover:text-white flex items-center gap-1.5 text-2xs shrink-0"
+                        >
+                          {isUploadingStoreBg ? (
+                            <Spinner size={14} className="animate-spin" />
+                          ) : (
+                            <UploadSimple size={14} />
+                          )}
+                          <span>
+                            {isUploadingStoreBg
+                              ? 'Đang tải lên CDN...'
+                              : 'Chọn ảnh từ máy'}
+                          </span>
+                        </Button>
+                      </div>
+
+                      <Input
+                        value={backgroundConfig.customBgImageUrl}
+                        onChange={(e) =>
+                          handleBgUrlInputChange('storeBg', e.target.value)
+                        }
+                        onPaste={(e) => handleBgInputPaste('storeBg', e)}
+                        placeholder="https://res.cloudinary.com/... hoặc dán trực tiếp ảnh / link ảnh nền"
+                        prefix={
+                          <LinkSimple
+                            size={14}
+                            className="text-sushi-text-muted mr-1"
+                          />
+                        }
+                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
+                      />
+
+                      {/* Kiểu hiển thị ảnh: Cover vs Repeat */}
+                      <div className="space-y-1.5">
+                        <label className="text-2xs font-medium text-sushi-text-muted block">
+                          Kiểu hiển thị ảnh nền
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStoreBgFieldChange('imageSizing', 'cover')
+                            }
+                            className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
+                              backgroundConfig.imageSizing !== 'repeat'
+                                ? 'border-sushi-gold bg-sushi-gold/10 text-white'
+                                : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
+                            }`}
+                          >
+                            <div className="text-xs font-semibold">
+                              Phủ kín khung nhìn (Cover)
+                            </div>
+                            <div className="text-[11px] text-sushi-text-muted mt-0.5">
+                              Chuẩn cho ảnh chụp không gian nhà hàng, quầy gỗ, bàn tiệc
+                            </div>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              handleStoreBgFieldChange('imageSizing', 'repeat')
+                            }
+                            className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
+                              backgroundConfig.imageSizing === 'repeat'
+                                ? 'border-sushi-gold bg-sushi-gold/10 text-white'
+                                : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
+                            }`}
+                          >
+                            <div className="text-xs font-semibold">
+                              Lặp vân liền mạch (Repeat Tile)
+                            </div>
+                            <div className="text-[11px] text-sushi-text-muted mt-0.5">
+                              Chuẩn cho ảnh vân giấy Washi Nhật, vân đá hoặc họa tiết nhỏ
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                        {/* Thanh trượt Smart Overlay */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-2xs font-medium text-sushi-text-muted">
+                              Độ đậm lớp phủ bảo vệ chữ (Overlay)
+                            </span>
+                            <span className="text-xs font-bold text-sushi-gold">
+                              {backgroundConfig.overlayOpacity}%
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={50}
+                            max={96}
+                            step={1}
+                            value={backgroundConfig.overlayOpacity}
+                            onChange={(e) =>
+                              handleStoreBgFieldChange(
+                                'overlayOpacity',
+                                Number(e.target.value),
+                              )
+                            }
+                            className="w-full accent-amber-500 cursor-pointer"
+                          />
+                          <div className="flex justify-between text-[10px] text-sushi-text-muted">
+                            <span>Rõ ảnh (55%)</span>
+                            <span>Chuẩn F&B (88%)</span>
+                            <span>Rất dịu (95%)</span>
+                          </div>
+                        </div>
+
+                        {/* Thanh trượt Độ mờ hậu cảnh */}
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between">
+                            <span className="text-2xs font-medium text-sushi-text-muted">
+                              Độ làm mờ hậu cảnh (Blur)
+                            </span>
+                            <span className="text-xs font-bold text-sushi-gold">
+                              {backgroundConfig.blurPx}px
+                            </span>
+                          </div>
+                          <input
+                            type="range"
+                            min={0}
+                            max={12}
+                            step={1}
+                            value={backgroundConfig.blurPx}
+                            onChange={(e) =>
+                              handleStoreBgFieldChange(
+                                'blurPx',
+                                Number(e.target.value),
+                              )
+                            }
+                            className="w-full accent-amber-500 cursor-pointer"
+                          />
+                          <div className="flex justify-between text-[10px] text-sushi-text-muted">
+                            <span>Sắc nét (0px)</span>
+                            <span>Dịu nhẹ (4px)</span>
+                            <span>Mờ sâu (12px)</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Cấu hình Độ sắc nét khi chọn Hoa Văn Nhật Wagara */}
+                  {backgroundConfig.patternPreset !== 'none' &&
+                    backgroundConfig.patternPreset !== 'custom' && (
+                      <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <label className="text-2xs font-medium text-sushi-text-muted">
+                            Độ sắc nét hoa văn Nhật Wagara trên trang
+                          </label>
+                          <span className="text-xs font-bold text-sushi-gold">
+                            {backgroundConfig.patternOpacity}%
+                          </span>
+                        </div>
+                        <input
+                          type="range"
+                          min={5}
+                          max={45}
+                          step={1}
+                          value={backgroundConfig.patternOpacity}
+                          onChange={(e) =>
+                            handleStoreBgFieldChange(
+                              'patternOpacity',
+                              Number(e.target.value),
+                            )
+                          }
+                          className="w-full accent-amber-500 cursor-pointer"
+                        />
+                        <div className="flex justify-between text-[10px] text-sushi-text-muted">
+                          <span>Chìm tinh tế (8%)</span>
+                          <span>Mặc định (14%)</span>
+                          <span>Rõ nét (30%+)</span>
+                        </div>
+                      </div>
+                    )}
+
+                  {/* Chọn Phạm vi hiển thị trên Storefront */}
+                  {backgroundConfig.patternPreset !== 'none' && (
+                    <div className="space-y-2">
+                      <label className="text-2xs font-medium text-sushi-text-muted block">
+                        Phạm vi trang áp dụng nền cửa hàng
+                      </label>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                        {STORE_BG_SCOPE_OPTIONS.map((opt) => {
+                          const isScopeActive =
+                            backgroundConfig.scope === opt.id;
+                          return (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              onClick={() =>
+                                handleStoreBgFieldChange('scope', opt.id)
+                              }
+                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
+                                isScopeActive
+                                  ? 'border-sushi-gold bg-sushi-gold/10 ring-1 ring-sushi-gold/35'
+                                  : 'border-zinc-800 bg-zinc-900/70 hover:border-zinc-700'
+                              }`}
+                            >
+                              <div className="text-xs font-semibold text-sushi-text">
+                                {opt.label}
+                              </div>
+                              <p className="text-[11px] text-sushi-text-muted mt-1 leading-snug">
+                                {opt.desc}
+                              </p>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="pt-2 flex justify-end">
+                    <Button
+                      type="primary"
+                      onClick={() => setIsEditingStoreBg(false)}
+                      className="px-5 rounded-lg text-xs font-medium"
+                    >
+                      Xong
+                    </Button>
+                  </div>
+                </div>
+              </ResponsiveModalDrawer>
+            );
+          })()}
+
           {/* Popup / Bottom Sheet Chi tiết Chân Trang & Hoa Văn Nhật Bản */}
           {(() => {
             if (!editingFooterBlock) return null;
@@ -3134,12 +4093,10 @@ export function StoreSettingsView() {
                           <Input
                             value={footerConfig.customBgImageUrl}
                             onChange={(e) =>
-                              handleFooterFieldChange(
-                                'customBgImageUrl',
-                                e.target.value,
-                              )
+                              handleBgUrlInputChange('footerBg', e.target.value)
                             }
-                            placeholder="https://res.cloudinary.com/... hoặc URL ảnh nền"
+                            onPaste={(e) => handleBgInputPaste('footerBg', e)}
+                            placeholder="https://res.cloudinary.com/... hoặc dán trực tiếp ảnh / URL ảnh nền"
                             className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
                           />
 
