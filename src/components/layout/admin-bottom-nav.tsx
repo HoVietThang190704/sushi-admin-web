@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useMemo, useState, useEffect, useRef } from 'react';
+import React, { useMemo } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
+import { useScrollVisibility } from '@/lib/hooks/use-scroll-visibility';
 import { BOTTOM_NAV_ITEMS, getActiveNavKey } from '@/config/navigation.config';
 import { useAuth } from '@/features/auth';
 
@@ -21,57 +22,7 @@ export function AdminBottomNav() {
   }, [user?.role]);
 
   const selectedKey = useMemo(() => getActiveNavKey(pathname), [pathname]);
-
-  const [isVisible, setIsVisible] = useState(true);
-  const [prevPath, setPrevPath] = useState(pathname);
-  const lastScrollY = useRef(0);
-
-  if (prevPath !== pathname) {
-    setPrevPath(pathname);
-    setIsVisible(true);
-  }
-
-  useEffect(() => {
-    let rafId: number | null = null;
-    lastScrollY.current = window.scrollY;
-
-    const handleScroll = () => {
-      if (rafId !== null) return;
-
-      rafId = window.requestAnimationFrame(() => {
-        const currentScrollY = window.scrollY;
-        const diff = currentScrollY - lastScrollY.current;
-
-        if (currentScrollY <= 30) {
-          setIsVisible(true);
-          lastScrollY.current = Math.max(0, currentScrollY);
-          rafId = null;
-          return;
-        }
-
-        if (currentScrollY < 0) {
-          rafId = null;
-          return;
-        }
-
-        if (diff > 12) {
-          setIsVisible(false);
-          lastScrollY.current = currentScrollY;
-        } else if (diff < -8) {
-          setIsVisible(true);
-          lastScrollY.current = currentScrollY;
-        }
-
-        rafId = null;
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, []);
+  const isVisible = useScrollVisibility();
 
   return (
     <nav

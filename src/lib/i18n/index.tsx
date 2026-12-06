@@ -107,25 +107,38 @@ export function useTranslation() {
  * Component chuyển đổi ngôn ngữ 1-Click Toggle [VI | EN] (Linear / Vercel dark style)
  */
 export function LanguageSwitcher({
+  variant = 'default',
   className,
+  style,
 }: {
   size?: 'small' | 'middle' | 'large';
+  variant?: 'default' | 'pill';
   className?: string;
   style?: React.CSSProperties;
 }) {
   const { locale, setLocale } = useTranslation();
+  const isPill = variant === 'pill';
 
   return (
     <div
-      className={`inline-flex items-center p-1 rounded-xl bg-sushi-surface/90 border border-sushi-border/80 shadow-sm ${className || ''}`}
+      style={style}
+      className={`inline-flex items-center p-1 ${
+        isPill
+          ? 'rounded-full bg-sushi-surface/90 border border-sushi-border/80 backdrop-blur-md shadow-lg'
+          : 'rounded-xl bg-sushi-surface/90 border border-sushi-border/80 shadow-sm'
+      } ${className || ''}`}
       role="group"
       aria-label="Language selector"
     >
-      <Globe size={14} className="text-sushi-text-dim ml-1.5 mr-1 hidden sm:inline" />
+      {!isPill && (
+        <Globe size={14} className="text-sushi-text-dim ml-1.5 mr-1 hidden sm:inline" />
+      )}
       <button
         type="button"
         onClick={() => setLocale('vi')}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+        className={`${
+          isPill ? 'px-3 py-1 rounded-full' : 'px-2.5 py-1 rounded-lg'
+        } text-xs font-semibold transition-all duration-200 cursor-pointer ${
           locale === 'vi'
             ? 'bg-gradient-to-r from-sushi-primary to-sushi-primary-dark text-white shadow-sm'
             : 'text-sushi-text-muted hover:text-white hover:bg-white/5'
@@ -138,7 +151,9 @@ export function LanguageSwitcher({
       <button
         type="button"
         onClick={() => setLocale('en')}
-        className={`px-2.5 py-1 text-xs font-semibold rounded-lg transition-all duration-200 cursor-pointer ${
+        className={`${
+          isPill ? 'px-3 py-1 rounded-full' : 'px-2.5 py-1 rounded-lg'
+        } text-xs font-semibold transition-all duration-200 cursor-pointer ${
           locale === 'en'
             ? 'bg-gradient-to-r from-sushi-primary to-sushi-primary-dark text-white shadow-sm'
             : 'text-sushi-text-muted hover:text-white hover:bg-white/5'

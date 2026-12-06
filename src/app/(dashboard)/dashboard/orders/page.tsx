@@ -4,9 +4,9 @@ import React, { useState, useMemo } from 'react';
 import {
   SushiPageHeader,
   SushiDataPanel,
+  SushiDateRangeChip,
   SushiFloatingButton,
   SushiSaveBar,
-  Button,
   Input,
   Tabs,
 } from '@/components/ui';
@@ -14,7 +14,6 @@ import {
   ArrowsClockwise,
   MagnifyingGlass,
   Funnel,
-  X,
   PhoneCall,
 } from '@phosphor-icons/react';
 import dayjs from 'dayjs';
@@ -36,7 +35,7 @@ export default function OrdersPage() {
     endDate?: string;
   }>({});
   const [page, setPage] = useState<number>(1);
-  const limit = 50;
+  const limit = 20;
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
   const [isCreateStaffOrderModalOpen, setIsCreateStaffOrderModalOpen] = useState(false);
 
@@ -59,7 +58,6 @@ export default function OrdersPage() {
   const { data: ordersPage, isLoading, refetch, isFetching } = useOrders(queryFilter);
   const orders = useMemo(() => ordersPage?.items ?? [], [ordersPage]);
   const totalOrders = ordersPage?.total ?? orders.length;
-  const totalPages = Math.max(1, Math.ceil(totalOrders / limit));
 
   const counts = useMemo(() => {
     const res: Record<string, number> = {
@@ -139,130 +137,126 @@ export default function OrdersPage() {
   return (
     <div className="space-y-4">
       <SushiPageHeader
-          title={t('ordersPage.title')}
-          subtitle={t('ordersPage.subtitle')}
-          extra={
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <div className="flex-1 sm:w-64 min-w-0">
-                <Input
-                  placeholder={t('ordersPage.searchPlaceholder')}
-                  prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
-                  value={searchKeyword}
-                  onChange={(e) => setSearchKeyword(e.target.value)}
-                  allowClear
-                  className="w-full h-9 rounded-lg !bg-sushi-surface !border-sushi-border text-xs"
-                />
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsFilterDrawerOpen(true)}
-                  title={t('ordersPage.filterDate')}
-                  aria-label={t('ordersPage.filterDate')}
-                  className={`relative h-9 w-9 sm:w-auto sm:px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
-                    hasDateFilter
-                      ? 'border-sushi-text/40 bg-sushi-surface text-white'
-                      : 'border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface'
-                  }`}
-                >
-                  <Funnel
-                    size={15}
-                    weight={hasDateFilter ? 'fill' : 'regular'}
-                    className="shrink-0"
-                  />
-                  <span className="hidden sm:inline">{t('ordersPage.filterDate')}</span>
-                  {hasDateFilter && (
-                    <span className="w-1.5 h-1.5 rounded-full bg-sushi-primary absolute top-1.5 right-1.5 sm:static" />
-                  )}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => refetch()}
-                  disabled={isFetching}
-                  title={t('ordersPage.refresh')}
-                  aria-label={t('ordersPage.refresh')}
-                  className="h-9 w-9 sm:w-auto sm:px-3 rounded-lg border border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:opacity-60"
-                >
-                  <ArrowsClockwise
-                    size={15}
-                    className={`shrink-0 ${isFetching ? 'animate-spin' : ''}`}
-                  />
-                  <span className="hidden sm:inline">{t('ordersPage.refresh')}</span>
-                </button>
-              </div>
-            </div>
-          }
+        title={t('ordersPage.title')}
+        subtitle={t('ordersPage.subtitle')}
       />
 
       {hasDateFilter && (
-        <div className="flex items-center gap-2 text-2xs font-mono bg-sushi-surface text-sushi-text border border-sushi-border px-3 py-1.5 rounded-lg w-fit">
-          <span>
-            {t('ordersPage.filterDate')}:{' '}
-            {filterDateRange.startDate
+        <SushiDateRangeChip
+          label={t('ordersPage.filterDate')}
+          startText={
+            filterDateRange.startDate
               ? dayjs(filterDateRange.startDate).format('DD/MM/YYYY')
-              : '...'}
-            {' → '}
-            {filterDateRange.endDate
+              : '...'
+          }
+          endText={
+            filterDateRange.endDate
               ? dayjs(filterDateRange.endDate).format('DD/MM/YYYY')
-              : '...'}
-          </span>
-          <button
-            type="button"
-            onClick={() => {
-              setFilterDateRange({});
-              setPage(1);
-            }}
-            className="hover:text-white p-0.5 rounded cursor-pointer text-sushi-text-dim"
-            title={t('ordersPage.clearDateFilter')}
-          >
-            <X size={13} weight="bold" />
-          </button>
-        </div>
+              : '...'
+          }
+          clearTitle={t('ordersPage.clearDateFilter')}
+          onClear={() => {
+            setFilterDateRange({});
+            setPage(1);
+          }}
+        />
       )}
 
       <SushiDataPanel
-        toolbarClassName="pt-2 pb-0"
+        toolbarClassName="pt-3 pb-0 space-y-2.5"
         toolbar={
-          <Tabs
-            activeKey={activeTab}
-            onChange={(key) => {
-              setActiveTab(key);
-              setPage(1);
-            }}
-            items={tabItems}
-            className="mb-0"
-          />
-        }
-        footer={
-          totalPages > 1 ? (
-            <div className="flex items-center justify-between text-xs text-sushi-text-muted">
-              <span className="font-mono text-2xs">
-                {t('ordersPage.pageLabel')} {page}/{totalPages} ({totalOrders}{' '}
-                {t('ordersPage.ordersUnit')})
-              </span>
-              <div className="flex gap-1.5">
-                <Button
-                  size="small"
-                  disabled={page <= 1}
-                  onClick={() => setPage((p) => Math.max(1, p - 1))}
-                >
-                  {t('ordersPage.prevPage')}
-                </Button>
-                <Button
-                  size="small"
-                  disabled={page >= totalPages}
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                >
-                  {t('ordersPage.nextPage')}
-                </Button>
+          <>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2 flex-1">
+                <div className="flex-1 sm:max-w-xs min-w-0">
+                  <Input
+                    placeholder={t('ordersPage.searchPlaceholder')}
+                    prefix={
+                      <MagnifyingGlass
+                        size={15}
+                        className="text-sushi-text-dim mr-1 shrink-0"
+                      />
+                    }
+                    value={searchKeyword}
+                    onChange={(e) => setSearchKeyword(e.target.value)}
+                    allowClear
+                    className="w-full h-9 rounded-lg text-xs"
+                  />
+                </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setIsFilterDrawerOpen(true)}
+                    title={t('ordersPage.filterDate')}
+                    aria-label={t('ordersPage.filterDate')}
+                    className={`relative h-9 w-9 sm:w-auto sm:px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
+                      hasDateFilter
+                        ? 'border-sushi-primary/60 bg-sushi-primary/10 text-white'
+                        : 'border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover'
+                    }`}
+                  >
+                    <Funnel
+                      size={15}
+                      weight={hasDateFilter ? 'fill' : 'regular'}
+                      className="shrink-0"
+                    />
+                    <span className="hidden sm:inline">
+                      {t('ordersPage.filterDate')}
+                    </span>
+                    {hasDateFilter && (
+                      <span className="w-1.5 h-1.5 rounded-full bg-sushi-primary absolute top-1.5 right-1.5 sm:static" />
+                    )}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => refetch()}
+                    disabled={isFetching}
+                    title={t('ordersPage.refresh')}
+                    aria-label={t('ordersPage.refresh')}
+                    className="h-9 w-9 sm:w-auto sm:px-3 rounded-lg border border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:opacity-60"
+                  >
+                    <ArrowsClockwise
+                      size={15}
+                      className={`shrink-0 ${isFetching ? 'animate-spin' : ''}`}
+                    />
+                    <span className="hidden sm:inline">
+                      {t('ordersPage.refresh')}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="text-2xs font-mono text-sushi-text-dim hidden sm:block">
+                {searchKeyword.trim()
+                  ? `${filteredOrders.length}/${orders.length}`
+                  : totalOrders}{' '}
+                {t('ordersPage.ordersUnit')}
               </div>
             </div>
-          ) : undefined
+
+            <Tabs
+              activeKey={activeTab}
+              onChange={(key) => {
+                setActiveTab(key);
+                setPage(1);
+              }}
+              items={tabItems}
+              className="mb-0"
+            />
+          </>
         }
       >
         <div className="p-3 md:p-0">
-          <OrderTable orders={filteredOrders} isLoading={isLoading} />
+          <OrderTable
+            orders={filteredOrders}
+            isLoading={isLoading}
+            page={page}
+            pageSize={limit}
+            total={searchKeyword.trim() ? filteredOrders.length : totalOrders}
+            onPageChange={setPage}
+          />
         </div>
       </SushiDataPanel>
 

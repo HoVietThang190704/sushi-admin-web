@@ -8,6 +8,8 @@ import {
   Button,
   ResponsiveModalDrawer,
   SushiModalFooter,
+  SushiExportButton,
+  SushiStatusBadge,
   Form,
   InputNumber,
   Input,
@@ -15,14 +17,12 @@ import {
   Tag,
   Package,
   Gear,
-  CheckCircle,
-  WarningCircle,
   MagnifyingGlass,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
 } from '@/components/ui';
-import { FileXls, X } from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
 import {
   useWarehouses,
   useWarehouseStocks,
@@ -32,6 +32,102 @@ import {
 } from '@/features/inventory';
 import { useTranslation } from '@/lib/i18n';
 import { exportToExcelWorkbook } from '@/lib/excel-export';
+
+const ADJUST_STOCK_FORM_ID = 'adjust-warehouse-stock-form';
+
+function AdjustWarehouseStockFormBody({
+  adjustingStock,
+  onSubmitValues,
+}: {
+  adjustingStock: WarehouseStock;
+  onSubmitValues: (values: {
+    type: 'IN' | 'OUT';
+    reason: 'PURCHASE' | 'ADJUSTMENT' | 'DISCARD_WASTE' | 'KITCHEN_USAGE';
+    quantity: number;
+    note?: string;
+  }) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm();
+
+  return (
+    <Form
+      id={ADJUST_STOCK_FORM_ID}
+      form={form}
+      layout="vertical"
+      className="pt-2"
+      onFinish={onSubmitValues}
+      initialValues={{
+        type: 'IN',
+        reason: 'PURCHASE',
+        quantity: 1,
+        note: '',
+      }}
+    >
+      <div className="p-3 mb-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
+        <span className="text-xs text-zinc-400">
+          {t('warehouseView.currentStockLabel')}
+        </span>
+        <span className="text-sm font-bold font-mono text-sushi-gold">
+          {adjustingStock.currentStock.toLocaleString()}{' '}
+          {adjustingStock.ingredient?.unit}
+        </span>
+      </div>
+
+      <Form.Item
+        name="type"
+        label={t('warehouseView.txTypeLabel')}
+        rules={[{ required: true }]}
+      >
+        <Select
+          options={[
+            { value: 'IN', label: `📥 ${t('warehouseView.txTypeIn')}` },
+            { value: 'OUT', label: `📤 ${t('warehouseView.txTypeOut')}` },
+          ]}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="reason"
+        label={t('warehouseView.reasonLabel')}
+        rules={[{ required: true }]}
+      >
+        <Select
+          options={[
+            { value: 'PURCHASE', label: t('warehouseView.reasonPurchase') },
+            { value: 'ADJUSTMENT', label: t('warehouseView.reasonAdjustment') },
+            { value: 'DISCARD_WASTE', label: t('warehouseView.reasonWaste') },
+            { value: 'KITCHEN_USAGE', label: t('warehouseView.reasonKitchen') },
+          ]}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="quantity"
+        label={t('warehouseView.quantityLabel')}
+        rules={[
+          { required: true, message: t('warehouseView.quantityLabel') },
+          { type: 'number', min: 0.001, message: '> 0' },
+        ]}
+      >
+        <InputNumber
+          className="w-full"
+          step={1}
+          precision={3}
+          suffix={adjustingStock.ingredient?.unit || 'ĐVT'}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="note"
+        label={t('warehouseView.noteLabel')}
+        className="mb-0"
+      >
+        <Input.TextArea placeholder={t('warehouseView.noteLabel')} rows={2} />
+      </Form.Item>
+    </Form>
+  );
+}
 
 export function WarehouseStockView() {
   const { t } = useTranslation();
@@ -48,7 +144,6 @@ export function WarehouseStockView() {
   const [isAdjustModalOpen, setIsAdjustModalOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ALERTS' | StockAlertStatus>('ALL');
-  const [form] = Form.useForm();
 
   const filteredStocks = useMemo(() => {
     return stocks.filter((item) => {
@@ -82,18 +177,16 @@ export function WarehouseStockView() {
 
   const handleOpenAdjust = (stock: WarehouseStock) => {
     setAdjustingStock(stock);
-    form.setFieldsValue({
-      type: 'IN',
-      reason: 'PURCHASE',
-      quantity: 1,
-      note: '',
-    });
     setIsAdjustModalOpen(true);
   };
 
-  const handleSaveAdjustment = async () => {
+  const handleSaveAdjustment = async (values: {
+    type: 'IN' | 'OUT';
+    reason: 'PURCHASE' | 'ADJUSTMENT' | 'DISCARD_WASTE' | 'KITCHEN_USAGE';
+    quantity: number;
+    note?: string;
+  }) => {
     try {
-      const values = await form.validateFields();
       if (!activeWarehouseId || !adjustingStock) return;
 
       await adjustStockMutation.mutateAsync({
@@ -170,7 +263,7 @@ export function WarehouseStockView() {
               (sum, s) =>
                 sum +
                 Number(s.currentStock || 0) *
-                  Number(s.ingredient?.costPrice || 0),
+                Number(s.ingredient?.costPrice || 0),
               0,
             ),
             '',
@@ -227,25 +320,26 @@ export function WarehouseStockView() {
       render: (_: unknown, record: WarehouseStock) => {
         if (record.status === 'OUT_OF_STOCK') {
           return (
-            <Tag color="error" className="px-2.5 py-1 text-xs rounded-full font-medium inline-flex items-center gap-1.5">
-              <WarningCircle size={14} weight="fill" />
-              <span>{t('dashboard.alertOut')}</span>
-            </Tag>
+            <SushiStatusBadge
+              variant="danger"
+              pulse
+              label={t('dashboard.alertOut')}
+            />
           );
         }
         if (record.status === 'LOW_STOCK') {
           return (
-            <Tag color="warning" className="px-2.5 py-1 text-xs rounded-full font-medium inline-flex items-center gap-1.5">
-              <WarningCircle size={14} weight="fill" />
-              <span>{t('dashboard.alertLow')}</span>
-            </Tag>
+            <SushiStatusBadge
+              variant="warning"
+              label={t('dashboard.alertLow')}
+            />
           );
         }
         return (
-          <Tag color="success" className="px-2.5 py-1 text-xs rounded-full font-medium inline-flex items-center gap-1.5">
-            <CheckCircle size={14} weight="fill" />
-            <span>{t('dashboard.alertSafe')}</span>
-          </Tag>
+          <SushiStatusBadge
+            variant="success"
+            label={t('dashboard.alertSafe')}
+          />
         );
       },
     },
@@ -352,15 +446,11 @@ export function WarehouseStockView() {
           <span className="text-2xs font-mono text-sushi-text-dim">
             {filteredStocks.length}/{stocks.length} {t('common.itemsCount')}
           </span>
-          <button
-            type="button"
+          <SushiExportButton
+            size="sm"
             onClick={handleExportWarehouseExcel}
             disabled={filteredStocks.length === 0}
-            className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <FileXls size={14} weight="bold" />
-            <span>Xuất Excel</span>
-          </button>
+          />
         </div>
       </div>
 
@@ -382,8 +472,8 @@ export function WarehouseStockView() {
             item.status === 'OUT_OF_STOCK'
               ? 'text-red-400 font-bold'
               : item.status === 'LOW_STOCK'
-              ? 'text-amber-400 font-bold'
-              : 'text-sushi-text font-bold';
+                ? 'text-amber-400 font-bold'
+                : 'text-sushi-text font-bold';
 
           return (
             <SushiCardItem>
@@ -414,24 +504,23 @@ export function WarehouseStockView() {
                   <span className="text-sushi-text-dim">{item.ingredient?.unit}</span>
                 </div>
 
-                <div>
-                  {item.status === 'OUT_OF_STOCK' ? (
-                    <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-3xs font-semibold bg-red-500/15 border border-red-500/35 text-red-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                      <span>{t('dashboard.alertOut')}</span>
-                    </span>
-                  ) : item.status === 'LOW_STOCK' ? (
-                    <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-3xs font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      <span>{t('dashboard.alertLow')}</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-3xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>{t('dashboard.alertSafe')}</span>
-                    </span>
-                  )}
-                </div>
+                <SushiStatusBadge
+                  size="xs"
+                  variant={
+                    item.status === 'OUT_OF_STOCK'
+                      ? 'danger'
+                      : item.status === 'LOW_STOCK'
+                        ? 'warning'
+                        : 'success'
+                  }
+                  label={
+                    item.status === 'OUT_OF_STOCK'
+                      ? t('dashboard.alertOut')
+                      : item.status === 'LOW_STOCK'
+                        ? t('dashboard.alertLow')
+                        : t('dashboard.alertSafe')
+                  }
+                />
               </div>
             </SushiCardItem>
           );
@@ -439,13 +528,13 @@ export function WarehouseStockView() {
       />
 
       {/* 2. Giao diện Desktop Table (>= md) */}
-      <div className="hidden md:block rounded-xl border border-sushi-border overflow-hidden">
+      <div className="hidden md:block">
         <Table
           columns={columns}
           dataSource={filteredStocks}
           rowKey="id"
           loading={stocksLoading}
-          pagination={{ pageSize: 10, showSizeChanger: true }}
+          pagination={{ pageSize: 15, showSizeChanger: false }}
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
@@ -472,61 +561,21 @@ export function WarehouseStockView() {
         footer={
           <SushiModalFooter
             onCancel={() => setIsAdjustModalOpen(false)}
-            onSubmit={handleSaveAdjustment}
+            submitHtmlType="submit"
+            submitForm={ADJUST_STOCK_FORM_ID}
             cancelText={t('common.cancel')}
             submitText={t('warehouseView.confirmBtn')}
             loading={adjustStockMutation.isPending}
           />
         }
       >
-        <Form form={form} layout="vertical" className="pt-2">
-          <div className="p-3 mb-3 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between">
-            <span className="text-xs text-zinc-400">{t('warehouseView.currentStockLabel')}</span>
-            <span className="text-sm font-bold font-mono text-sushi-gold">
-              {adjustingStock?.currentStock.toLocaleString()} {adjustingStock?.ingredient?.unit}
-            </span>
-          </div>
-
-          <Form.Item name="type" label={t('warehouseView.txTypeLabel')} rules={[{ required: true }]}>
-            <Select
-              options={[
-                { value: 'IN', label: `📥 ${t('warehouseView.txTypeIn')}` },
-                { value: 'OUT', label: `📤 ${t('warehouseView.txTypeOut')}` },
-              ]}
-            />
-          </Form.Item>
-
-          <Form.Item name="reason" label={t('warehouseView.reasonLabel')} rules={[{ required: true }]}>
-            <Select
-              options={[
-                { value: 'PURCHASE', label: t('warehouseView.reasonPurchase') },
-                { value: 'ADJUSTMENT', label: t('warehouseView.reasonAdjustment') },
-                { value: 'DISCARD_WASTE', label: t('warehouseView.reasonWaste') },
-                { value: 'KITCHEN_USAGE', label: t('warehouseView.reasonKitchen') },
-              ]}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="quantity"
-            label={t('warehouseView.quantityLabel')}
-            rules={[
-              { required: true, message: t('warehouseView.quantityLabel') },
-              { type: 'number', min: 0.001, message: '> 0' },
-            ]}
-          >
-            <InputNumber
-              className="w-full"
-              step={1}
-              precision={3}
-              suffix={adjustingStock?.ingredient?.unit || 'ĐVT'}
-            />
-          </Form.Item>
-
-          <Form.Item name="note" label={t('warehouseView.noteLabel')}>
-            <Input.TextArea placeholder={t('warehouseView.noteLabel')} rows={2} />
-          </Form.Item>
-        </Form>
+        {isAdjustModalOpen && adjustingStock && (
+          <AdjustWarehouseStockFormBody
+            key={adjustingStock.id}
+            adjustingStock={adjustingStock}
+            onSubmitValues={handleSaveAdjustment}
+          />
+        )}
       </ResponsiveModalDrawer>
     </div>
   );

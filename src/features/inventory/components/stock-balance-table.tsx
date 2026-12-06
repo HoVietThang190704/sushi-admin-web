@@ -10,6 +10,7 @@ import {
   Tooltip,
   SushiMobileCardList,
   SushiCardItem,
+  SushiStatusBadge,
   SushiEmptyState,
 } from '@/components/ui';
 import { Ingredient } from '../types';
@@ -31,6 +32,35 @@ export function StockBalanceTable({
   onStockOut,
 }: StockBalanceTableProps) {
   const { t } = useTranslation();
+
+  const renderStockStatus = (status: Ingredient['status'], size: 'xs' | 'sm' = 'sm') => {
+    if (status === 'OUT_OF_STOCK') {
+      return (
+        <SushiStatusBadge
+          size={size}
+          variant="danger"
+          pulse={size === 'sm'}
+          label={t('dashboard.alertOut')}
+        />
+      );
+    }
+    if (status === 'LOW_STOCK') {
+      return (
+        <SushiStatusBadge
+          size={size}
+          variant="warning"
+          label={t('dashboard.alertLow')}
+        />
+      );
+    }
+    return (
+      <SushiStatusBadge
+        size={size}
+        variant="success"
+        label={t('dashboard.alertSafe')}
+      />
+    );
+  };
 
   const columns = [
     {
@@ -98,35 +128,7 @@ export function StockBalanceTable({
       title: t('common.status'),
       key: 'status',
       width: 150,
-      render: (_: unknown, record: Ingredient) => {
-        if (record.status === 'OUT_OF_STOCK') {
-          return (
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-red-500/15 border border-red-500/35 text-red-400 shadow-sm">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-              </span>
-              <span>{t('dashboard.alertOut')}</span>
-            </span>
-          );
-        }
-
-        if (record.status === 'LOW_STOCK') {
-          return (
-            <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-400">
-              <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-              <span>{t('dashboard.alertLow')}</span>
-            </span>
-          );
-        }
-
-        return (
-          <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-            <span>{t('dashboard.alertSafe')}</span>
-          </span>
-        );
-      },
+      render: (_: unknown, record: Ingredient) => renderStockStatus(record.status, 'sm'),
     },
     {
       title: t('common.actions'),
@@ -238,24 +240,7 @@ export function StockBalanceTable({
                   <span className="text-sushi-text-dim">{item.unit}</span>
                 </div>
 
-                <div>
-                  {item.status === 'OUT_OF_STOCK' ? (
-                    <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-3xs font-semibold bg-red-500/15 border border-red-500/35 text-red-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-red-500"></span>
-                      <span>{t('dashboard.alertOut')}</span>
-                    </span>
-                  ) : item.status === 'LOW_STOCK' ? (
-                    <span className="inline-flex items-center space-x-1.5 px-2 py-0.5 rounded-full text-3xs font-semibold bg-amber-500/15 border border-amber-500/35 text-amber-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                      <span>{t('dashboard.alertLow')}</span>
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full text-3xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>{t('dashboard.alertSafe')}</span>
-                    </span>
-                  )}
-                </div>
+                {renderStockStatus(item.status, 'xs')}
               </div>
             </SushiCardItem>
           );
@@ -270,9 +255,8 @@ export function StockBalanceTable({
           columns={columns}
           rowKey="id"
           pagination={{
-            pageSize: 8,
+            pageSize: 15,
             showSizeChanger: false,
-            className: 'py-3 px-4',
           }}
           scroll={{ x: 'max-content' }}
           locale={{

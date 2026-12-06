@@ -5,12 +5,13 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiButton,
   SushiFloatingButton,
   SushiSaveBar,
   SushiPageHeader,
   SushiMetricGrid,
   SushiDataPanel,
+  SushiModalFooter,
+  SushiStatusBadge,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
@@ -20,12 +21,9 @@ import {
   Input,
   Select,
   Switch,
-  Space,
   Tag,
   App,
   Plus,
-  PencilSimple,
-  Trash,
   MapPin,
   Storefront,
   Truck,
@@ -43,6 +41,148 @@ import { Branch, CreateBranchInput, UpdateBranchInput } from '../types';
 import { useWarehouses, inventoryKeys } from '@/features/inventory';
 import { useTranslation } from '@/lib/i18n';
 
+const BRANCH_FORM_ID = 'branch-management-form';
+
+function BranchFormBody({
+  editingBranch,
+  warehouses,
+  loadingWarehouses,
+  onSubmitValues,
+}: {
+  editingBranch: Branch | null;
+  warehouses: Array<{ id: string; name: string; code: string }>;
+  loadingWarehouses: boolean;
+  onSubmitValues: (values: {
+    code: string;
+    name: string;
+    phone: string;
+    address: string;
+    warehouseId?: string;
+    isActive?: boolean;
+  }) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm();
+
+  return (
+    <Form
+      id={BRANCH_FORM_ID}
+      form={form}
+      layout="vertical"
+      className="mt-2"
+      onFinish={onSubmitValues}
+      initialValues={
+        editingBranch
+          ? {
+              code: editingBranch.code,
+              name: editingBranch.name,
+              phone: editingBranch.phone,
+              address: editingBranch.address,
+              warehouseId: editingBranch.warehouseId || undefined,
+              isActive: editingBranch.isActive,
+            }
+          : {
+              code: '',
+              name: '',
+              phone: '',
+              address: '',
+              warehouseId: warehouses[0]?.id || undefined,
+              isActive: true,
+            }
+      }
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
+        <Form.Item
+          name="code"
+          label={t('branchesPage.formCodeLabel')}
+          rules={[
+            { required: true, message: t('branchesPage.formCodeRequired') },
+            { max: 50, message: t('branchesPage.formCodeMax') },
+          ]}
+        >
+          <Input
+            placeholder={t('branchesPage.formCodePlaceholder')}
+            className="uppercase font-mono"
+          />
+        </Form.Item>
+
+        <Form.Item
+          name="phone"
+          label={t('branchesPage.formPhoneLabel')}
+          rules={[
+            { required: true, message: t('branchesPage.formPhoneRequired') },
+            { max: 30, message: t('branchesPage.formPhoneMax') },
+          ]}
+        >
+          <Input
+            placeholder={t('branchesPage.formPhonePlaceholder')}
+            className="font-mono"
+          />
+        </Form.Item>
+      </div>
+
+      <Form.Item
+        name="name"
+        label={t('branchesPage.formNameLabel')}
+        rules={[
+          { required: true, message: t('branchesPage.formNameRequired') },
+          { max: 160, message: t('branchesPage.formNameMax') },
+        ]}
+      >
+        <Input placeholder={t('branchesPage.formNamePlaceholder')} />
+      </Form.Item>
+
+      <Form.Item
+        name="address"
+        label={t('branchesPage.formAddressLabel')}
+        rules={[
+          { required: true, message: t('branchesPage.formAddressRequired') },
+        ]}
+      >
+        <Input.TextArea
+          rows={2}
+          placeholder={t('branchesPage.formAddressPlaceholder')}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="warehouseId"
+        label={t('branchesPage.formWarehouseLabel')}
+        extra={
+          <span className="text-2xs text-sushi-text-dim">
+            {t('branchesPage.formWarehouseHint')}{' '}
+            <Link
+              href="/dashboard/warehouses"
+              className="text-sushi-gold hover:underline"
+            >
+              {t('warehousesPage.addBtn')}
+            </Link>
+          </span>
+        }
+      >
+        <Select
+          allowClear
+          loading={loadingWarehouses}
+          placeholder={t('branchesPage.formWarehousePlaceholder')}
+          options={warehouses.map((w) => ({
+            value: w.id,
+            label: `${w.name} (${w.code})`,
+          }))}
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="isActive"
+        label={t('branchesPage.formActiveLabel')}
+        valuePropName="checked"
+        className="mb-0"
+      >
+        <Switch />
+      </Form.Item>
+    </Form>
+  );
+}
+
 export function BranchManagementView() {
   const { message, modal } = App.useApp();
   const queryClient = useQueryClient();
@@ -51,7 +191,6 @@ export function BranchManagementView() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingBranch, setEditingBranch] = useState<Branch | null>(null);
-  const [form] = Form.useForm();
 
   // Queries
   const { data: branches = [], isLoading: loadingBranches } = useQuery({
@@ -69,7 +208,6 @@ export function BranchManagementView() {
       queryClient.invalidateQueries({ queryKey: ['branches'] });
       queryClient.invalidateQueries({ queryKey: inventoryKeys.warehouses() });
       setIsModalOpen(false);
-      form.resetFields();
     },
     onError: (err: Error) => {
       message.error(err.message || 'Không thể tạo chi nhánh');
@@ -86,7 +224,6 @@ export function BranchManagementView() {
       queryClient.invalidateQueries({ queryKey: inventoryKeys.warehouses() });
       setIsModalOpen(false);
       setEditingBranch(null);
-      form.resetFields();
     },
     onError: (err: Error) => {
       message.error(err.message || 'Không thể cập nhật chi nhánh');
@@ -127,28 +264,11 @@ export function BranchManagementView() {
 
   const handleOpenCreate = () => {
     setEditingBranch(null);
-    form.resetFields();
-    form.setFieldsValue({
-      code: '',
-      name: '',
-      phone: '',
-      address: '',
-      warehouseId: warehouses[0]?.id || undefined,
-      isActive: true,
-    });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (branch: Branch) => {
     setEditingBranch(branch);
-    form.setFieldsValue({
-      code: branch.code,
-      name: branch.name,
-      phone: branch.phone,
-      address: branch.address,
-      warehouseId: branch.warehouseId || undefined,
-      isActive: branch.isActive,
-    });
     setIsModalOpen(true);
   };
 
@@ -165,9 +285,15 @@ export function BranchManagementView() {
     });
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values: {
+    code: string;
+    name: string;
+    phone: string;
+    address: string;
+    warehouseId?: string;
+    isActive?: boolean;
+  }) => {
     try {
-      const values = await form.validateFields();
       const payload = {
         code: values.code.trim().toUpperCase(),
         name: values.name.trim(),
@@ -186,7 +312,7 @@ export function BranchManagementView() {
         await createMutation.mutateAsync(payload);
       }
     } catch {
-      // Handled by form validation or mutation onError
+      // Handled by mutation onError
     }
   };
 
@@ -277,33 +403,27 @@ export function BranchManagementView() {
       width: 140,
       align: 'center' as const,
       render: (isActive: boolean) => (
-        <Tag color={isActive ? 'green' : 'default'}>
-          {isActive ? t('common.active') : t('common.inactive')}
-        </Tag>
+        <SushiStatusBadge
+          variant={isActive ? 'success' : 'neutral'}
+          label={isActive ? t('common.active') : t('common.inactive')}
+        />
       ),
     },
     {
       title: t('branchesPage.colActions'),
       key: 'actions',
       width: 120,
-      align: 'center' as const,
+      align: 'right' as const,
       render: (_: unknown, record: Branch) => (
-        <Space size="small">
-          <Button
-            type="text"
-            icon={<PencilSimple size={16} />}
-            onClick={() => handleOpenEdit(record)}
-            className="text-sushi-gold hover:text-sushi-gold"
-            title={t('dashboard.edit')}
-          />
-          <Button
-            type="text"
-            danger
-            icon={<Trash size={16} />}
-            onClick={() => handleDelete(record)}
-            title={t('dashboard.delete')}
-          />
-        </Space>
+        <SushiCardActions
+          size="md"
+          showTooltip
+          className="justify-end"
+          onEdit={() => handleOpenEdit(record)}
+          onDelete={() => handleDelete(record)}
+          editLabel={t('dashboard.edit')}
+          deleteLabel={t('dashboard.delete')}
+        />
       ),
     },
   ];
@@ -419,12 +539,11 @@ export function BranchManagementView() {
                       <span className="px-1.5 py-0.5 rounded bg-sushi-surface border border-sushi-border font-mono font-semibold text-2xs text-sushi-text">
                         {item.code}
                       </span>
-                      <Tag
-                        color={item.isActive ? 'green' : 'default'}
-                        className="text-3xs m-0"
-                      >
-                        {item.isActive ? t('common.active') : t('common.inactive')}
-                      </Tag>
+                      <SushiStatusBadge
+                        size="xs"
+                        variant={item.isActive ? 'success' : 'neutral'}
+                        label={item.isActive ? t('common.active') : t('common.inactive')}
+                      />
                     </div>
                     <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
                       {item.name}
@@ -472,7 +591,16 @@ export function BranchManagementView() {
             dataSource={filteredBranches}
             loading={loadingBranches}
             scroll={{ x: 'max-content' }}
-            pagination={{ pageSize: 10, showSizeChanger: false }}
+            pagination={{ pageSize: 15, showSizeChanger: false }}
+            locale={{
+              emptyText: (
+                <SushiEmptyState
+                  icon={<Storefront size={22} />}
+                  title={t('branchesPage.emptyTitle')}
+                  description={t('branchesPage.emptyDesc')}
+                />
+              ),
+            }}
           />
         </div>
       </SushiDataPanel>
@@ -504,114 +632,28 @@ export function BranchManagementView() {
             : t('branchesPage.modalCreateTitle')
         }
         footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              onClick={() => {
-                setIsModalOpen(false);
-                setEditingBranch(null);
-              }}
-            >
-              {t('common.cancel')}
-            </Button>
-            <SushiButton
-              type="primary"
-              loading={createMutation.isPending || updateMutation.isPending}
-              onClick={handleSubmit}
-            >
-              {editingBranch ? t('dashboard.saveChanges') : t('common.create')}
-            </SushiButton>
-          </div>
+          <SushiModalFooter
+            onCancel={() => {
+              setIsModalOpen(false);
+              setEditingBranch(null);
+            }}
+            cancelText={t('common.cancel')}
+            submitText={editingBranch ? t('dashboard.saveChanges') : t('common.create')}
+            submitHtmlType="submit"
+            submitForm={BRANCH_FORM_ID}
+            loading={createMutation.isPending || updateMutation.isPending}
+          />
         }
       >
-        <Form form={form} layout="vertical" className="mt-2">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-            <Form.Item
-              name="code"
-              label={t('branchesPage.formCodeLabel')}
-              rules={[
-                { required: true, message: t('branchesPage.formCodeRequired') },
-                { max: 50, message: t('branchesPage.formCodeMax') },
-              ]}
-            >
-              <Input
-                placeholder={t('branchesPage.formCodePlaceholder')}
-                className="uppercase font-mono"
-              />
-            </Form.Item>
-
-            <Form.Item
-              name="phone"
-              label={t('branchesPage.formPhoneLabel')}
-              rules={[
-                { required: true, message: t('branchesPage.formPhoneRequired') },
-                { max: 30, message: t('branchesPage.formPhoneMax') },
-              ]}
-            >
-              <Input
-                placeholder={t('branchesPage.formPhonePlaceholder')}
-                className="font-mono"
-              />
-            </Form.Item>
-          </div>
-
-          <Form.Item
-            name="name"
-            label={t('branchesPage.formNameLabel')}
-            rules={[
-              { required: true, message: t('branchesPage.formNameRequired') },
-              { max: 160, message: t('branchesPage.formNameMax') },
-            ]}
-          >
-            <Input placeholder={t('branchesPage.formNamePlaceholder')} />
-          </Form.Item>
-
-          <Form.Item
-            name="address"
-            label={t('branchesPage.formAddressLabel')}
-            rules={[
-              { required: true, message: t('branchesPage.formAddressRequired') },
-            ]}
-          >
-            <Input.TextArea
-              rows={2}
-              placeholder={t('branchesPage.formAddressPlaceholder')}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="warehouseId"
-            label={t('branchesPage.formWarehouseLabel')}
-            extra={
-              <span className="text-2xs text-sushi-text-dim">
-                {t('branchesPage.formWarehouseHint')}{' '}
-                <Link
-                  href="/dashboard/warehouses"
-                  className="text-sushi-gold hover:underline"
-                >
-                  {t('warehousesPage.addBtn')}
-                </Link>
-              </span>
-            }
-          >
-            <Select
-              allowClear
-              loading={loadingWarehouses}
-              placeholder={t('branchesPage.formWarehousePlaceholder')}
-              options={warehouses.map((w) => ({
-                value: w.id,
-                label: `${w.name} (${w.code})`,
-              }))}
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="isActive"
-            label={t('branchesPage.formActiveLabel')}
-            valuePropName="checked"
-          >
-            <Switch />
-          </Form.Item>
-        </Form>
+        {isModalOpen && (
+          <BranchFormBody
+            key={editingBranch?.id ?? 'new'}
+            editingBranch={editingBranch}
+            warehouses={warehouses}
+            loadingWarehouses={loadingWarehouses}
+            onSubmitValues={handleSubmit}
+          />
+        )}
       </ResponsiveModalDrawer>
     </div>
   );

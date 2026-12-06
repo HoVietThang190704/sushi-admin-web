@@ -178,8 +178,9 @@ import {
   Card as AntdCard,
   CardProps,
   Pagination as AntdPagination,
+  Tooltip as AntdTooltip,
 } from 'antd';
-import { PencilSimple, Trash } from '@phosphor-icons/react';
+import { Eye, PencilSimple, Trash } from '@phosphor-icons/react';
 import { SUSHICOLORS } from '@/lib/theme';
 import { useTranslation } from '@/lib/i18n';
 
@@ -252,44 +253,80 @@ export function SushiCardItem({
 }
 
 export interface SushiCardActionsProps {
+  onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
+  viewLabel?: string;
   editLabel?: string;
   deleteLabel?: string;
+  size?: 'sm' | 'md';
+  showTooltip?: boolean;
   className?: string;
 }
 
 export function SushiCardActions({
+  onView,
   onEdit,
   onDelete,
+  viewLabel = 'Xem chi tiết',
   editLabel = 'Chỉnh sửa',
   deleteLabel = 'Xóa',
+  size = 'sm',
+  showTooltip = false,
   className = '',
 }: SushiCardActionsProps) {
-  if (!onEdit && !onDelete) return null;
+  if (!onView && !onEdit && !onDelete) return null;
+
+  const boxClass = size === 'md' ? 'w-8 h-8 rounded-lg' : 'w-7 h-7 rounded-md';
+  const iconSize = size === 'md' ? 15 : 13;
+
+  const wrapTooltip = (label: string, node: React.ReactElement) =>
+    showTooltip ? <AntdTooltip title={label}>{node}</AntdTooltip> : node;
 
   return (
-    <div className={`flex items-center space-x-1 shrink-0 ${className}`}>
-      {onEdit && (
-        <button
-          type="button"
-          onClick={onEdit}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-surface transition-colors border border-sushi-border cursor-pointer"
-          aria-label={editLabel}
-        >
-          <PencilSimple size={13} />
-        </button>
-      )}
-      {onDelete && (
-        <button
-          type="button"
-          onClick={onDelete}
-          className="w-7 h-7 rounded-md flex items-center justify-center text-sushi-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors border border-sushi-border cursor-pointer"
-          aria-label={deleteLabel}
-        >
-          <Trash size={13} />
-        </button>
-      )}
+    <div
+      className={`flex items-center space-x-1 shrink-0 ${className}`}
+      onClick={(e) => e.stopPropagation()}
+    >
+      {onView &&
+        wrapTooltip(
+          viewLabel,
+          <button
+            type="button"
+            onClick={onView}
+            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors border border-sushi-border/70 hover:border-sushi-gold/30 cursor-pointer`}
+            aria-label={viewLabel}
+            title={showTooltip ? undefined : viewLabel}
+          >
+            <Eye size={iconSize} />
+          </button>,
+        )}
+      {onEdit &&
+        wrapTooltip(
+          editLabel,
+          <button
+            type="button"
+            onClick={onEdit}
+            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-surface transition-colors border border-sushi-border/70 hover:border-sushi-border cursor-pointer`}
+            aria-label={editLabel}
+            title={showTooltip ? undefined : editLabel}
+          >
+            <PencilSimple size={iconSize} />
+          </button>,
+        )}
+      {onDelete &&
+        wrapTooltip(
+          deleteLabel,
+          <button
+            type="button"
+            onClick={onDelete}
+            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors border border-sushi-border/70 hover:border-red-500/30 cursor-pointer`}
+            aria-label={deleteLabel}
+            title={showTooltip ? undefined : deleteLabel}
+          >
+            <Trash size={iconSize} />
+          </button>,
+        )}
     </div>
   );
 }
@@ -470,6 +507,10 @@ export {
   SushiExportButton,
   SushiDataPanel,
   SushiModalFooter,
+  SushiStatusBadge,
+  SushiDateRangeChip,
+  SushiFilterDrawer,
+  SushiFilterOptionCards,
   isRenderableImageUrl,
 } from './cms-controls';
 export type {
@@ -483,4 +524,9 @@ export type {
   SushiExportButtonProps,
   SushiDataPanelProps,
   SushiModalFooterProps,
+  SushiStatusVariant,
+  SushiStatusBadgeProps,
+  SushiDateRangeChipProps,
+  SushiFilterOptionCardItem,
+  SushiFilterDrawerProps,
 } from './cms-controls';

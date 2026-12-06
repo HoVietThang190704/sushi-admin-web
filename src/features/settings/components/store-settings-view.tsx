@@ -48,6 +48,7 @@ import {
 } from '../utils/japanese-patterns';
 import { JapanesePatternSelector } from './japanese-pattern-selector';
 import { catalogApi } from '@/features/catalog/api/catalog.api';
+import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
 import { useTranslation } from '@/lib/i18n';
 
 const VIETNAM_PHONE_REGEX =
@@ -745,93 +746,56 @@ export function StoreSettingsView() {
     listType: 'banner' | 'category' | 'news',
     startIndex: number,
   ) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.stopPropagation();
-
-    const handleEl = e.currentTarget;
-    handleEl.setPointerCapture(e.pointerId);
-
-    let currentIndex = startIndex;
-
     if (listType === 'banner') {
-      setDraggedBannerIdx(startIndex);
-      setDragOverBannerIdx(startIndex);
-    } else if (listType === 'category') {
-      setDraggedCatIdx(startIndex);
-      setDragOverCatIdx(startIndex);
-    } else {
-      setDraggedNewsIdx(startIndex);
-      setDragOverNewsIdx(startIndex);
+      startPointerListDrag({
+        event: e,
+        startIndex,
+        items: banners,
+        itemSelector: '[data-dnd-list="banner"]',
+        indexAttribute: 'data-dnd-index',
+        onDragStateChange: (dIdx, oIdx) => {
+          setDraggedBannerIdx(dIdx);
+          setDragOverBannerIdx(oIdx);
+        },
+        onPreviewChange: (reordered) => {
+          setCustomBanners(reordered);
+        },
+      });
+      return;
     }
 
-    const handlePointerMove = (moveEvent: PointerEvent) => {
-      const targetEl = document.elementFromPoint(
-        moveEvent.clientX,
-        moveEvent.clientY,
-      );
-      const itemEl = targetEl?.closest(
-        `[data-dnd-list="${listType}"]`,
-      ) as HTMLElement | null;
+    if (listType === 'category') {
+      startPointerListDrag({
+        event: e,
+        startIndex,
+        items: categories,
+        itemSelector: '[data-dnd-list="category"]',
+        indexAttribute: 'data-dnd-index',
+        onDragStateChange: (dIdx, oIdx) => {
+          setDraggedCatIdx(dIdx);
+          setDragOverCatIdx(oIdx);
+        },
+        onPreviewChange: (reordered) => {
+          setCustomCategories(reordered);
+        },
+      });
+      return;
+    }
 
-      if (!itemEl) return;
-      const hoverIndex = Number(itemEl.getAttribute('data-dnd-index'));
-      if (Number.isNaN(hoverIndex) || hoverIndex === currentIndex) return;
-
-      if (listType === 'banner') {
-        setCustomBanners((prev) => {
-          const list = [...(prev ?? banners)];
-          const [moved] = list.splice(currentIndex, 1);
-          list.splice(hoverIndex, 0, moved);
-          return list;
-        });
-        setDraggedBannerIdx(hoverIndex);
-        setDragOverBannerIdx(hoverIndex);
-      } else if (listType === 'category') {
-        setCustomCategories((prev) => {
-          const list = [...(prev ?? categories)];
-          const [moved] = list.splice(currentIndex, 1);
-          list.splice(hoverIndex, 0, moved);
-          return list;
-        });
-        setDraggedCatIdx(hoverIndex);
-        setDragOverCatIdx(hoverIndex);
-      } else {
-        setCustomNews((prev) => {
-          const list = [...(prev ?? newsList)];
-          const [moved] = list.splice(currentIndex, 1);
-          list.splice(hoverIndex, 0, moved);
-          return list;
-        });
-        setDraggedNewsIdx(hoverIndex);
-        setDragOverNewsIdx(hoverIndex);
-      }
-
-      currentIndex = hoverIndex;
-    };
-
-    const cleanup = () => {
-      handleEl.removeEventListener('pointermove', handlePointerMove);
-      handleEl.removeEventListener('pointerup', cleanup);
-      handleEl.removeEventListener('pointercancel', cleanup);
-      try {
-        if (handleEl.hasPointerCapture(e.pointerId)) {
-          handleEl.releasePointerCapture(e.pointerId);
-        }
-      } catch {
-        // ignore if already released
-      }
-
-      setDraggedBannerIdx(null);
-      setDragOverBannerIdx(null);
-      setDraggedCatIdx(null);
-      setDragOverCatIdx(null);
-      setDraggedNewsIdx(null);
-      setDragOverNewsIdx(null);
-    };
-
-    handleEl.addEventListener('pointermove', handlePointerMove);
-    handleEl.addEventListener('pointerup', cleanup);
-    handleEl.addEventListener('pointercancel', cleanup);
+    startPointerListDrag({
+      event: e,
+      startIndex,
+      items: newsList,
+      itemSelector: '[data-dnd-list="news"]',
+      indexAttribute: 'data-dnd-index',
+      onDragStateChange: (dIdx, oIdx) => {
+        setDraggedNewsIdx(dIdx);
+        setDragOverNewsIdx(oIdx);
+      },
+      onPreviewChange: (reordered) => {
+        setCustomNews(reordered);
+      },
+    });
   };
 
   // ================= HANDLERS: CHÂN TRANG (FOOTER & HOA VĂN NHẬT BẢN) =================

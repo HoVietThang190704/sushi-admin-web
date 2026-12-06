@@ -8,8 +8,10 @@ import {
   Tooltip,
   App,
   ResponsiveModalDrawer,
+  SushiModalFooter,
   SushiMobileCardList,
   SushiCardItem,
+  SushiCardActions,
   SushiEmptyState,
 } from '@/components/ui';
 import {
@@ -32,12 +34,147 @@ import { useUpdateOrderStatus, useUpdatePaymentStatus } from '../hooks/use-order
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import { useTranslation } from '@/lib/i18n';
 
-interface OrderTableProps {
+export interface OrderTableProps {
   orders: Order[];
   isLoading: boolean;
+  page?: number;
+  pageSize?: number;
+  total?: number;
+  onPageChange?: (page: number) => void;
 }
 
-export function OrderTable({ orders, isLoading }: OrderTableProps) {
+function isTransferUnpaidOrder(order: Order): boolean {
+  const isTransfer =
+    order.paymentMethod?.toUpperCase() === 'VIETQR' ||
+    order.paymentMethod?.toUpperCase() === 'BANK_TRANSFER';
+  return isTransfer && order.paymentStatus !== 'PAID';
+}
+
+interface OrderQuickActionButtonsProps {
+  order: Order;
+  isUpdating: boolean;
+  withTooltip?: boolean;
+  onConfirmPaymentPrompt: (order: Order) => void;
+  onQuickStatusChange: (
+    order: Order,
+    toStatus: OrderStatus,
+    e?: React.MouseEvent,
+  ) => void;
+  onCompletePrompt: (order: Order) => void;
+}
+
+function OrderQuickActionButtons({
+  order,
+  isUpdating,
+  withTooltip = false,
+  onConfirmPaymentPrompt,
+  onQuickStatusChange,
+  onCompletePrompt,
+}: OrderQuickActionButtonsProps) {
+  const { t } = useTranslation();
+  const unpaidTransfer = isTransferUnpaidOrder(order);
+
+  const maybeTooltip = (label: string, node: React.ReactElement) =>
+    withTooltip ? <Tooltip title={label}>{node}</Tooltip> : node;
+
+  if (order.status === 'PENDING' || order.status === 'CONFIRMED') {
+    if (unpaidTransfer) {
+      return (
+        <Button
+          size="small"
+          type="primary"
+          className="!bg-amber-600 hover:!bg-amber-500 !border-none text-white text-xs px-2.5 font-semibold shadow-sm inline-flex items-center gap-1"
+          icon={<CreditCard size={15} />}
+          onClick={(e) => {
+            e.stopPropagation();
+            onConfirmPaymentPrompt(order);
+          }}
+        >
+          {t('ordersPage.actionConfirmPayment')}
+        </Button>
+      );
+    }
+
+    if (order.status === 'PENDING') {
+      const label = t('ordersPage.actionAcceptOrder');
+      return maybeTooltip(
+        label,
+        <Button
+          size="small"
+          type="primary"
+          className="!bg-blue-600 hover:!bg-blue-500 !border-none text-xs px-2.5 font-medium"
+          icon={<CheckCircle size={15} />}
+          loading={isUpdating}
+          onClick={(e) => onQuickStatusChange(order, 'CONFIRMED', e)}
+        >
+          {label}
+        </Button>,
+      );
+    }
+
+    const prepLabel = t('ordersPage.actionPrepareOrder');
+    return maybeTooltip(
+      prepLabel,
+      <Button
+        size="small"
+        type="primary"
+        className="!bg-amber-600 hover:!bg-amber-500 !border-none text-xs px-2.5 font-medium"
+        icon={<CookingPot size={15} />}
+        loading={isUpdating}
+        onClick={(e) => onQuickStatusChange(order, 'PREPARING', e)}
+      >
+        {prepLabel}
+      </Button>,
+    );
+  }
+
+  if (order.status === 'PREPARING') {
+    const label = t('ordersPage.actionReadyOrder');
+    return maybeTooltip(
+      label,
+      <Button
+        size="small"
+        type="primary"
+        className="!bg-purple-600 hover:!bg-purple-500 !border-none text-xs px-2.5 font-medium"
+        icon={<Package size={15} />}
+        loading={isUpdating}
+        onClick={(e) => onQuickStatusChange(order, 'READY_FOR_PICKUP', e)}
+      >
+        {label}
+      </Button>,
+    );
+  }
+
+  if (order.status === 'READY_FOR_PICKUP') {
+    const label = t('ordersPage.actionDeliverOrder');
+    return maybeTooltip(
+      label,
+      <Button
+        size="small"
+        type="primary"
+        className="!bg-emerald-600 hover:!bg-emerald-500 !border-none text-white text-xs px-2.5 font-semibold shadow-sm inline-flex items-center gap-1"
+        icon={<CheckCircle size={15} />}
+        onClick={(e) => {
+          e.stopPropagation();
+          onCompletePrompt(order);
+        }}
+      >
+        {label}
+      </Button>,
+    );
+  }
+
+  return null;
+}
+
+export function OrderTable({
+  orders,
+  isLoading,
+  page = 1,
+  pageSize = 20,
+  total,
+  onPageChange,
+}: OrderTableProps) {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const { formatCurrency } = useFormatCurrency();
@@ -47,13 +184,6 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
 
   const updateStatusMutation = useUpdateOrderStatus();
   const updatePaymentMutation = useUpdatePaymentStatus();
-
-  const isTransferUnpaid = (order: Order) => {
-    const isTransfer =
-      order.paymentMethod?.toUpperCase() === 'VIETQR' ||
-      order.paymentMethod?.toUpperCase() === 'BANK_TRANSFER';
-    return isTransfer && order.paymentStatus !== 'PAID';
-  };
 
   const handleQuickPaymentConfirm = async (
     order: Order,
@@ -122,10 +252,10 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
       key: 'customer',
       render: (_: unknown, record: Order) => (
         <div>
-          <div className="font-semibold text-sushi-text-primary">
+          <div className="font-semibold text-sushi-text">
             {record.customerName}
           </div>
-          <div className="text-xs text-sushi-text-muted">
+          <div className="text-xs text-sushi-text-muted font-mono">
             {record.customerPhone}
           </div>
         </div>
@@ -136,7 +266,7 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
       key: 'itemsCount',
       align: 'center' as const,
       render: (_: unknown, record: Order) => (
-        <span className="text-xs font-medium px-2 py-0.5 rounded bg-zinc-800 text-zinc-300">
+        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-sushi-text-muted">
           {record.items?.reduce((sum, item) => sum + item.quantity, 0) ||
             record.items?.length ||
             0}{' '}
@@ -150,7 +280,7 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
       key: 'totalAmount',
       align: 'right' as const,
       render: (amount: number) => (
-        <span className="font-bold text-sushi-text-primary">
+        <span className="font-bold font-mono text-sushi-text">
           {formatCurrency(amount)}
         </span>
       ),
@@ -191,7 +321,7 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <span className="text-xs text-sushi-text-muted">
+        <span className="text-xs font-mono text-sushi-text-muted">
           {new Date(date).toLocaleTimeString('vi-VN', {
             hour: '2-digit',
             minute: '2-digit',
@@ -204,109 +334,24 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
     {
       title: t('ordersPage.colActions'),
       key: 'actions',
-      align: 'center' as const,
+      align: 'right' as const,
       render: (_: unknown, record: Order) => (
-        <Space onClick={(e) => e.stopPropagation()}>
-          {/* Quick status progress buttons */}
-          {record.status === 'PENDING' && (
-            isTransferUnpaid(record) ? (
-              <Button
-                size="small"
-                className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-2.5 border-none font-semibold shadow-sm flex items-center gap-1"
-                icon={<CreditCard size={15} />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPaymentConfirmOrder(record);
-                }}
-              >
-                {t('ordersPage.actionConfirmPayment')}
-              </Button>
-            ) : (
-              <Tooltip title={t('ordersPage.actionAcceptOrder')}>
-                <Button
-                  size="small"
-                  type="primary"
-                  className="bg-blue-600 hover:bg-blue-500 text-xs px-2"
-                  icon={<CheckCircle size={15} />}
-                  loading={updateStatusMutation.isPending}
-                  onClick={(e) => handleQuickStatusChange(record, 'CONFIRMED', e)}
-                >
-                  {t('ordersPage.actionAcceptOrder')}
-                </Button>
-              </Tooltip>
-            )
-          )}
+        <Space onClick={(e) => e.stopPropagation()} size="small">
+          <OrderQuickActionButtons
+            order={record}
+            isUpdating={updateStatusMutation.isPending}
+            withTooltip
+            onConfirmPaymentPrompt={setPaymentConfirmOrder}
+            onQuickStatusChange={handleQuickStatusChange}
+            onCompletePrompt={setCompletingOrder}
+          />
 
-          {record.status === 'CONFIRMED' && (
-            isTransferUnpaid(record) ? (
-              <Button
-                size="small"
-                className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-2.5 border-none font-semibold shadow-sm flex items-center gap-1"
-                icon={<CreditCard size={15} />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setPaymentConfirmOrder(record);
-                }}
-              >
-                {t('ordersPage.actionConfirmPayment')}
-              </Button>
-            ) : (
-              <Tooltip title={t('ordersPage.actionPrepareOrder')}>
-                <Button
-                  size="small"
-                  type="primary"
-                  className="bg-amber-600 hover:bg-amber-500 text-xs px-2"
-                  icon={<CookingPot size={15} />}
-                  loading={updateStatusMutation.isPending}
-                  onClick={(e) => handleQuickStatusChange(record, 'PREPARING', e)}
-                >
-                  {t('ordersPage.actionPrepareOrder')}
-                </Button>
-              </Tooltip>
-            )
-          )}
-
-          {record.status === 'PREPARING' && (
-            <Tooltip title={t('ordersPage.actionReadyOrder')}>
-              <Button
-                size="small"
-                type="primary"
-                className="bg-purple-600 hover:bg-purple-500 text-xs px-2"
-                icon={<Package size={15} />}
-                loading={updateStatusMutation.isPending}
-                onClick={(e) =>
-                  handleQuickStatusChange(record, 'READY_FOR_PICKUP', e)
-                }
-              >
-                {t('ordersPage.actionReadyOrder')}
-              </Button>
-            </Tooltip>
-          )}
-
-          {record.status === 'READY_FOR_PICKUP' && (
-            <Tooltip title={t('ordersPage.actionDeliverOrder')}>
-              <Button
-                size="small"
-                type="primary"
-                className="bg-emerald-600 hover:bg-emerald-500 text-xs px-2.5 font-semibold border-none shadow-sm flex items-center gap-1"
-                icon={<CheckCircle size={15} />}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setCompletingOrder(record);
-                }}
-              >
-                {t('ordersPage.actionDeliverOrder')}
-              </Button>
-            </Tooltip>
-          )}
-
-          <Tooltip title={t('ordersPage.actionDetail')}>
-            <Button
-              size="small"
-              icon={<Eye size={16} />}
-              onClick={() => setSelectedOrder(record)}
-            />
-          </Tooltip>
+          <SushiCardActions
+            size="md"
+            showTooltip
+            onView={() => setSelectedOrder(record)}
+            viewLabel={t('ordersPage.actionDetail')}
+          />
         </Space>
       ),
     },
@@ -328,211 +373,129 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
           />
         }
         renderItem={(order) => {
-            const itemsCount =
-              order.items?.reduce((sum, item) => sum + item.quantity, 0) ||
-              order.items?.length ||
-              0;
+          const itemsCount =
+            order.items?.reduce((sum, item) => sum + item.quantity, 0) ||
+            order.items?.length ||
+            0;
 
-            return (
-              <SushiCardItem className="cursor-pointer hover:border-sushi-gold/50 transition-all active:scale-[0.99] border-sushi-border/90">
-                <div onClick={() => setSelectedOrder(order)} className="space-y-2.5">
-                  {/* Hàng 1: Mã đơn, Nguồn & Trạng thái đơn hàng */}
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <Receipt size={15} className="text-sushi-gold shrink-0" />
-                      <span className="font-mono font-bold text-sushi-gold text-sm truncate">
-                        {order.code || 'ORD'}
+          return (
+            <SushiCardItem className="cursor-pointer hover:border-sushi-gold/50 transition-all active:scale-[0.99] border-sushi-border/90">
+              <div onClick={() => setSelectedOrder(order)} className="space-y-2.5">
+                {/* Hàng 1: Mã đơn, Nguồn & Trạng thái đơn hàng */}
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <Receipt size={15} className="text-sushi-gold shrink-0" />
+                    <span className="font-mono font-bold text-sushi-gold text-sm truncate">
+                      {order.code || 'ORD'}
+                    </span>
+                    {order.source === 'STAFF' ? (
+                      <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-purple-500/15 text-purple-400 border border-purple-500/30 shrink-0">
+                        {t('ordersPage.sourceStaff')}
                       </span>
-                      {order.source === 'STAFF' ? (
-                        <span className="px-1.5 py-0.5 rounded text-2xs font-semibold bg-purple-500/15 text-purple-400 border border-purple-500/30 shrink-0">
-                          {t('ordersPage.sourceStaff')}
-                        </span>
-                      ) : (
-                        <span className="px-1.5 py-0.5 rounded text-2xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
-                          {t('ordersPage.sourceWebsite')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="shrink-0 flex items-center justify-end">
-                      <OrderStatusBadge status={order.status} />
-                    </div>
-                  </div>
-
-                  {/* Hàng 2: Tên khách hàng & Số điện thoại */}
-                  <div className="flex items-center justify-between gap-2 text-xs">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <User size={15} className="text-sushi-text-muted shrink-0" />
-                      <span className="font-semibold text-sushi-text-primary truncate">
-                        {order.customerName}
+                    ) : (
+                      <span className="px-1.5 py-0.5 rounded text-2xs font-medium bg-blue-500/10 text-blue-400 border border-blue-500/20 shrink-0">
+                        {t('ordersPage.sourceWebsite')}
                       </span>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0 text-sushi-text-muted font-mono">
-                      <Phone size={14} className="text-sushi-text-muted shrink-0" />
-                      <a
-                        href={`tel:${order.customerPhone}`}
-                        onClick={(e) => e.stopPropagation()}
-                        className="text-sushi-gold hover:underline"
-                      >
-                        {order.customerPhone}
-                      </a>
-                    </div>
+                    )}
                   </div>
+                  <div className="shrink-0 flex items-center justify-end">
+                    <OrderStatusBadge status={order.status} />
+                  </div>
+                </div>
 
-                  {/* Hàng 3: Chi tiết món, Hình thức & Trạng thái thanh toán, Tổng tiền */}
-                  <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-sushi-border/40">
-                    <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                      <div className="flex items-center gap-1 text-sushi-text-muted shrink-0 mr-0.5">
-                        <Package size={15} className="shrink-0" />
-                        <span className="font-medium text-sushi-text-primary">
-                          {itemsCount} {t('common.itemsCount')}
-                        </span>
-                      </div>
-                      {order.paymentMethod?.toUpperCase() === 'VIETQR' ||
-                      order.paymentMethod?.toUpperCase() === 'BANK_TRANSFER' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0 leading-normal">
-                          <QrCode size={12} className="shrink-0" />
-                          <span>QR</span>
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60 shrink-0 leading-normal">
-                          COD
-                        </span>
-                      )}
-                      <OrderPaymentBadge status={order.paymentStatus} />
-                    </div>
-                    <div className="text-right shrink-0">
-                      <span className="font-bold text-sm text-sushi-text-primary font-mono">
-                        {formatCurrency(order.totalAmount)}
+                {/* Hàng 2: Tên khách hàng & Số điện thoại */}
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <User size={15} className="text-sushi-text-muted shrink-0" />
+                    <span className="font-semibold text-sushi-text truncate">
+                      {order.customerName}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0 text-sushi-text-muted font-mono">
+                    <Phone size={14} className="text-sushi-text-muted shrink-0" />
+                    <a
+                      href={`tel:${order.customerPhone}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="text-sushi-gold hover:underline"
+                    >
+                      {order.customerPhone}
+                    </a>
+                  </div>
+                </div>
+
+                {/* Hàng 3: Chi tiết món, Hình thức & Trạng thái thanh toán, Tổng tiền */}
+                <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-sushi-border/40">
+                  <div className="flex items-center gap-1.5 flex-wrap min-w-0">
+                    <div className="flex items-center gap-1 text-sushi-text-muted shrink-0 mr-0.5">
+                      <Package size={15} className="shrink-0" />
+                      <span className="font-medium text-sushi-text">
+                        {itemsCount} {t('common.itemsCount')}
                       </span>
                     </div>
+                    {order.paymentMethod?.toUpperCase() === 'VIETQR' ||
+                    order.paymentMethod?.toUpperCase() === 'BANK_TRANSFER' ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0 leading-normal">
+                        <QrCode size={12} className="shrink-0" />
+                        <span>QR</span>
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-zinc-800 text-zinc-300 border border-zinc-700/60 shrink-0 leading-normal">
+                        COD
+                      </span>
+                    )}
+                    <OrderPaymentBadge status={order.paymentStatus} />
                   </div>
-
-                  {/* Hàng 4: Thời gian tạo đơn */}
-                  <div className="flex items-center gap-1.5 text-xs text-sushi-text-muted">
-                    <Clock size={15} className="shrink-0" />
-                    <span>
-                      {new Date(order.createdAt).toLocaleTimeString('vi-VN', {
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}{' '}
-                      - {new Date(order.createdAt).toLocaleDateString('vi-VN')}
+                  <div className="text-right shrink-0">
+                    <span className="font-bold text-sm text-sushi-text font-mono">
+                      {formatCurrency(order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
-                {/* Hàng 5: Nút thao tác nhanh */}
-                <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
-                  <Button
-                    size="small"
-                    icon={<Eye size={15} />}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setSelectedOrder(order);
-                    }}
-                    className="text-xs"
-                  >
-                    {t('ordersPage.actionDetail')}
-                  </Button>
-
-                  <div
-                    className="flex items-center gap-1.5"
-                    onClick={(e) => e.stopPropagation()}
-                  >
-                    {order.status === 'PENDING' && (
-                      isTransferUnpaid(order) ? (
-                        <Button
-                          size="small"
-                          type="primary"
-                          className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-2.5 font-semibold border-none shadow-sm flex items-center gap-1"
-                          icon={<CreditCard size={15} />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPaymentConfirmOrder(order);
-                          }}
-                        >
-                          {t('ordersPage.actionConfirmPayment')}
-                        </Button>
-                      ) : (
-                        <Button
-                          size="small"
-                          type="primary"
-                          className="bg-blue-600 hover:bg-blue-500 text-xs px-2.5"
-                          icon={<CheckCircle size={15} />}
-                          loading={updateStatusMutation.isPending}
-                          onClick={(e) =>
-                            handleQuickStatusChange(order, 'CONFIRMED', e)
-                          }
-                        >
-                          {t('ordersPage.actionAcceptOrder')}
-                        </Button>
-                      )
-                    )}
-
-                    {order.status === 'CONFIRMED' && (
-                      isTransferUnpaid(order) ? (
-                        <Button
-                          size="small"
-                          type="primary"
-                          className="bg-amber-600 hover:bg-amber-500 text-white text-xs px-2.5 font-semibold border-none shadow-sm flex items-center gap-1"
-                          icon={<CreditCard size={15} />}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setPaymentConfirmOrder(order);
-                          }}
-                        >
-                          {t('ordersPage.actionConfirmPayment')}
-                        </Button>
-                      ) : (
-                        <Button
-                          size="small"
-                          type="primary"
-                          className="bg-amber-600 hover:bg-amber-500 text-xs px-2.5"
-                          icon={<CookingPot size={15} />}
-                          loading={updateStatusMutation.isPending}
-                          onClick={(e) =>
-                            handleQuickStatusChange(order, 'PREPARING', e)
-                          }
-                        >
-                          {t('ordersPage.actionPrepareOrder')}
-                        </Button>
-                      )
-                    )}
-
-                    {order.status === 'PREPARING' && (
-                      <Button
-                        size="small"
-                        type="primary"
-                        className="bg-purple-600 hover:bg-purple-500 text-xs px-2.5"
-                        icon={<Package size={15} />}
-                        loading={updateStatusMutation.isPending}
-                        onClick={(e) =>
-                          handleQuickStatusChange(order, 'READY_FOR_PICKUP', e)
-                        }
-                      >
-                        {t('ordersPage.actionReadyOrder')}
-                      </Button>
-                    )}
-
-                    {order.status === 'READY_FOR_PICKUP' && (
-                      <Button
-                        size="small"
-                        type="primary"
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white text-xs px-2.5 font-semibold border-none shadow-sm flex items-center gap-1"
-                        icon={<CheckCircle size={15} />}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setCompletingOrder(order);
-                        }}
-                      >
-                        {t('ordersPage.actionDeliverOrder')}
-                      </Button>
-                    )}
-                  </div>
+                {/* Hàng 4: Thời gian tạo đơn */}
+                <div className="flex items-center gap-1.5 text-xs font-mono text-sushi-text-muted">
+                  <Clock size={15} className="shrink-0" />
+                  <span>
+                    {new Date(order.createdAt).toLocaleTimeString('vi-VN', {
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}{' '}
+                    - {new Date(order.createdAt).toLocaleDateString('vi-VN')}
+                  </span>
                 </div>
-              </SushiCardItem>
-            );
-          }}
-        />
+              </div>
+
+              {/* Hàng 5: Nút thao tác nhanh */}
+              <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
+                <Button
+                  size="small"
+                  icon={<Eye size={15} />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setSelectedOrder(order);
+                  }}
+                  className="text-xs rounded-lg"
+                >
+                  {t('ordersPage.actionDetail')}
+                </Button>
+
+                <div
+                  className="flex items-center gap-1.5"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <OrderQuickActionButtons
+                    order={order}
+                    isUpdating={updateStatusMutation.isPending}
+                    onConfirmPaymentPrompt={setPaymentConfirmOrder}
+                    onQuickStatusChange={handleQuickStatusChange}
+                    onCompletePrompt={setCompletingOrder}
+                  />
+                </div>
+              </div>
+            </SushiCardItem>
+          );
+        }}
+      />
 
       {/* 2. Giao diện Desktop Table (>= md) */}
       <div className="hidden md:block">
@@ -544,14 +507,31 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
           scroll={{ x: 'max-content' }}
           onRow={(record) => ({
             onClick: () => setSelectedOrder(record),
-            className: 'cursor-pointer hover:bg-zinc-900/60 transition-colors',
+            className: 'cursor-pointer transition-colors',
           })}
-          pagination={{
-            pageSize: 15,
-            showSizeChanger: true,
-            pageSizeOptions: ['15', '30', '50'],
+          locale={{
+            emptyText: (
+              <SushiEmptyState
+                icon={<Receipt size={26} />}
+                title={t('ordersPage.emptyOrders')}
+                description={t('ordersPage.emptyOrdersDesc')}
+              />
+            ),
           }}
-          className="bg-sushi-card border border-sushi-border rounded-xl overflow-hidden shadow-sm"
+          pagination={
+            onPageChange
+              ? {
+                  current: page,
+                  pageSize,
+                  total: total ?? orders.length,
+                  onChange: onPageChange,
+                  showSizeChanger: false,
+                }
+              : {
+                  pageSize: 15,
+                  showSizeChanger: false,
+                }
+          }
         />
       </div>
 
@@ -560,35 +540,22 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
         open={Boolean(paymentConfirmOrder)}
         onClose={() => setPaymentConfirmOrder(null)}
         destroyOnHidden
-        title={
-          <span className="font-semibold text-sushi-text text-sm sm:text-base">
-            Xác Nhận Đã Nhận Tiền
-          </span>
-        }
+        title="Xác Nhận Đã Nhận Tiền"
         width={460}
         footer={
-          <div className="flex items-center justify-between gap-3 w-full">
-            <Button
-              onClick={() => setPaymentConfirmOrder(null)}
-              className="rounded-xl flex-1 h-11 border-sushi-border text-sushi-text-muted hover:text-white"
-            >
-              Hủy
-            </Button>
-            <Button
-              type="primary"
-              onClick={async () => {
-                if (paymentConfirmOrder) {
-                  await handleQuickPaymentConfirm(paymentConfirmOrder);
-                  setPaymentConfirmOrder(null);
-                }
-              }}
-              loading={updatePaymentMutation.isPending}
-              className="rounded-xl flex-1 h-11 bg-sushi-gold hover:bg-sushi-gold/90 text-black font-semibold border-none flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
-            >
-              <CheckCircle size={18} weight="bold" />
-              <span>Đã nhận tiền</span>
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={() => setPaymentConfirmOrder(null)}
+            cancelText={t('common.cancel')}
+            submitText="Đã nhận tiền"
+            submitIcon={<CheckCircle size={16} weight="bold" />}
+            loading={updatePaymentMutation.isPending}
+            onSubmit={async () => {
+              if (paymentConfirmOrder) {
+                await handleQuickPaymentConfirm(paymentConfirmOrder);
+                setPaymentConfirmOrder(null);
+              }
+            }}
+          />
         }
       >
         {paymentConfirmOrder && (
@@ -636,35 +603,22 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
         open={Boolean(completingOrder)}
         onClose={() => setCompletingOrder(null)}
         destroyOnHidden
-        title={
-          <span className="font-semibold text-sushi-text text-sm sm:text-base">
-            Xác Nhận Hoàn Tất Đơn Hàng
-          </span>
-        }
+        title="Xác Nhận Hoàn Tất Đơn Hàng"
         width={460}
         footer={
-          <div className="flex items-center justify-between gap-3 w-full">
-            <Button
-              onClick={() => setCompletingOrder(null)}
-              className="rounded-xl flex-1 h-11 border-sushi-border text-sushi-text-muted hover:text-white"
-            >
-              Hủy
-            </Button>
-            <Button
-              type="primary"
-              onClick={async () => {
-                if (completingOrder) {
-                  await handleQuickStatusChange(completingOrder, 'COMPLETED');
-                  setCompletingOrder(null);
-                }
-              }}
-              loading={updateStatusMutation.isPending}
-              className="rounded-xl flex-1 h-11 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold border-none flex items-center justify-center gap-1.5 shadow-md cursor-pointer"
-            >
-              <CheckCircle size={18} weight="bold" />
-              <span>Xác nhận đã giao</span>
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={() => setCompletingOrder(null)}
+            cancelText={t('common.cancel')}
+            submitText="Xác nhận đã giao"
+            submitIcon={<CheckCircle size={16} weight="bold" />}
+            loading={updateStatusMutation.isPending}
+            onSubmit={async () => {
+              if (completingOrder) {
+                await handleQuickStatusChange(completingOrder, 'COMPLETED');
+                setCompletingOrder(null);
+              }
+            }}
+          />
         }
       >
         {completingOrder && (
@@ -698,7 +652,8 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
               <div className="flex items-center justify-between text-xs">
                 <span className="text-sushi-text-muted">Hình thức:</span>
                 <span className="font-semibold text-sushi-text">
-                  {completingOrder.paymentMethod === 'VIETQR' || completingOrder.paymentMethod === 'BANK_TRANSFER'
+                  {completingOrder.paymentMethod === 'VIETQR' ||
+                  completingOrder.paymentMethod === 'BANK_TRANSFER'
                     ? 'Chuyển khoản QR'
                     : 'Tiền mặt khi nhận hàng (COD)'}
                 </span>
@@ -729,7 +684,7 @@ export function OrderTable({ orders, isLoading }: OrderTableProps) {
 
       <OrderDetailModal
         order={selectedOrder}
-        open={!!selectedOrder}
+        open={Boolean(selectedOrder)}
         onClose={() => setSelectedOrder(null)}
       />
     </>

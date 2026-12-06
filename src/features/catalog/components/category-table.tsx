@@ -5,18 +5,17 @@ import {
   Table,
   Typography,
   SquaresFour,
-  Eye,
-  PencilSimple,
-  Trash,
   Copy,
   Tooltip,
   message,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
+  SushiStatusBadge,
   SushiEmptyState,
 } from '@/components/ui';
 import { DotsSixVertical } from '@phosphor-icons/react';
+import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
 import { Category } from '../types';
 import { CategoryDetailModal } from './category-detail-modal';
 import { useTranslation } from '@/lib/i18n';
@@ -52,77 +51,32 @@ export function CategoryTable({
     message.success(`${t('dashboard.copied')}: ${id.slice(0, 8)}...`);
   };
 
-  // Drag & Drop bằng Pointer Events: hỗ trợ cả chuột Desktop lẫn chạm cảm ứng Mobile
   const handlePointerDragStart = (
     e: React.PointerEvent<HTMLDivElement>,
     startIndex: number,
   ) => {
     if (!onReorder) return;
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.stopPropagation();
 
-    const handleEl = e.currentTarget;
-    handleEl.setPointerCapture(e.pointerId);
-
-    let currentIndex = startIndex;
-    let currentList = [...categories];
-
-    setDraggedCategories(currentList);
-    setDraggedIdx(startIndex);
-    setDragOverIdx(startIndex);
-
-    const handlePointerMove = (moveEvent: PointerEvent) => {
-      const targetEl = document.elementFromPoint(
-        moveEvent.clientX,
-        moveEvent.clientY,
-      );
-      const itemEl = targetEl?.closest(
-        '[data-category-dnd-index]',
-      ) as HTMLElement | null;
-
-      if (!itemEl) return;
-      const hoverIndex = Number(itemEl.getAttribute('data-category-dnd-index'));
-      if (Number.isNaN(hoverIndex) || hoverIndex === currentIndex) return;
-
-      const updated = [...currentList];
-      const [moved] = updated.splice(currentIndex, 1);
-      updated.splice(hoverIndex, 0, moved);
-      currentList = updated;
-      currentIndex = hoverIndex;
-
-      setDraggedCategories(updated);
-      setDraggedIdx(hoverIndex);
-      setDragOverIdx(hoverIndex);
-    };
-
-    const cleanup = () => {
-      handleEl.removeEventListener('pointermove', handlePointerMove);
-      handleEl.removeEventListener('pointerup', cleanup);
-      handleEl.removeEventListener('pointercancel', cleanup);
-      try {
-        if (handleEl.hasPointerCapture(e.pointerId)) {
-          handleEl.releasePointerCapture(e.pointerId);
+    startPointerListDrag({
+      event: e,
+      startIndex,
+      items: categories,
+      itemSelector: '[data-category-dnd-index]',
+      indexAttribute: 'data-category-dnd-index',
+      onDragStateChange: (dIdx, oIdx) => {
+        setDraggedIdx(dIdx);
+        setDragOverIdx(oIdx);
+      },
+      onPreviewChange: (reordered) => {
+        setDraggedCategories(reordered);
+      },
+      onFinish: (reordered, hasChanged) => {
+        setDraggedCategories(null);
+        if (hasChanged) {
+          onReorder(reordered);
         }
-      } catch {
-        // ignore if already released
-      }
-
-      const hasChanged = currentList.some(
-        (cat, idx) => cat.id !== categories[idx]?.id,
-      );
-
-      setDraggedIdx(null);
-      setDragOverIdx(null);
-      setDraggedCategories(null);
-
-      if (hasChanged) {
-        onReorder(currentList);
-      }
-    };
-
-    handleEl.addEventListener('pointermove', handlePointerMove);
-    handleEl.addEventListener('pointerup', cleanup);
-    handleEl.addEventListener('pointercancel', cleanup);
+      },
+    });
   };
 
   const columns = [
@@ -196,10 +150,7 @@ export function CategoryTable({
       key: 'status',
       width: 170,
       render: () => (
-        <span className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-400">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span>{t('common.active')}</span>
-        </span>
+        <SushiStatusBadge variant="success" label={t('common.active')} />
       ),
     },
     {
@@ -208,43 +159,17 @@ export function CategoryTable({
       width: 140,
       align: 'right' as const,
       render: (_: unknown, record: Category) => (
-        <div
-          className="flex items-center justify-end space-x-1"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Tooltip title={t('ordersPage.detailBtn')}>
-            <button
-              type="button"
-              onClick={() => setSelectedCategory(record)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors cursor-pointer border border-transparent hover:border-sushi-gold/30"
-              aria-label={t('ordersPage.detailBtn')}
-            >
-              <Eye size={16} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title={t('dashboard.edit')}>
-            <button
-              type="button"
-              onClick={() => onEdit?.(record)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover transition-colors cursor-pointer border border-transparent hover:border-sushi-border"
-              aria-label={t('dashboard.edit')}
-            >
-              <PencilSimple size={16} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title={t('dashboard.delete')}>
-            <button
-              type="button"
-              onClick={() => onDelete?.(record)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer border border-transparent hover:border-red-500/30"
-              aria-label={t('dashboard.delete')}
-            >
-              <Trash size={16} />
-            </button>
-          </Tooltip>
-        </div>
+        <SushiCardActions
+          size="md"
+          showTooltip
+          className="justify-end"
+          onView={() => setSelectedCategory(record)}
+          onEdit={onEdit ? () => onEdit(record) : undefined}
+          onDelete={onDelete ? () => onDelete(record) : undefined}
+          viewLabel={t('ordersPage.detailBtn')}
+          editLabel={t('dashboard.edit')}
+          deleteLabel={t('dashboard.delete')}
+        />
       ),
     },
   ];
@@ -317,36 +242,25 @@ export function CategoryTable({
                       </div>
                     </div>
 
-                    <div
-                      className="flex items-center gap-1 shrink-0"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCategory(category)}
-                        className="w-7 h-7 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors border border-sushi-border/60 cursor-pointer"
-                        aria-label={t('ordersPage.detailBtn')}
-                        title={t('ordersPage.detailBtn')}
-                      >
-                        <Eye size={14} />
-                      </button>
-                      <SushiCardActions
-                        onEdit={onEdit ? () => onEdit(category) : undefined}
-                        onDelete={onDelete ? () => onDelete(category) : undefined}
-                        editLabel={t('dashboard.edit')}
-                        deleteLabel={t('dashboard.delete')}
-                      />
-                    </div>
+                    <SushiCardActions
+                      onView={() => setSelectedCategory(category)}
+                      onEdit={onEdit ? () => onEdit(category) : undefined}
+                      onDelete={onDelete ? () => onDelete(category) : undefined}
+                      viewLabel={t('ordersPage.detailBtn')}
+                      editLabel={t('dashboard.edit')}
+                      deleteLabel={t('dashboard.delete')}
+                    />
                   </div>
 
                   <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md font-semibold font-mono bg-blue-500/10 border border-blue-500/25 text-blue-400">
                       {count} {t('common.itemsCount')}
                     </span>
-                    <span className="inline-flex items-center space-x-1.5 text-emerald-400 font-medium">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-                      <span>{t('common.active')}</span>
-                    </span>
+                    <SushiStatusBadge
+                      size="xs"
+                      variant="success"
+                      label={t('common.active')}
+                    />
                   </div>
                 </div>
               </SushiCardItem>
@@ -374,15 +288,13 @@ export function CategoryTable({
                   ? 'opacity-45 bg-sushi-gold/10'
                   : isDragOver
                     ? 'bg-sushi-gold/15 ring-1 ring-sushi-gold'
-                    : 'hover:bg-zinc-900/60'
+                    : ''
               }`,
             } as React.HTMLAttributes<HTMLTableRowElement>;
           }}
           pagination={{
-            pageSize: 20,
-            showSizeChanger: true,
-            pageSizeOptions: ['10', '20', '50'],
-            className: 'py-3 px-4',
+            pageSize: 15,
+            showSizeChanger: false,
           }}
           expandable={{
             childrenColumnName: 'none',
