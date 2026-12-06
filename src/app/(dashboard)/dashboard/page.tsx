@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { useRouter } from 'next/navigation';
 import {
   SushiPageHeader,
+  SushiMetricGrid,
   SushiDataPanel,
   SquaresFour,
   ForkKnife,
@@ -79,89 +80,62 @@ export default function DashboardOverviewPage() {
         }
       />
 
-      {/* 2. Architectural Metric Ledger Grid (1px Divided) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden">
-        {/* Metric 1: Orders & Pending Queue */}
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-              {t('dashboard.ordersTitle')}
-            </span>
-            {orderStats.pending > 0 && (
-              <span className="px-1.5 py-0.2 rounded text-3xs font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
-                {orderStats.pending} {t('dashboard.pendingApprovalCount')}
-              </span>
-            )}
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {totalOrders}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {orderStats.completed} hoàn thành
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 2: Menu Products (Active / Total) */}
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalProducts')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {activeProductsCount}
-              <span className="text-sm text-sushi-text-dim font-normal">
-                /{products.length}
-              </span>
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {categories.length} {t('dashboard.groupsCountUnit')}
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 3: Ingredients */}
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-            {t('dashboard.totalIngredients')}
-          </span>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span className="text-xl sm:text-2xl font-semibold font-mono text-sushi-text tracking-tight">
-              {ingredients.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {t('dashboard.menuInventory')}
-            </span>
-          </div>
-        </div>
-
-        {/* Metric 4: Stock Alerts */}
-        <div className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-              {t('dashboard.alertItemsCount')}
-            </span>
-            <span
-              className={`w-1.5 h-1.5 rounded-full ${
-                alerts.length > 0 ? 'bg-rose-500 animate-pulse' : 'bg-emerald-500'
-              }`}
-            />
-          </div>
-          <div className="mt-2 flex items-baseline justify-between">
-            <span
-              className={`text-xl sm:text-2xl font-semibold font-mono tracking-tight ${
-                alerts.length > 0 ? 'text-rose-400' : 'text-emerald-400'
-              }`}
-            >
-              {alerts.length}
-            </span>
-            <span className="text-2xs text-sushi-text-dim font-mono">
-              {alerts.length > 0 ? t('dashboard.alertLow') : t('dashboard.alertSafe')}
-            </span>
-          </div>
-        </div>
-      </div>
+      {/* 2. Architectural Metric Ledger Grid (Reusable SushiMetricGrid) */}
+      <SushiMetricGrid
+        items={[
+          {
+            key: 'orders',
+            label: t('dashboard.ordersTitle'),
+            value: totalOrders,
+            topRight:
+              orderStats.pending > 0 ? (
+                <span className="px-1.5 py-0.2 rounded text-3xs font-mono font-semibold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                  {orderStats.pending} {t('dashboard.pendingApprovalCount')}
+                </span>
+              ) : undefined,
+            subRight: `${orderStats.completed} ${t('ordersPage.statusCompleted').toLowerCase()}`,
+          },
+          {
+            key: 'products',
+            label: t('dashboard.totalProducts'),
+            value: (
+              <>
+                {activeProductsCount}
+                <span className="text-sm text-sushi-text-dim font-normal">
+                  /{products.length}
+                </span>
+              </>
+            ),
+            subRight: `${categories.length} ${t('dashboard.groupsCountUnit')}`,
+          },
+          {
+            key: 'ingredients',
+            label: t('dashboard.totalIngredients'),
+            value: ingredients.length,
+            subRight: t('dashboard.menuInventory'),
+          },
+          {
+            key: 'alerts',
+            label: t('dashboard.alertItemsCount'),
+            value: alerts.length,
+            valueClassName:
+              alerts.length > 0 ? 'text-rose-400' : 'text-emerald-400',
+            topRight: (
+              <span
+                className={`w-1.5 h-1.5 rounded-full ${
+                  alerts.length > 0
+                    ? 'bg-rose-500 animate-pulse'
+                    : 'bg-emerald-500'
+                }`}
+              />
+            ),
+            subRight:
+              alerts.length > 0
+                ? t('dashboard.alertLow')
+                : t('dashboard.alertSafe'),
+          },
+        ]}
+      />
 
       {/* 3. Operations Quick-Access Strip */}
       <SushiDataPanel

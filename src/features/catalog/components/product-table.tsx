@@ -5,13 +5,10 @@ import {
   Table,
   Typography,
   ForkKnife,
-  Eye,
-  PencilSimple,
-  Trash,
-  Tooltip,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
+  SushiStatusBadge,
   SushiEmptyState,
 } from '@/components/ui';
 import { Product } from '../types';
@@ -71,7 +68,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'sellingPrice',
       width: 140,
       render: (price: number | string) => (
-        <span className="text-sushi-text font-bold font-sans text-sm">
+        <span className="text-sushi-text font-bold font-mono text-sm">
           {formatCurrency(price)}
         </span>
       ),
@@ -82,20 +79,10 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'isActive',
       width: 140,
       render: (isActive: boolean) => (
-        <span
-          className={`inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full text-xs font-medium border ${
-            isActive
-              ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-              : 'bg-zinc-500/10 border-zinc-500/25 text-zinc-400'
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isActive ? 'bg-emerald-500' : 'bg-zinc-500'
-            }`}
-          />
-          <span>{isActive ? t('common.active') : t('common.inactive')}</span>
-        </span>
+        <SushiStatusBadge
+          variant={isActive ? 'success' : 'neutral'}
+          label={isActive ? t('common.active') : t('common.inactive')}
+        />
       ),
     },
     {
@@ -104,47 +91,17 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       width: 140,
       align: 'right' as const,
       render: (_: unknown, record: Product) => (
-        <div
-          className="flex items-center justify-end space-x-1"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Tooltip title={t('ordersPage.detailBtn')}>
-            <button
-              type="button"
-              onClick={() => setSelectedProduct(record)}
-              className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors cursor-pointer border border-transparent hover:border-sushi-gold/30"
-              aria-label={t('ordersPage.detailBtn')}
-            >
-              <Eye size={16} />
-            </button>
-          </Tooltip>
-
-          {onEdit && (
-            <Tooltip title={t('dashboard.edit')}>
-              <button
-                type="button"
-                onClick={() => onEdit(record)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover transition-colors cursor-pointer border border-transparent hover:border-sushi-border"
-                aria-label={t('dashboard.edit')}
-              >
-                <PencilSimple size={16} />
-              </button>
-            </Tooltip>
-          )}
-
-          {onDelete && (
-            <Tooltip title={t('dashboard.delete')}>
-              <button
-                type="button"
-                onClick={() => onDelete(record)}
-                className="w-8 h-8 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer border border-transparent hover:border-red-500/30"
-                aria-label={t('dashboard.delete')}
-              >
-                <Trash size={16} />
-              </button>
-            </Tooltip>
-          )}
-        </div>
+        <SushiCardActions
+          size="md"
+          showTooltip
+          className="justify-end"
+          onView={() => setSelectedProduct(record)}
+          onEdit={onEdit ? () => onEdit(record) : undefined}
+          onDelete={onDelete ? () => onDelete(record) : undefined}
+          viewLabel={t('ordersPage.detailBtn')}
+          editLabel={t('dashboard.edit')}
+          deleteLabel={t('dashboard.delete')}
+        />
       ),
     },
   ];
@@ -180,45 +137,22 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
                   </div>
                 </div>
 
-                <div
-                  className="flex items-center gap-1 shrink-0"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    onClick={() => setSelectedProduct(product)}
-                    className="w-7 h-7 rounded-lg flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors border border-sushi-border/60 cursor-pointer"
-                    aria-label={t('ordersPage.detailBtn')}
-                    title={t('ordersPage.detailBtn')}
-                  >
-                    <Eye size={14} />
-                  </button>
-                  <SushiCardActions
-                    onEdit={onEdit ? () => onEdit(product) : undefined}
-                    onDelete={onDelete ? () => onDelete(product) : undefined}
-                    editLabel={t('dashboard.edit')}
-                    deleteLabel={t('dashboard.delete')}
-                  />
-                </div>
+                <SushiCardActions
+                  onView={() => setSelectedProduct(product)}
+                  onEdit={onEdit ? () => onEdit(product) : undefined}
+                  onDelete={onDelete ? () => onDelete(product) : undefined}
+                  viewLabel={t('ordersPage.detailBtn')}
+                  editLabel={t('dashboard.edit')}
+                  deleteLabel={t('dashboard.delete')}
+                />
               </div>
 
               <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-3xs font-medium border ${
-                      product.isActive
-                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-                        : 'bg-zinc-500/10 border-zinc-500/25 text-zinc-400'
-                    }`}
-                  >
-                    <span
-                      className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                        product.isActive ? 'bg-emerald-500' : 'bg-zinc-500'
-                      }`}
-                    />
-                    <span>{product.isActive ? t('common.active') : t('common.inactive')}</span>
-                  </span>
-                </div>
+                <SushiStatusBadge
+                  size="xs"
+                  variant={product.isActive ? 'success' : 'neutral'}
+                  label={product.isActive ? t('common.active') : t('common.inactive')}
+                />
 
                 <span className="text-sm font-bold text-sushi-gold font-mono shrink-0">
                   {formatCurrency(product.sellingPrice)}
@@ -238,13 +172,11 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
           rowKey="id"
           onRow={(record) => ({
             onClick: () => setSelectedProduct(record),
-            className: 'cursor-pointer hover:bg-zinc-900/60 transition-colors',
+            className: 'cursor-pointer transition-colors',
           })}
           pagination={{
-            pageSize: 8,
-            showSizeChanger: true,
-            pageSizeOptions: ['8', '16', '32'],
-            className: 'py-3 px-4',
+            pageSize: 15,
+            showSizeChanger: false,
           }}
           scroll={{ x: 'max-content' }}
           locale={{

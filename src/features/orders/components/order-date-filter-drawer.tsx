@@ -1,12 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
-import { ResponsiveModalDrawer, Button, DatePicker } from '@/components/ui';
+import React, { useState, useEffect } from 'react';
+import { SushiFilterDrawer, DatePicker } from '@/components/ui';
 import { CalendarBlank } from '@phosphor-icons/react';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from '@/lib/i18n';
 
-interface OrderDateFilterDrawerProps {
+export interface OrderDateFilterDrawerProps {
   open: boolean;
   onClose: () => void;
   startDate?: string;
@@ -16,19 +16,15 @@ interface OrderDateFilterDrawerProps {
   onReset: () => void;
 }
 
-function FilterForm({
+export function OrderDateFilterDrawer({
+  open,
+  onClose,
   startDate,
   endDate,
-  onClose,
+  title,
   onApply,
   onReset,
-}: {
-  startDate?: string;
-  endDate?: string;
-  onClose: () => void;
-  onApply: (filter: { startDate?: string; endDate?: string }) => void;
-  onReset: () => void;
-}) {
+}: OrderDateFilterDrawerProps) {
   const { t } = useTranslation();
   const [tempStart, setTempStart] = useState<Dayjs | null>(
     startDate ? dayjs(startDate) : null,
@@ -36,6 +32,15 @@ function FilterForm({
   const [tempEnd, setTempEnd] = useState<Dayjs | null>(
     endDate ? dayjs(endDate) : null,
   );
+
+  useEffect(() => {
+    if (!open) return;
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTempStart(startDate ? dayjs(startDate) : null);
+    setTempEnd(endDate ? dayjs(endDate) : null);
+  }, [open, startDate, endDate]);
+
+  const hasActiveFilters = Boolean(tempStart || tempEnd || startDate || endDate);
 
   const handleApply = () => {
     onApply({
@@ -67,38 +72,45 @@ function FilterForm({
   };
 
   return (
-    <div className="space-y-5 max-w-lg mx-auto">
+    <SushiFilterDrawer
+      open={open}
+      onClose={onClose}
+      width={480}
+      title={title || t('ordersPage.filterModalTitle')}
+      onApply={handleApply}
+      onReset={handleReset}
+      resetDisabled={!hasActiveFilters}
+      resetLabel={t('ordersPage.resetBtn')}
+      applyLabel={t('ordersPage.applyBtn')}
+    >
       {/* Lựa chọn nhanh */}
-      <div className="flex items-center gap-2">
-        <span className="text-xs text-sushi-text-muted shrink-0">{t('ordersPage.quickFilterLabel')}:</span>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-xs text-sushi-text-muted shrink-0">
+          {t('ordersPage.quickFilterLabel')}:
+        </span>
         <div className="flex items-center gap-1.5 flex-wrap">
-          <button
-            type="button"
-            onClick={() => handleQuickSelect('today')}
-            className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-sushi-border transition-colors cursor-pointer"
-          >
-            {t('ordersPage.quickToday')}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickSelect('7days')}
-            className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-sushi-border transition-colors cursor-pointer"
-          >
-            {t('ordersPage.quick7Days')}
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickSelect('30days')}
-            className="text-xs px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 border border-sushi-border transition-colors cursor-pointer"
-          >
-            {t('ordersPage.quick30Days')}
-          </button>
+          {(
+            [
+              { key: 'today', label: t('ordersPage.quickToday') },
+              { key: '7days', label: t('ordersPage.quick7Days') },
+              { key: '30days', label: t('ordersPage.quick30Days') },
+            ] as const
+          ).map((preset) => (
+            <button
+              key={preset.key}
+              type="button"
+              onClick={() => handleQuickSelect(preset.key)}
+              className="text-xs px-2.5 py-1 rounded-lg bg-sushi-surface hover:bg-sushi-card-hover text-sushi-text border border-sushi-border transition-colors cursor-pointer"
+            >
+              {preset.label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Trường chọn Ngày bắt đầu */}
       <div className="space-y-1.5">
-        <label className="text-sm font-semibold text-sushi-text block">
+        <label className="text-xs font-semibold text-sushi-text block">
           {t('ordersPage.startDateLabel')}
         </label>
         <DatePicker
@@ -106,14 +118,14 @@ function FilterForm({
           onChange={(val) => setTempStart(val)}
           format="DD/MM/YYYY"
           placeholder={t('ordersPage.startDatePlaceholder')}
-          className="w-full h-11 rounded-xl bg-sushi-surface border-sushi-border text-sushi-text placeholder:text-zinc-500 font-sans"
-          suffixIcon={<CalendarBlank size={18} className="text-sushi-text-muted" />}
+          className="w-full h-10 rounded-xl"
+          suffixIcon={<CalendarBlank size={16} className="text-sushi-text-muted" />}
         />
       </div>
 
       {/* Trường chọn Ngày kết thúc */}
       <div className="space-y-1.5">
-        <label className="text-sm font-semibold text-sushi-text block">
+        <label className="text-xs font-semibold text-sushi-text block">
           {t('ordersPage.endDateLabel')}
         </label>
         <DatePicker
@@ -124,65 +136,10 @@ function FilterForm({
           disabledDate={(current) =>
             tempStart ? current && current.isBefore(tempStart, 'day') : false
           }
-          className="w-full h-11 rounded-xl bg-sushi-surface border-sushi-border text-sushi-text placeholder:text-zinc-500 font-sans"
-          suffixIcon={<CalendarBlank size={18} className="text-sushi-text-muted" />}
+          className="w-full h-10 rounded-xl"
+          suffixIcon={<CalendarBlank size={16} className="text-sushi-text-muted" />}
         />
       </div>
-
-      {/* Cụm nút hành động dưới cùng */}
-      <div className="grid grid-cols-2 gap-3 pt-2">
-        <Button
-          size="large"
-          onClick={handleReset}
-          className="h-12 rounded-xl font-semibold border-sushi-border text-sushi-text hover:bg-zinc-800"
-        >
-          {t('ordersPage.resetBtn')}
-        </Button>
-        <Button
-          size="large"
-          type="primary"
-          onClick={handleApply}
-          className="h-12 rounded-xl font-semibold bg-sushi-gold hover:opacity-90 text-black border-none shadow-md"
-        >
-          {t('ordersPage.applyBtn')}
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-export function OrderDateFilterDrawer({
-  open,
-  onClose,
-  startDate,
-  endDate,
-  title,
-  onApply,
-  onReset,
-}: OrderDateFilterDrawerProps) {
-  const { t } = useTranslation();
-
-  return (
-    <ResponsiveModalDrawer
-      open={open}
-      onClose={onClose}
-      width={480}
-      title={
-        <span className="text-sm sm:text-base font-bold uppercase tracking-wider text-sushi-text font-sans">
-          {title || t('ordersPage.filterModalTitle')}
-        </span>
-      }
-    >
-      {open && (
-        <FilterForm
-          key={`${startDate || ''}-${endDate || ''}`}
-          startDate={startDate}
-          endDate={endDate}
-          onClose={onClose}
-          onApply={onApply}
-          onReset={onReset}
-        />
-      )}
-    </ResponsiveModalDrawer>
+    </SushiFilterDrawer>
   );
 }

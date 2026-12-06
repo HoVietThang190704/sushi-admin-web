@@ -1,24 +1,17 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import {
   Form,
   Input,
   Switch,
-  Button,
   SushiSaveBar,
   SushiSectionCard,
+  CdnImageUploadCard,
   App,
   QrCode,
-  Trash,
 } from '@/components/ui';
-import {
-  Bank,
-  Check,
-  UploadSimple,
-  Spinner,
-} from '@phosphor-icons/react';
+import { Bank, Check } from '@phosphor-icons/react';
 import { usePaymentConfig, useUpdatePaymentConfig } from '../hooks/use-settings';
 import { catalogApi } from '@/features/catalog/api/catalog.api';
 import { useTranslation } from '@/lib/i18n';
@@ -34,7 +27,8 @@ export function PaymentSettingsView() {
   const { data: config, isLoading } = usePaymentConfig();
   const updateMutation = useUpdatePaymentConfig();
 
-  const qrPreviewUrl = customQrUrl !== undefined ? customQrUrl : (config?.qrImageUrl || null);
+  const qrPreviewUrl =
+    customQrUrl !== undefined ? customQrUrl : config?.qrImageUrl || null;
 
   useEffect(() => {
     if (config) {
@@ -112,26 +106,13 @@ export function PaymentSettingsView() {
         disabled={isLoading}
       >
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
-          {/* Khối Ảnh mã QR: Trên Mobile hiển thị ĐẦU TIÊN (order-1), Trên Desktop hiển thị CỘT PHẢI (md:order-2 md:col-span-5) */}
+          {/* Khối Ảnh mã QR: Trên Mobile hiển thị ĐẦU TIÊN (order-1), Trên Desktop hiển thị CỘT PHẢI */}
           <div className="order-1 md:order-2 md:col-span-5 space-y-4">
             <SushiSectionCard
               icon={<QrCode size={18} />}
               title={t('paymentSettingsPage.qrSectionTitle')}
-              headerRight={
-                qrPreviewUrl ? (
-                  <button
-                    type="button"
-                    onClick={handleRemoveQr}
-                    className="text-2xs text-red-400 hover:text-red-300 flex items-center gap-1 cursor-pointer font-medium"
-                  >
-                    <Trash size={13} />
-                    <span>{t('paymentSettingsPage.removeQrBtn')}</span>
-                  </button>
-                ) : undefined
-              }
               className="space-y-3.5"
             >
-
               <input
                 type="file"
                 ref={fileInputRef}
@@ -140,60 +121,32 @@ export function PaymentSettingsView() {
                 className="hidden"
               />
 
-              {qrPreviewUrl ? (
-                <div className="space-y-3">
-                  <div className="relative w-full aspect-square max-w-[220px] sm:max-w-[260px] mx-auto rounded-xl overflow-hidden border-2 border-sushi-gold/40 bg-zinc-950 p-2 flex items-center justify-center shadow-inner">
-                    <Image
-                      src={qrPreviewUrl}
-                      alt="Mã QR chuyển khoản"
-                      fill
-                      unoptimized
-                      className="object-contain rounded-lg p-1.5"
-                    />
-                  </div>
-
-                  <Button
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                    className="w-full h-10 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-                  >
-                    <UploadSimple size={16} />
-                    <span>{t('paymentSettingsPage.changeQrBtn')}</span>
-                  </Button>
-                </div>
-              ) : (
-                <div
-                  onClick={() => !uploading && fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-zinc-700 hover:border-sushi-gold/70 rounded-2xl p-5 sm:p-6 text-center cursor-pointer transition-colors bg-zinc-900/40 hover:bg-zinc-900/70"
-                >
-                  {uploading ? (
-                    <div className="py-6 flex flex-col items-center justify-center gap-2 text-sushi-gold">
-                      <Spinner size={24} className="animate-spin" />
-                      <span className="text-xs">{t('paymentSettingsPage.uploadingQr')}</span>
-                    </div>
-                  ) : (
-                    <div className="space-y-2 py-3 sm:py-4">
-                      <div className="w-12 h-12 rounded-full bg-sushi-gold/10 text-sushi-gold mx-auto flex items-center justify-center">
-                        <UploadSimple size={24} />
-                      </div>
-                      <p className="text-xs font-semibold text-sushi-text">
-                        {t('paymentSettingsPage.uploadPrompt')}
-                      </p>
-                      <p className="text-2xs text-sushi-text-dim">
-                        {t('paymentSettingsPage.uploadSubPrompt')}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              )}
+              <CdnImageUploadCard
+                imageUrl={qrPreviewUrl || ''}
+                alt="Mã QR chuyển khoản"
+                aspectClass="aspect-square"
+                maxWidthClass="max-w-[240px] mx-auto"
+                imageFit="contain"
+                hideUrlInput
+                emptyText={t('paymentSettingsPage.uploadPrompt')}
+                uploadButtonText={
+                  qrPreviewUrl
+                    ? t('paymentSettingsPage.changeQrBtn')
+                    : t('paymentSettingsPage.uploadPrompt')
+                }
+                isUploading={uploading}
+                onTriggerUpload={() => fileInputRef.current?.click()}
+                onRemove={qrPreviewUrl ? handleRemoveQr : undefined}
+                removeLabel={t('paymentSettingsPage.removeQrBtn')}
+              />
 
               <p className="text-2xs text-sushi-text-dim leading-relaxed">
-                💡 {t('paymentSettingsPage.qrTip')}
+                {t('paymentSettingsPage.qrTip')}
               </p>
             </SushiSectionCard>
           </div>
 
-          {/* Khối Thông tin ngân hàng: Trên Mobile hiển thị THỨ HAI (order-2), Trên Desktop hiển thị CỘT TRÁI (md:order-1 md:col-span-7) */}
+          {/* Khối Thông tin ngân hàng */}
           <div className="order-2 md:order-1 md:col-span-7 space-y-4">
             <SushiSectionCard
               icon={<Bank size={18} />}
@@ -207,16 +160,18 @@ export function PaymentSettingsView() {
                     <Switch
                       checkedChildren={t('paymentSettingsPage.switchOn')}
                       unCheckedChildren={t('paymentSettingsPage.switchOff')}
-                      className="bg-zinc-700"
                     />
                   </Form.Item>
                 </div>
               }
             >
-
               <Form.Item
                 name="bankName"
-                label={<span className="text-xs font-medium text-sushi-text-muted">{t('paymentSettingsPage.bankNameLabel')}</span>}
+                label={
+                  <span className="text-xs font-medium text-sushi-text-muted">
+                    {t('paymentSettingsPage.bankNameLabel')}
+                  </span>
+                }
                 rules={[{ required: true, message: 'Vui lòng nhập tên ngân hàng' }]}
               >
                 <Input
@@ -228,7 +183,11 @@ export function PaymentSettingsView() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Form.Item
                   name="accountNumber"
-                  label={<span className="text-xs font-medium text-sushi-text-muted">{t('paymentSettingsPage.accountNumberLabel')}</span>}
+                  label={
+                    <span className="text-xs font-medium text-sushi-text-muted">
+                      {t('paymentSettingsPage.accountNumberLabel')}
+                    </span>
+                  }
                   rules={[{ required: true, message: 'Vui lòng nhập số tài khoản' }]}
                 >
                   <Input
@@ -239,7 +198,11 @@ export function PaymentSettingsView() {
 
                 <Form.Item
                   name="accountHolder"
-                  label={<span className="text-xs font-medium text-sushi-text-muted">{t('paymentSettingsPage.accountHolderLabel')}</span>}
+                  label={
+                    <span className="text-xs font-medium text-sushi-text-muted">
+                      {t('paymentSettingsPage.accountHolderLabel')}
+                    </span>
+                  }
                   rules={[{ required: true, message: 'Vui lòng nhập tên chủ tài khoản' }]}
                 >
                   <Input
@@ -271,7 +234,12 @@ export function PaymentSettingsView() {
 
               <Form.Item
                 name="note"
-                label={<span className="text-xs font-medium text-sushi-text-muted">{t('paymentSettingsPage.noteLabel')}</span>}
+                className="mb-0"
+                label={
+                  <span className="text-xs font-medium text-sushi-text-muted">
+                    {t('paymentSettingsPage.noteLabel')}
+                  </span>
+                }
               >
                 <Input.TextArea
                   placeholder={t('paymentSettingsPage.notePlaceholder')}

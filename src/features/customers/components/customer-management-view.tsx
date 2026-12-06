@@ -6,6 +6,7 @@ import {
   Button,
   SushiPageHeader,
   SushiDataPanel,
+  SushiStatusBadge,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
@@ -187,14 +188,14 @@ export function CustomerManagementView() {
       key: 'isActive',
       width: 140,
       render: (isActive: boolean) => (
-        <Tag
-          color={isActive ? 'success' : 'error'}
-          className="font-medium text-2xs mr-0"
-        >
-          {isActive
-            ? t('customersPage.statusActive')
-            : t('customersPage.statusLocked')}
-        </Tag>
+        <SushiStatusBadge
+          variant={isActive ? 'success' : 'danger'}
+          label={
+            isActive
+              ? t('customersPage.statusActive')
+              : t('customersPage.statusLocked')
+          }
+        />
       ),
     },
     {
@@ -296,8 +297,8 @@ export function CustomerManagementView() {
         }
       >
 
-        {/* Mobile View */}
-        <div className="p-3 block lg:hidden">
+        {/* Mobile View (< md) */}
+        <div className="p-3 md:hidden">
           <SushiMobileCardList
             items={customersList}
             pageSize={10}
@@ -314,14 +315,15 @@ export function CustomerManagementView() {
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <Tag
-                        color={item.isActive ? 'green' : 'error'}
-                        className="text-3xs m-0"
-                      >
-                        {item.isActive
-                          ? t('customersPage.statusActive')
-                          : t('customersPage.statusLocked')}
-                      </Tag>
+                      <SushiStatusBadge
+                        size="xs"
+                        variant={item.isActive ? 'success' : 'danger'}
+                        label={
+                          item.isActive
+                            ? t('customersPage.statusActive')
+                            : t('customersPage.statusLocked')
+                        }
+                      />
                     </div>
                     <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
                       {item.fullName}
@@ -400,7 +402,6 @@ export function CustomerManagementView() {
               total: totalItems,
               onChange: (p) => setPage(p),
               showSizeChanger: false,
-              className: 'p-4',
             }}
           />
         </div>
@@ -436,7 +437,7 @@ export function CustomerManagementView() {
             )}
             <Button
               onClick={handleCloseDetail}
-              className="sushi-button-secondary"
+              className="rounded-xl font-medium"
             >
               {t('dashboard.closeBtn')}
             </Button>

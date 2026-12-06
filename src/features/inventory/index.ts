@@ -1,4 +1,5 @@
 export * from './types';
+export * from './utils';
 export * from './schemas/inventory.schema';
 export { inventoryApi } from './api/inventory.api';
 export {

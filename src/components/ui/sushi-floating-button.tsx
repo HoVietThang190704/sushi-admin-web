@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useSyncExternalStore } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { usePathname } from 'next/navigation';
 import { Plus } from '@phosphor-icons/react';
+import { useScrollVisibility } from '@/lib/hooks/use-scroll-visibility';
 
 export interface SushiFloatingButtonProps {
   onClick: () => void;
@@ -41,70 +41,12 @@ export function SushiFloatingButton({
   bottomOffset = 'calc(env(safe-area-inset-bottom, 0px) + 5rem)',
   className = '',
 }: SushiFloatingButtonProps) {
-  const pathname = usePathname();
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false,
   );
-
-  const [isVisible, setIsVisible] = useState(true);
-  const [prevPath, setPrevPath] = useState(pathname);
-  const lastScrollY = useRef(0);
-
-  if (prevPath !== pathname) {
-    setPrevPath(pathname);
-    setIsVisible(true);
-  }
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-
-    let rafId: number | null = null;
-    lastScrollY.current = window.scrollY;
-
-    const handleScroll = () => {
-      if (rafId !== null) return;
-
-      rafId = window.requestAnimationFrame(() => {
-        const currentScrollY = window.scrollY;
-        const diff = currentScrollY - lastScrollY.current;
-
-        // Luôn hiện khi ở gần đầu trang (< 30px)
-        if (currentScrollY <= 30) {
-          setIsVisible(true);
-          lastScrollY.current = Math.max(0, currentScrollY);
-          rafId = null;
-          return;
-        }
-
-        // Bỏ qua overscroll âm trên iOS Safari
-        if (currentScrollY < 0) {
-          rafId = null;
-          return;
-        }
-
-        // Lướt xuống qua ngưỡng 12px -> Ẩn nút FAB
-        if (diff > 12) {
-          setIsVisible(false);
-          lastScrollY.current = currentScrollY;
-        }
-        // Lướt lên qua ngưỡng 8px -> Hiện lại nút FAB
-        else if (diff < -8) {
-          setIsVisible(true);
-          lastScrollY.current = currentScrollY;
-        }
-
-        rafId = null;
-      });
-    };
-
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      if (rafId !== null) cancelAnimationFrame(rafId);
-    };
-  }, []);
+  const isVisible = useScrollVisibility();
 
   if (!isMounted || typeof document === 'undefined') {
     return null;

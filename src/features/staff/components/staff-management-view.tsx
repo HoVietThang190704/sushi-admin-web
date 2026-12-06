@@ -4,10 +4,13 @@ import React, { useState, useMemo } from 'react';
 import {
   Table,
   Button,
+  SushiButton,
   SushiFloatingButton,
   SushiSaveBar,
   SushiPageHeader,
   SushiDataPanel,
+  SushiModalFooter,
+  SushiStatusBadge,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
@@ -54,6 +57,157 @@ const ROLE_COLORS: Record<UserRole, string> = {
   CUSTOMER: 'default',
 };
 
+const STAFF_FORM_ID = 'staff-management-form';
+
+function StaffFormBody({
+  editingStaff,
+  isSuperAdmin,
+  defaultBranchId,
+  assignableRoles,
+  branches,
+  onSubmitValues,
+}: {
+  editingStaff: StaffItem | null;
+  isSuperAdmin: boolean;
+  defaultBranchId?: string | null;
+  assignableRoles: UserRole[];
+  branches: Array<{ id: string; name: string }>;
+  onSubmitValues: (values: {
+    email?: string;
+    fullName: string;
+    phone?: string;
+    role: UserRole;
+    branchId?: string;
+  }) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm();
+  const selectedRoleInForm = Form.useWatch('role', form);
+  const isSelectedRoleSuperAdmin = selectedRoleInForm === 'SUPER_ADMIN';
+
+  const initialValues = editingStaff
+    ? {
+        fullName: editingStaff.fullName,
+        phone: editingStaff.phone || '',
+        role: editingStaff.role,
+        branchId: editingStaff.branchId || undefined,
+      }
+    : {
+        role: 'CASHIER' as UserRole,
+        branchId: !isSuperAdmin && defaultBranchId ? defaultBranchId : undefined,
+      };
+
+  return (
+    <Form
+      id={STAFF_FORM_ID}
+      form={form}
+      layout="vertical"
+      requiredMark={false}
+      className="space-y-2"
+      initialValues={initialValues}
+      onFinish={onSubmitValues}
+    >
+      {!editingStaff && (
+        <Form.Item
+          name="email"
+          label={
+            <span className="text-xs font-semibold text-sushi-text">
+              {t('staffPage.formEmail')}
+            </span>
+          }
+          rules={[
+            { required: true, message: t('staffPage.formEmailRequired') },
+            { type: 'email', message: t('auth.emailInvalid') },
+          ]}
+        >
+          <Input
+            placeholder={t('staffPage.formEmailPlaceholder')}
+            className="text-xs"
+          />
+        </Form.Item>
+      )}
+
+      <Form.Item
+        name="fullName"
+        label={
+          <span className="text-xs font-semibold text-sushi-text">
+            {t('staffPage.formFullName')}
+          </span>
+        }
+        rules={[
+          { required: true, message: t('staffPage.formFullNameRequired') },
+        ]}
+      >
+        <Input
+          placeholder={t('staffPage.formFullNamePlaceholder')}
+          className="text-xs"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="phone"
+        label={
+          <span className="text-xs font-semibold text-sushi-text">
+            {t('staffPage.formPhone')}
+          </span>
+        }
+      >
+        <Input
+          placeholder={t('staffPage.formPhonePlaceholder')}
+          className="text-xs"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="role"
+        className={isSelectedRoleSuperAdmin ? 'mb-0' : undefined}
+        label={
+          <span className="text-xs font-semibold text-sushi-text">
+            {t('staffPage.formRole')}
+          </span>
+        }
+        rules={[{ required: true, message: t('staffPage.formRoleRequired') }]}
+      >
+        <Select
+          className="w-full text-xs"
+          options={assignableRoles.map((r) => ({
+            label: r,
+            value: r,
+          }))}
+        />
+      </Form.Item>
+
+      {!isSelectedRoleSuperAdmin && (
+        <Form.Item
+          name="branchId"
+          className="mb-0"
+          label={
+            <span className="text-xs font-semibold text-sushi-text">
+              {t('staffPage.formBranch')}
+            </span>
+          }
+          rules={[
+            {
+              required: !isSelectedRoleSuperAdmin,
+              message: t('staffPage.formBranchRequired'),
+            },
+          ]}
+        >
+          <Select
+            placeholder={t('staffPage.formBranch')}
+            disabled={!isSuperAdmin}
+            className="w-full text-xs"
+            options={branches.map((b) => ({
+              label: b.name,
+              value: b.id,
+            }))}
+          />
+        </Form.Item>
+      )}
+    </Form>
+  );
+}
+
 export function StaffManagementView() {
   const { message, modal } = App.useApp();
   const { t } = useTranslation();
@@ -70,7 +224,6 @@ export function StaffManagementView() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingStaff, setEditingStaff] = useState<StaffItem | null>(null);
-  const [form] = Form.useForm();
 
   // Dialog hiển thị mật khẩu tạm
   const [tempPasswordModal, setTempPasswordModal] = useState<{
@@ -129,35 +282,22 @@ export function StaffManagementView() {
 
   const handleOpenCreate = () => {
     setEditingStaff(null);
-    form.resetFields();
-    if (!isSuperAdmin && currentUser?.branchId) {
-      form.setFieldsValue({
-        role: 'CASHIER',
-        branchId: currentUser.branchId,
-      });
-    } else {
-      form.setFieldsValue({
-        role: 'CASHIER',
-      });
-    }
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (staff: StaffItem) => {
     setEditingStaff(staff);
-    form.resetFields();
-    form.setFieldsValue({
-      fullName: staff.fullName,
-      phone: staff.phone || '',
-      role: staff.role,
-      branchId: staff.branchId || undefined,
-    });
     setIsModalOpen(true);
   };
 
-  const handleFormSubmit = async () => {
+  const handleFormSubmit = async (values: {
+    email?: string;
+    fullName: string;
+    phone?: string;
+    role: UserRole;
+    branchId?: string;
+  }) => {
     try {
-      const values = await form.validateFields();
       if (editingStaff) {
         const updatePayload: UpdateStaffDto = {
           fullName: values.fullName,
@@ -173,7 +313,7 @@ export function StaffManagementView() {
         setIsModalOpen(false);
       } else {
         const createPayload: CreateStaffDto = {
-          email: values.email,
+          email: values.email || '',
           fullName: values.fullName,
           phone: values.phone || undefined,
           role: values.role,
@@ -261,9 +401,6 @@ export function StaffManagementView() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const selectedRoleInForm = Form.useWatch('role', form);
-  const isSelectedRoleSuperAdmin = selectedRoleInForm === 'SUPER_ADMIN';
-
   // Desktop Table Columns
   const columns = [
     {
@@ -332,9 +469,10 @@ export function StaffManagementView() {
       key: 'isActive',
       width: 130,
       render: (isActive: boolean) => (
-        <Tag color={isActive ? 'success' : 'error'} className="font-medium text-2xs mr-0">
-          {isActive ? t('common.active') : t('common.inactive')}
-        </Tag>
+        <SushiStatusBadge
+          variant={isActive ? 'success' : 'danger'}
+          label={isActive ? t('common.active') : t('common.inactive')}
+        />
       ),
     },
     {
@@ -466,8 +604,8 @@ export function StaffManagementView() {
         }
       >
 
-        {/* Mobile View */}
-        <div className="p-3 block lg:hidden">
+        {/* Mobile View (< md) */}
+        <div className="p-3 md:hidden">
           <SushiMobileCardList
             items={staffList}
             pageSize={10}
@@ -494,12 +632,11 @@ export function StaffManagementView() {
                         >
                           {item.role}
                         </Tag>
-                        <Tag
-                          color={item.isActive ? 'green' : 'default'}
-                          className="text-3xs m-0"
-                        >
-                          {item.isActive ? t('common.active') : t('common.inactive')}
-                        </Tag>
+                        <SushiStatusBadge
+                          size="xs"
+                          variant={item.isActive ? 'success' : 'neutral'}
+                          label={item.isActive ? t('common.active') : t('common.inactive')}
+                        />
                         {isSelf && (
                           <Tag color="cyan" className="text-3xs font-mono m-0">
                             Bạn
@@ -577,6 +714,15 @@ export function StaffManagementView() {
             rowKey="id"
             loading={isLoading}
             scroll={{ x: 'max-content' }}
+            locale={{
+              emptyText: (
+                <SushiEmptyState
+                  icon={<Users size={22} />}
+                  title={t('staffPage.emptyTitle')}
+                  description={t('staffPage.emptyDesc')}
+                />
+              ),
+            }}
             pagination={{
               current: page,
               pageSize: limit,
@@ -613,119 +759,27 @@ export function StaffManagementView() {
             : t('staffPage.modalCreateTitle')
         }
         footer={
-          <div className="flex items-center justify-end space-x-2 pt-2">
-            <Button onClick={() => setIsModalOpen(false)} className="sushi-button-secondary">
-              {t('common.cancel')}
-            </Button>
-            <Button
-              type="primary"
-              loading={createMutation.isPending || updateMutation.isPending}
-              onClick={handleFormSubmit}
-              className="sushi-button-primary"
-            >
-              {editingStaff ? t('common.actions') : t('common.create')}
-            </Button>
-          </div>
+          <SushiModalFooter
+            onCancel={() => setIsModalOpen(false)}
+            cancelText={t('common.cancel')}
+            submitText={editingStaff ? t('dashboard.saveChanges') : t('common.create')}
+            submitHtmlType="submit"
+            submitForm={STAFF_FORM_ID}
+            loading={createMutation.isPending || updateMutation.isPending}
+          />
         }
       >
-        <Form form={form} layout="vertical" requiredMark={false} className="space-y-2">
-          {!editingStaff && (
-            <Form.Item
-              name="email"
-              label={
-                <span className="text-xs font-semibold text-sushi-text">
-                  {t('staffPage.formEmail')}
-                </span>
-              }
-              rules={[
-                { required: true, message: t('staffPage.formEmailRequired') },
-                { type: 'email', message: t('auth.emailInvalid') },
-              ]}
-            >
-              <Input
-                placeholder={t('staffPage.formEmailPlaceholder')}
-                className="sushi-input text-xs"
-              />
-            </Form.Item>
-          )}
-
-          <Form.Item
-            name="fullName"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('staffPage.formFullName')}
-              </span>
-            }
-            rules={[
-              { required: true, message: t('staffPage.formFullNameRequired') },
-            ]}
-          >
-            <Input
-              placeholder={t('staffPage.formFullNamePlaceholder')}
-              className="sushi-input text-xs"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="phone"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('staffPage.formPhone')}
-              </span>
-            }
-          >
-            <Input
-              placeholder={t('staffPage.formPhonePlaceholder')}
-              className="sushi-input text-xs"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="role"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('staffPage.formRole')}
-              </span>
-            }
-            rules={[{ required: true, message: t('staffPage.formRoleRequired') }]}
-          >
-            <Select
-              className="w-full text-xs"
-              options={assignableRoles.map((r) => ({
-                label: r,
-                value: r,
-              }))}
-            />
-          </Form.Item>
-
-          {/* Chọn chi nhánh: SUPER_ADMIN không cần chi nhánh, các role khác bắt buộc */}
-          {!isSelectedRoleSuperAdmin && (
-            <Form.Item
-              name="branchId"
-              label={
-                <span className="text-xs font-semibold text-sushi-text">
-                  {t('staffPage.formBranch')}
-                </span>
-              }
-              rules={[
-                {
-                  required: !isSelectedRoleSuperAdmin,
-                  message: t('staffPage.formBranchRequired'),
-                },
-              ]}
-            >
-              <Select
-                placeholder={t('staffPage.formBranch')}
-                disabled={!isSuperAdmin} // Manager bị gán cứng vào chi nhánh của mình
-                className="w-full text-xs"
-                options={branches.map((b) => ({
-                  label: b.name,
-                  value: b.id,
-                }))}
-              />
-            </Form.Item>
-          )}
-        </Form>
+        {isModalOpen && (
+          <StaffFormBody
+            key={editingStaff?.id ?? 'new'}
+            editingStaff={editingStaff}
+            isSuperAdmin={isSuperAdmin}
+            defaultBranchId={currentUser?.branchId}
+            assignableRoles={assignableRoles}
+            branches={branches}
+            onSubmitValues={handleFormSubmit}
+          />
+        )}
       </ResponsiveModalDrawer>
 
       {/* 5. Modal / Drawer Thông Báo Mật Khẩu Tạm Thời (Chỉ hiển thị 1 lần) */}
@@ -743,13 +797,13 @@ export function StaffManagementView() {
         onClose={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
         footer={
           <div className="flex justify-end">
-            <Button
+            <SushiButton
               type="primary"
               onClick={() => setTempPasswordModal((p) => ({ ...p, open: false }))}
-              className="sushi-button-primary w-full sm:w-auto h-10 sm:h-auto rounded-xl"
+              className="w-full sm:w-auto h-10 sm:h-9 rounded-xl"
             >
               Đã Lưu Mật Khẩu
-            </Button>
+            </SushiButton>
           </div>
         }
         destroyOnHidden
@@ -764,11 +818,10 @@ export function StaffManagementView() {
               {tempPasswordModal.password}
             </span>
             <Button
-              type="primary"
               size="small"
               icon={copied ? <Check size={14} /> : <Copy size={14} />}
               onClick={handleCopyPassword}
-              className="sushi-button-secondary ml-3 shrink-0"
+              className="ml-3 shrink-0 rounded-lg"
             >
               {copied ? t('staffPage.copied') : t('staffPage.copyPassword')}
             </Button>

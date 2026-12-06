@@ -5,12 +5,13 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiButton,
   SushiFloatingButton,
   SushiSaveBar,
   SushiPageHeader,
   SushiMetricGrid,
   SushiDataPanel,
+  SushiModalFooter,
+  SushiStatusBadge,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
@@ -19,12 +20,8 @@ import {
   Form,
   Input,
   Switch,
-  Space,
-  Tag,
   App,
   Plus,
-  PencilSimple,
-  Trash,
   MapPin,
   Package,
   Storefront,
@@ -40,6 +37,91 @@ import {
 } from '@/features/inventory';
 import { useTranslation } from '@/lib/i18n';
 
+const WAREHOUSE_FORM_ID = 'warehouse-management-form';
+
+function WarehouseFormBody({
+  editingWarehouse,
+  onSubmitValues,
+}: {
+  editingWarehouse: Warehouse | null;
+  onSubmitValues: (values: {
+    code: string;
+    name: string;
+    address?: string;
+    isActive?: boolean;
+  }) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm();
+
+  return (
+    <Form
+      id={WAREHOUSE_FORM_ID}
+      form={form}
+      layout="vertical"
+      className="mt-2"
+      onFinish={onSubmitValues}
+      initialValues={
+        editingWarehouse
+          ? {
+              code: editingWarehouse.code,
+              name: editingWarehouse.name,
+              address: editingWarehouse.address || '',
+              isActive: editingWarehouse.isActive,
+            }
+          : {
+              code: '',
+              name: '',
+              address: '',
+              isActive: true,
+            }
+      }
+    >
+      <Form.Item
+        name="code"
+        label={t('warehousesPage.formCodeLabel')}
+        rules={[
+          { required: true, message: t('warehousesPage.formCodeRequired') },
+        ]}
+      >
+        <Input
+          placeholder={t('warehousesPage.formCodePlaceholder')}
+          className="font-mono uppercase"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="name"
+        label={t('warehousesPage.formNameLabel')}
+        rules={[
+          { required: true, message: t('warehousesPage.formNameRequired') },
+        ]}
+      >
+        <Input placeholder={t('warehousesPage.formNamePlaceholder')} />
+      </Form.Item>
+
+      <Form.Item
+        name="address"
+        label={t('warehousesPage.formAddressLabel')}
+        className={editingWarehouse ? undefined : 'mb-0'}
+      >
+        <Input placeholder={t('warehousesPage.formAddressPlaceholder')} />
+      </Form.Item>
+
+      {editingWarehouse && (
+        <Form.Item
+          name="isActive"
+          label={t('warehousesPage.formActiveLabel')}
+          valuePropName="checked"
+          className="mb-0"
+        >
+          <Switch />
+        </Form.Item>
+      )}
+    </Form>
+  );
+}
+
 export function WarehouseManagementView() {
   const { modal } = App.useApp();
   const { t } = useTranslation();
@@ -52,7 +134,6 @@ export function WarehouseManagementView() {
   const [search, setSearch] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingWarehouse, setEditingWarehouse] = useState<Warehouse | null>(null);
-  const [form] = Form.useForm();
 
   const filteredWarehouses = useMemo(() => {
     if (!search.trim()) return warehouses;
@@ -78,24 +159,11 @@ export function WarehouseManagementView() {
 
   const handleOpenCreate = () => {
     setEditingWarehouse(null);
-    form.resetFields();
-    form.setFieldsValue({
-      code: '',
-      name: '',
-      address: '',
-      isActive: true,
-    });
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (warehouse: Warehouse) => {
     setEditingWarehouse(warehouse);
-    form.setFieldsValue({
-      code: warehouse.code,
-      name: warehouse.name,
-      address: warehouse.address || '',
-      isActive: warehouse.isActive,
-    });
     setIsModalOpen(true);
   };
 
@@ -112,9 +180,13 @@ export function WarehouseManagementView() {
     });
   };
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (values: {
+    code: string;
+    name: string;
+    address?: string;
+    isActive?: boolean;
+  }) => {
     try {
-      const values = await form.validateFields();
       if (editingWarehouse) {
         await updateMutation.mutateAsync({
           id: editingWarehouse.id,
@@ -134,9 +206,8 @@ export function WarehouseManagementView() {
       }
       setIsModalOpen(false);
       setEditingWarehouse(null);
-      form.resetFields();
     } catch {
-      // Handled by form validation or mutation onError
+      // Handled by mutation onError
     }
   };
 
@@ -218,20 +289,10 @@ export function WarehouseManagementView() {
       width: 130,
       align: 'center' as const,
       render: (isActive: boolean) => (
-        <span
-          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-2xs font-medium ${
-            isActive
-              ? 'bg-emerald-500/10 text-emerald-400'
-              : 'bg-zinc-500/10 text-zinc-400'
-          }`}
-        >
-          <span
-            className={`w-1.5 h-1.5 rounded-full ${
-              isActive ? 'bg-emerald-500' : 'bg-zinc-500'
-            }`}
-          />
-          <span>{isActive ? t('common.active') : t('common.inactive')}</span>
-        </span>
+        <SushiStatusBadge
+          variant={isActive ? 'success' : 'neutral'}
+          label={isActive ? t('common.active') : t('common.inactive')}
+        />
       ),
     },
     {
@@ -240,24 +301,15 @@ export function WarehouseManagementView() {
       width: 110,
       align: 'right' as const,
       render: (_: unknown, record: Warehouse) => (
-        <Space size="small">
-          <Button
-            type="text"
-            size="small"
-            icon={<PencilSimple size={15} />}
-            onClick={() => handleOpenEdit(record)}
-            className="text-sushi-text-muted hover:text-white"
-            title={t('dashboard.edit')}
-          />
-          <Button
-            type="text"
-            size="small"
-            danger
-            icon={<Trash size={15} />}
-            onClick={() => handleDelete(record)}
-            title={t('dashboard.delete')}
-          />
-        </Space>
+        <SushiCardActions
+          size="md"
+          showTooltip
+          className="justify-end"
+          onEdit={() => handleOpenEdit(record)}
+          onDelete={() => handleDelete(record)}
+          editLabel={t('dashboard.edit')}
+          deleteLabel={t('dashboard.delete')}
+        />
       ),
     },
   ];
@@ -359,12 +411,11 @@ export function WarehouseManagementView() {
                       <span className="px-1.5 py-0.5 rounded bg-sushi-surface border border-sushi-border font-mono font-semibold text-2xs text-sushi-text">
                         {item.code}
                       </span>
-                      <Tag
-                        color={item.isActive ? 'green' : 'default'}
-                        className="text-3xs m-0"
-                      >
-                        {item.isActive ? t('common.active') : t('common.inactive')}
-                      </Tag>
+                      <SushiStatusBadge
+                        size="xs"
+                        variant={item.isActive ? 'success' : 'neutral'}
+                        label={item.isActive ? t('common.active') : t('common.inactive')}
+                      />
                     </div>
                     <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
                       {item.name}
@@ -409,7 +460,16 @@ export function WarehouseManagementView() {
             dataSource={filteredWarehouses}
             loading={isLoading}
             scroll={{ x: 'max-content' }}
-            pagination={{ pageSize: 10 }}
+            pagination={{ pageSize: 15, showSizeChanger: false }}
+            locale={{
+              emptyText: (
+                <SushiEmptyState
+                  icon={<Database size={22} />}
+                  title={t('warehousesPage.emptyTitle')}
+                  description={t('warehousesPage.emptyDesc')}
+                />
+              ),
+            }}
           />
         </div>
       </SushiDataPanel>
@@ -437,70 +497,28 @@ export function WarehouseManagementView() {
         onClose={() => {
           setIsModalOpen(false);
           setEditingWarehouse(null);
-          form.resetFields();
         }}
         footer={
-          <div className="flex justify-end gap-2">
-            <Button
-              onClick={() => {
-                setIsModalOpen(false);
-                setEditingWarehouse(null);
-                form.resetFields();
-              }}
-            >
-              {t('common.cancel')}
-            </Button>
-            <SushiButton
-              type="primary"
-              loading={createMutation.isPending || updateMutation.isPending}
-              onClick={handleSubmit}
-            >
-              {editingWarehouse ? t('dashboard.saveChanges') : t('common.create')}
-            </SushiButton>
-          </div>
+          <SushiModalFooter
+            onCancel={() => {
+              setIsModalOpen(false);
+              setEditingWarehouse(null);
+            }}
+            cancelText={t('common.cancel')}
+            submitText={editingWarehouse ? t('dashboard.saveChanges') : t('common.create')}
+            submitHtmlType="submit"
+            submitForm={WAREHOUSE_FORM_ID}
+            loading={createMutation.isPending || updateMutation.isPending}
+          />
         }
       >
-        <Form form={form} layout="vertical" className="mt-2">
-          <Form.Item
-            name="code"
-            label={t('warehousesPage.formCodeLabel')}
-            rules={[
-              { required: true, message: t('warehousesPage.formCodeRequired') },
-            ]}
-          >
-            <Input
-              placeholder={t('warehousesPage.formCodePlaceholder')}
-              className="font-mono uppercase"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="name"
-            label={t('warehousesPage.formNameLabel')}
-            rules={[
-              { required: true, message: t('warehousesPage.formNameRequired') },
-            ]}
-          >
-            <Input placeholder={t('warehousesPage.formNamePlaceholder')} />
-          </Form.Item>
-
-          <Form.Item
-            name="address"
-            label={t('warehousesPage.formAddressLabel')}
-          >
-            <Input placeholder={t('warehousesPage.formAddressPlaceholder')} />
-          </Form.Item>
-
-          {editingWarehouse && (
-            <Form.Item
-              name="isActive"
-              label={t('warehousesPage.formActiveLabel')}
-              valuePropName="checked"
-            >
-              <Switch />
-            </Form.Item>
-          )}
-        </Form>
+        {isModalOpen && (
+          <WarehouseFormBody
+            key={editingWarehouse?.id ?? 'new'}
+            editingWarehouse={editingWarehouse}
+            onSubmitValues={handleSubmit}
+          />
+        )}
       </ResponsiveModalDrawer>
     </div>
   );

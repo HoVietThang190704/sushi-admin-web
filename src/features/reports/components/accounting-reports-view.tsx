@@ -15,6 +15,7 @@ import {
   Spin,
   Tooltip,
   SushiMobileCardList,
+  SushiCardItem,
   SushiEmptyState,
   Receipt,
   ForkKnife,
@@ -917,7 +918,7 @@ export function AccountingReportsView() {
                   const pct =
                     row.revenue > 0 ? Math.round((gp / row.revenue) * 1000) / 10 : null;
                   return (
-                    <div className="p-3 rounded-lg bg-sushi-surface/50 border border-sushi-border">
+                    <SushiCardItem>
                       <div className="flex items-center justify-between pb-2 border-b border-sushi-border/60">
                         <span className="font-mono font-semibold text-xs text-sushi-text">
                           {dayjs(row.date).format('DD/MM/YYYY')}
@@ -952,7 +953,7 @@ export function AccountingReportsView() {
                           </span>
                         </div>
                       </div>
-                    </div>
+                    </SushiCardItem>
                   );
                 }}
               />
@@ -964,7 +965,7 @@ export function AccountingReportsView() {
                 dataSource={dailyList}
                 columns={dailyColumns}
                 rowKey="date"
-                pagination={{ pageSize: 10, showSizeChanger: true }}
+                pagination={{ pageSize: 15, showSizeChanger: false }}
                 scroll={{ x: 'max-content' }}
               />
             </div>

@@ -2,10 +2,10 @@
 
 import React, { useState } from 'react';
 import {
-  Modal,
+  ResponsiveModalDrawer,
+  SushiButton,
   Form,
   Input,
-  Button,
   Alert,
   Key,
 } from '@/components/ui';
@@ -13,20 +13,28 @@ import { useTranslation } from '@/lib/i18n';
 import { authApi } from '@/features/auth/api/auth.api';
 import { useAuth } from '@/features/auth';
 
+const CHANGE_PASSWORD_FORM_ID = 'mandatory-change-password-form';
+
 interface MandatoryChangePasswordModalProps {
   open: boolean;
 }
 
-export function MandatoryChangePasswordModal({ open }: MandatoryChangePasswordModalProps) {
+function ChangePasswordFormBody({
+  onSubmittingChange,
+}: {
+  onSubmittingChange: (submitting: boolean) => void;
+}) {
   const { t } = useTranslation();
   const { user, setUser } = useAuth();
   const [form] = Form.useForm();
-  const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const handleSubmit = async (values: { currentPassword: string; newPassword: string }) => {
+  const handleSubmit = async (values: {
+    currentPassword: string;
+    newPassword: string;
+  }) => {
     try {
-      setLoading(true);
+      onSubmittingChange(true);
       setErrorMessage(null);
       const res = await authApi.changePassword({
         currentPassword: values.currentPassword,
@@ -45,13 +53,120 @@ export function MandatoryChangePasswordModal({ open }: MandatoryChangePasswordMo
       const msg = err instanceof Error ? err.message : t('auth.loginError');
       setErrorMessage(msg);
     } finally {
-      setLoading(false);
+      onSubmittingChange(false);
     }
   };
 
   return (
-    <Modal
+    <div className="py-1 space-y-4">
+      <p className="text-xs text-sushi-text-muted leading-relaxed">
+        {t('changePasswordModal.subtitle')}
+      </p>
+
+      {errorMessage && (
+        <Alert
+          type="error"
+          title={errorMessage}
+          showIcon
+          className="text-xs"
+        />
+      )}
+
+      <Form
+        id={CHANGE_PASSWORD_FORM_ID}
+        form={form}
+        layout="vertical"
+        onFinish={handleSubmit}
+        requiredMark={false}
+      >
+        <Form.Item
+          name="currentPassword"
+          label={
+            <span className="text-xs font-semibold text-sushi-text">
+              {t('changePasswordModal.currentPassword')}
+            </span>
+          }
+          rules={[
+            {
+              required: true,
+              message: t('changePasswordModal.currentPasswordRequired'),
+            },
+          ]}
+        >
+          <Input.Password placeholder="••••••••••••" className="text-xs" />
+        </Form.Item>
+
+        <Form.Item
+          name="newPassword"
+          label={
+            <span className="text-xs font-semibold text-sushi-text">
+              {t('changePasswordModal.newPassword')}
+            </span>
+          }
+          rules={[
+            {
+              required: true,
+              message: t('changePasswordModal.newPasswordRequired'),
+            },
+            {
+              min: 8,
+              message: t('changePasswordModal.newPasswordMinLength'),
+            },
+          ]}
+        >
+          <Input.Password placeholder="••••••••••••" className="text-xs" />
+        </Form.Item>
+
+        <Form.Item
+          name="confirmPassword"
+          className="mb-0"
+          label={
+            <span className="text-xs font-semibold text-sushi-text">
+              {t('changePasswordModal.confirmPassword')}
+            </span>
+          }
+          dependencies={['newPassword']}
+          rules={[
+            {
+              required: true,
+              message: t('changePasswordModal.confirmPasswordRequired'),
+            },
+            ({ getFieldValue }) => ({
+              validator(_, value) {
+                if (!value || getFieldValue('newPassword') === value) {
+                  return Promise.resolve();
+                }
+                return Promise.reject(
+                  new Error(t('changePasswordModal.confirmPasswordMismatch')),
+                );
+              },
+            }),
+          ]}
+        >
+          <Input.Password placeholder="••••••••••••" className="text-xs" />
+        </Form.Item>
+      </Form>
+    </div>
+  );
+}
+
+export function MandatoryChangePasswordModal({
+  open,
+}: MandatoryChangePasswordModalProps) {
+  const { t } = useTranslation();
+  const [loading, setLoading] = useState(false);
+
+  if (!open) return null;
+
+  return (
+    <ResponsiveModalDrawer
       open={open}
+      closable={false}
+      maskClosable={false}
+      keyboard={false}
+      centered
+      destroyOnHidden
+      width={460}
       title={
         <div className="flex items-center space-x-2 text-sushi-primary">
           <Key size={20} weight="bold" />
@@ -60,121 +175,20 @@ export function MandatoryChangePasswordModal({ open }: MandatoryChangePasswordMo
           </span>
         </div>
       }
-      closable={false}
-      mask={{ closable: false }}
-      keyboard={false}
-      footer={null}
-      destroyOnHidden
-      className="sushi-modal"
-    >
-      <div className="py-2 space-y-4">
-        <p className="text-xs text-sushi-text-muted leading-relaxed">
-          {t('changePasswordModal.subtitle')}
-        </p>
-
-        {errorMessage && (
-          <Alert
-            type="error"
-            message={errorMessage}
-            showIcon
-            className="text-xs"
-          />
-        )}
-
-        <Form
-          form={form}
-          layout="vertical"
-          onFinish={handleSubmit}
-          requiredMark={false}
+      footer={
+        <SushiButton
+          type="primary"
+          htmlType="submit"
+          form={CHANGE_PASSWORD_FORM_ID}
+          loading={loading}
+          block
+          className="h-10 rounded-xl"
         >
-          <Form.Item
-            name="currentPassword"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('changePasswordModal.currentPassword')}
-              </span>
-            }
-            rules={[
-              {
-                required: true,
-                message: t('changePasswordModal.currentPasswordRequired'),
-              },
-            ]}
-          >
-            <Input.Password
-              placeholder="••••••••••••"
-              className="sushi-input text-xs"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="newPassword"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('changePasswordModal.newPassword')}
-              </span>
-            }
-            rules={[
-              {
-                required: true,
-                message: t('changePasswordModal.newPasswordRequired'),
-              },
-              {
-                min: 8,
-                message: t('changePasswordModal.newPasswordMinLength'),
-              },
-            ]}
-          >
-            <Input.Password
-              placeholder="••••••••••••"
-              className="sushi-input text-xs"
-            />
-          </Form.Item>
-
-          <Form.Item
-            name="confirmPassword"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('changePasswordModal.confirmPassword')}
-              </span>
-            }
-            dependencies={['newPassword']}
-            rules={[
-              {
-                required: true,
-                message: t('changePasswordModal.confirmPasswordRequired'),
-              },
-              ({ getFieldValue }) => ({
-                validator(_, value) {
-                  if (!value || getFieldValue('newPassword') === value) {
-                    return Promise.resolve();
-                  }
-                  return Promise.reject(
-                    new Error(t('changePasswordModal.confirmPasswordMismatch')),
-                  );
-                },
-              }),
-            ]}
-          >
-            <Input.Password
-              placeholder="••••••••••••"
-              className="sushi-input text-xs"
-            />
-          </Form.Item>
-
-          <div className="pt-2">
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              block
-              className="sushi-button-primary"
-            >
-              {t('changePasswordModal.submitBtn')}
-            </Button>
-          </div>
-        </Form>
-      </div>
-    </Modal>
+          {t('changePasswordModal.submitBtn')}
+        </SushiButton>
+      }
+    >
+      <ChangePasswordFormBody onSubmittingChange={setLoading} />
+    </ResponsiveModalDrawer>
   );
 }

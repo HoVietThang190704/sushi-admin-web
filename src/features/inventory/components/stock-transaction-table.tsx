@@ -13,13 +13,16 @@ import {
   Select,
   MagnifyingGlass,
   Funnel,
+  SushiExportButton,
+  SushiDateRangeChip,
   SushiMobileCardList,
   SushiCardItem,
   SushiEmptyState,
 } from '@/components/ui';
-import { FileXls, X, CalendarBlank } from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
 import { OrderDateFilterDrawer } from '@/features/orders/components/order-date-filter-drawer';
 import { InventoryTransaction, TransactionReason } from '../types';
+import { getTransactionReasonLabel } from '../utils';
 import { useTranslation } from '@/lib/i18n';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import { exportToExcelWorkbook } from '@/lib/excel-export';
@@ -52,20 +55,8 @@ export function StockTransactionTable({
     filterDateRange.startDate || filterDateRange.endDate,
   );
 
-  const getReasonLabel = (reason: string) => {
-    switch (reason) {
-      case 'PURCHASE':
-        return t('dashboard.reasonPurchase');
-      case 'KITCHEN_USAGE':
-        return t('dashboard.reasonKitchenUsage');
-      case 'DISCARD_WASTE':
-        return t('dashboard.reasonDiscardWaste');
-      case 'INITIAL_STOCK':
-        return t('dashboard.reasonInitialStock');
-      default:
-        return t('dashboard.reasonAdjustment');
-    }
-  };
+  const getReasonLabel = (reason: string) =>
+    getTransactionReasonLabel(reason, t);
 
   const reasonOptions = useMemo(() => {
     const base: Array<{ value: 'ALL' | TransactionReason; label: string }> = [
@@ -361,41 +352,31 @@ export function StockTransactionTable({
             </span>
           </div>
 
-          <button
-            type="button"
+          <SushiExportButton
+            size="sm"
             onClick={handleExportExcel}
             disabled={filteredTransactions.length === 0}
-            className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <FileXls size={14} weight="bold" />
-            <span>Xuất Excel</span>
-          </button>
+          />
         </div>
       </div>
 
-      {/* Hiển thị chip khoảng ngày đang lọc (giống trang Đơn hàng) */}
+      {/* Hiển thị chip khoảng ngày đang lọc dùng chung SushiDateRangeChip */}
       {hasDateFilter && (
-        <div className="flex items-center gap-2 text-2xs font-mono bg-sushi-surface text-sushi-text border border-sushi-border px-3 py-1.5 rounded-lg w-fit">
-          <CalendarBlank size={13} className="text-sushi-text-muted shrink-0" />
-          <span>
-            {t('ordersPage.filterDate')}:{' '}
-            {filterDateRange.startDate
+        <SushiDateRangeChip
+          label={t('ordersPage.filterDate')}
+          startText={
+            filterDateRange.startDate
               ? dayjs(filterDateRange.startDate).format('DD/MM/YYYY')
-              : '...'}
-            {' → '}
-            {filterDateRange.endDate
+              : '...'
+          }
+          endText={
+            filterDateRange.endDate
               ? dayjs(filterDateRange.endDate).format('DD/MM/YYYY')
-              : '...'}
-          </span>
-          <button
-            type="button"
-            onClick={() => setFilterDateRange({})}
-            className="hover:text-white p-0.5 rounded cursor-pointer text-sushi-text-dim"
-            title={t('ordersPage.clearDateFilter')}
-          >
-            <X size={13} weight="bold" />
-          </button>
-        </div>
+              : '...'
+          }
+          clearTitle={t('ordersPage.clearDateFilter')}
+          onClear={() => setFilterDateRange({})}
+        />
       )}
 
       {/* 1. Giao diện Mobile Card List (< md) */}
@@ -486,9 +467,8 @@ export function StockTransactionTable({
           columns={columns}
           rowKey="id"
           pagination={{
-            pageSize: 8,
+            pageSize: 15,
             showSizeChanger: false,
-            className: 'py-3 px-4',
           }}
           scroll={{ x: 'max-content' }}
           locale={{

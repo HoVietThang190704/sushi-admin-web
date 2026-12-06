@@ -1,19 +1,15 @@
 'use client';
 
 import { useState, useRef, useMemo, useEffect } from 'react';
-import Image from 'next/image';
 import {
   ResponsiveModalDrawer,
   SushiModalFooter,
+  CdnImageUploadCard,
   Form,
   Input,
   InputNumber,
   Select,
   Switch,
-  Button,
-  ImageSquare,
-  Trash,
-  Spin,
   message,
 } from '@/components/ui';
 import { Product, CreateProductInput } from '../types';
@@ -23,6 +19,8 @@ import { createZodRule } from '@/lib/zod-validator';
 import { useTranslation } from '@/lib/i18n';
 import { useCategoryOptions } from '../hooks/use-categories';
 
+const PRODUCT_FORM_ID = 'create-product-form';
+
 interface CreateProductModalProps {
   open: boolean;
   onClose: () => void;
@@ -30,17 +28,21 @@ interface CreateProductModalProps {
   initialData?: Product | null;
 }
 
-export function CreateProductModal({
-  open,
+function ProductFormBody({
+  initialData,
   onClose,
   onSubmit,
-  initialData,
-}: CreateProductModalProps) {
+  onSubmittingChange,
+}: {
+  initialData?: Product | null;
+  onClose: () => void;
+  onSubmit: (dto: CreateProductInput) => Promise<unknown>;
+  onSubmittingChange: (submitting: boolean) => void;
+}) {
   const { t, locale } = useTranslation();
   const [form] = Form.useForm();
-  const [submitting, setSubmitting] = useState(false);
   const [uploading, setUploading] = useState(false);
-  const [imageUrl, setImageUrl] = useState<string>('');
+  const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || '');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { options: categoryOptions } = useCategoryOptions();
   const isEditing = Boolean(initialData);
@@ -48,41 +50,13 @@ export function CreateProductModal({
   const schema = useMemo(() => createProductSchemaFactory(t), [t]);
 
   useEffect(() => {
-    if (!open) return;
-    if (initialData) {
-      const initialImg = initialData.imageUrl || '';
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setImageUrl(initialImg);
-      form.setFieldsValue({
-        name: initialData.name,
-        sku: initialData.sku,
-        barcode: initialData.barcode || undefined,
-        categoryId: initialData.categoryId || undefined,
-        sellingPrice: Number(initialData.sellingPrice),
-        imageUrl: initialImg,
-        description: initialData.description || '',
-        accompaniments:
-          initialData.accompaniments !== undefined && initialData.accompaniments !== null
-            ? initialData.accompaniments
-            : '',
-        isActive: initialData.isActive,
-      });
-    } else {
-      setImageUrl('');
-      form.resetFields();
-      form.setFieldsValue({
-        accompaniments: t('dashboard.presetSushiVal'),
-      });
-    }
-  }, [open, initialData, form, t]);
-
-  useEffect(() => {
-    if (!open) return;
-    const hasErrors = form.getFieldsError().some((item) => item.errors.length > 0);
+    const hasErrors = form
+      .getFieldsError()
+      .some((item) => item.errors.length > 0);
     if (hasErrors) {
       form.validateFields();
     }
-  }, [open, locale, form]);
+  }, [locale, form]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -121,272 +95,253 @@ export function CreateProductModal({
   };
 
   const handleSubmit = async (values: unknown) => {
-    setSubmitting(true);
+    onSubmittingChange(true);
 
     const result = schema.safeParse(values);
     if (!result.success) {
-      setSubmitting(false);
+      onSubmittingChange(false);
       return;
     }
 
     try {
       await onSubmit(result.data);
-      form.resetFields();
-      setImageUrl('');
       onClose();
     } catch {
       // Error message is handled in mutation hook
     } finally {
-      setSubmitting(false);
+      onSubmittingChange(false);
     }
   };
 
-  const handleModalClose = () => {
-    form.resetFields();
-    setImageUrl('');
-    onClose();
-  };
+  return (
+    <Form
+      id={PRODUCT_FORM_ID}
+      form={form}
+      layout="vertical"
+      onFinish={handleSubmit}
+      initialValues={
+        initialData
+          ? {
+              type: 'SINGLE',
+              name: initialData.name,
+              sku: initialData.sku,
+              barcode: initialData.barcode || undefined,
+              categoryId: initialData.categoryId || undefined,
+              sellingPrice: Number(initialData.sellingPrice),
+              imageUrl: initialData.imageUrl || '',
+              description: initialData.description || '',
+              accompaniments:
+                initialData.accompaniments !== undefined &&
+                initialData.accompaniments !== null
+                  ? initialData.accompaniments
+                  : '',
+              isActive: initialData.isActive,
+            }
+          : {
+              type: 'SINGLE',
+              sellingPrice: 50000,
+              isActive: true,
+              accompaniments: t('dashboard.presetSushiVal'),
+            }
+      }
+    >
+      <Form.Item
+        name="name"
+        label={t('dashboard.productNameLabel')}
+        rules={[createZodRule(schema, 'name')]}
+      >
+        <Input placeholder={t('dashboard.productNamePlaceholder')} />
+      </Form.Item>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <Form.Item
+          name="sku"
+          label={t('dashboard.productSkuLabel')}
+          rules={[createZodRule(schema, 'sku')]}
+        >
+          <Input placeholder={t('dashboard.productSkuPlaceholder')} />
+        </Form.Item>
+
+        <Form.Item
+          name="categoryId"
+          label={t('dashboard.productCategoryLabel')}
+        >
+          <Select
+            placeholder={t('dashboard.productCategoryPlaceholder')}
+            allowClear
+            options={categoryOptions}
+          />
+        </Form.Item>
+      </div>
+
+      <Form.Item
+        name="sellingPrice"
+        label={t('dashboard.productPriceLabel')}
+        rules={[createZodRule(schema, 'sellingPrice')]}
+      >
+        <InputNumber<number>
+          style={{ width: '100%' }}
+          min={1000}
+          step={5000}
+          formatter={(value) =>
+            value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
+          }
+          parser={(value) => (value ? Number(value.replace(/,/g, '')) : 0)}
+          placeholder="120,000"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="accompaniments"
+        label={t('dashboard.productAccompanimentsLabel')}
+      >
+        <Input
+          placeholder={t('dashboard.productAccompanimentsPlaceholder')}
+          allowClear
+        />
+      </Form.Item>
+      <div className="-mt-3 mb-4 space-y-1.5">
+        <span className="text-2xs text-sushi-text-dim block">
+          {t('dashboard.productAccompanimentsHint')}
+        </span>
+        <div className="flex flex-wrap gap-1.5">
+          {[
+            {
+              label: t('dashboard.presetSushi'),
+              value: t('dashboard.presetSushiVal'),
+            },
+            {
+              label: t('dashboard.presetRamen'),
+              value: t('dashboard.presetRamenVal'),
+            },
+            {
+              label: t('dashboard.presetGrilled'),
+              value: t('dashboard.presetGrilledVal'),
+            },
+            { label: t('dashboard.presetNone'), value: '' },
+          ].map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              onClick={() => form.setFieldValue('accompaniments', preset.value)}
+              className="px-2.5 py-1 rounded-lg text-2xs font-medium bg-sushi-surface hover:bg-sushi-card-hover text-sushi-text-muted hover:text-sushi-gold border border-sushi-border/80 transition-colors cursor-pointer"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <Form.Item
+        name="description"
+        label={t('dashboard.productDescriptionLabel')}
+      >
+        <Input.TextArea
+          rows={2}
+          placeholder={t('dashboard.productDescriptionPlaceholder')}
+          className="rounded-xl"
+        />
+      </Form.Item>
+
+      <Form.Item
+        name="imageUrl"
+        label={t('dashboard.productImageLabel')}
+        rules={[createZodRule(schema, 'imageUrl')]}
+        className={isEditing ? undefined : 'mb-0'}
+      >
+        <div>
+          <input
+            type="file"
+            ref={fileInputRef}
+            onChange={handleFileChange}
+            accept="image/*"
+            className="hidden"
+          />
+          <CdnImageUploadCard
+            imageUrl={imageUrl}
+            alt={initialData?.name || 'Product preview'}
+            aspectClass="aspect-[16/9]"
+            emptyText={t('dashboard.uploadHint')}
+            uploadButtonText={
+              imageUrl
+                ? t('dashboard.changeImage')
+                : t('dashboard.uploadImageCloudinary')
+            }
+            placeholder={t('dashboard.productImagePlaceholder')}
+            isUploading={uploading}
+            onTriggerUpload={() => fileInputRef.current?.click()}
+            onUrlChange={(url) => {
+              setImageUrl(url);
+              form.setFieldValue('imageUrl', url);
+            }}
+            onRemove={handleRemoveImage}
+            removeLabel={t('dashboard.delete')}
+          />
+        </div>
+      </Form.Item>
+
+      {isEditing && (
+        <div className="p-3 rounded-xl bg-sushi-surface/60 border border-sushi-border/80 flex items-center justify-between gap-3">
+          <div>
+            <div className="text-xs font-semibold text-sushi-text">
+              {t('dashboard.productStatusLabel')}
+            </div>
+            <div className="text-2xs text-sushi-text-dim mt-0.5">
+              {t('common.active')} / {t('common.inactive')}
+            </div>
+          </div>
+          <Form.Item name="isActive" valuePropName="checked" noStyle>
+            <Switch />
+          </Form.Item>
+        </div>
+      )}
+    </Form>
+  );
+}
+
+export function CreateProductModal({
+  open,
+  onClose,
+  onSubmit,
+  initialData,
+}: CreateProductModalProps) {
+  const { t } = useTranslation();
+  const [submitting, setSubmitting] = useState(false);
+  const isEditing = Boolean(initialData);
 
   return (
     <ResponsiveModalDrawer
-      title={isEditing ? t('dashboard.modalEditProductTitle') : t('dashboard.modalCreateProductTitle')}
+      title={
+        isEditing
+          ? t('dashboard.modalEditProductTitle')
+          : t('dashboard.modalCreateProductTitle')
+      }
       open={open}
-      onClose={handleModalClose}
+      onClose={onClose}
       destroyOnHidden
       width={560}
+      footer={
+        <SushiModalFooter
+          onCancel={onClose}
+          cancelText={t('common.cancel')}
+          submitText={
+            isEditing ? t('dashboard.saveChanges') : t('common.create')
+          }
+          submitHtmlType="submit"
+          submitForm={PRODUCT_FORM_ID}
+          loading={submitting}
+        />
+      }
     >
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleSubmit}
-        initialValues={{ type: 'SINGLE', sellingPrice: 50000, isActive: true }}
-      >
-        {/* Tên món */}
-        <Form.Item
-          name="name"
-          label={t('dashboard.productNameLabel')}
-          rules={[createZodRule(schema, 'name')]}
-        >
-          <Input placeholder={t('dashboard.productNamePlaceholder')} />
-        </Form.Item>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {/* Mã SKU / Tên phụ tiếng Việt */}
-          <Form.Item
-            name="sku"
-            label={t('dashboard.productSkuLabel')}
-            rules={[createZodRule(schema, 'sku')]}
-          >
-            <Input placeholder={t('dashboard.productSkuPlaceholder')} />
-          </Form.Item>
-
-          {/* Danh mục */}
-          <Form.Item
-            name="categoryId"
-            label={t('dashboard.productCategoryLabel')}
-          >
-            <Select
-              placeholder={t('dashboard.productCategoryPlaceholder')}
-              allowClear
-              options={categoryOptions}
-            />
-          </Form.Item>
-        </div>
-
-        {/* Giá bán */}
-        <Form.Item
-          name="sellingPrice"
-          label={t('dashboard.productPriceLabel')}
-          rules={[createZodRule(schema, 'sellingPrice')]}
-        >
-          <InputNumber<number>
-            style={{ width: '100%' }}
-            min={1000}
-            step={5000}
-            formatter={(value) =>
-              value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
-            }
-            parser={(value) =>
-              value ? Number(value.replace(/,/g, '')) : 0
-            }
-            placeholder="120,000"
-          />
-        </Form.Item>
-
-        {/* =====================================================================
-            Gia vị / Đồ ăn kèm theo món & Mô tả hương vị
-           ===================================================================== */}
-        <Form.Item
-          name="accompaniments"
-          label={t('dashboard.productAccompanimentsLabel')}
-        >
-          <Input
-            placeholder={t('dashboard.productAccompanimentsPlaceholder')}
-            allowClear
-          />
-        </Form.Item>
-        <div className="-mt-3 mb-4 space-y-1.5">
-          <span className="text-2xs text-sushi-text-dim block">
-            {t('dashboard.productAccompanimentsHint')}
-          </span>
-          <div className="flex flex-wrap gap-1.5">
-            {[
-              { label: t('dashboard.presetSushi'), value: t('dashboard.presetSushiVal') },
-              { label: t('dashboard.presetRamen'), value: t('dashboard.presetRamenVal') },
-              { label: t('dashboard.presetGrilled'), value: t('dashboard.presetGrilledVal') },
-              { label: t('dashboard.presetNone'), value: '' },
-            ].map((preset) => (
-              <button
-                key={preset.label}
-                type="button"
-                onClick={() => form.setFieldValue('accompaniments', preset.value)}
-                className="px-2.5 py-1 rounded-lg text-2xs font-medium bg-sushi-surface hover:bg-sushi-card-hover text-sushi-text-muted hover:text-sushi-gold border border-sushi-border/80 transition-colors cursor-pointer"
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <Form.Item
-          name="description"
-          label={t('dashboard.productDescriptionLabel')}
-        >
-          <Input.TextArea
-            rows={2}
-            placeholder={t('dashboard.productDescriptionPlaceholder')}
-            className="rounded-xl"
-          />
-        </Form.Item>
-
-        {/* =====================================================================
-            Khu Vực Tải Ảnh Cloudinary Trực Tiếp
-           ===================================================================== */}
-        <Form.Item
-          name="imageUrl"
-          label={t('dashboard.productImageLabel')}
-          rules={[createZodRule(schema, 'imageUrl')]}
-        >
-          <div className="space-y-3">
-            {/* Input file ẩn để kích hoạt chọn file */}
-            <input
-              type="file"
-              ref={fileInputRef}
-              onChange={handleFileChange}
-              accept="image/*"
-              className="hidden"
-            />
-
-            {/* Trạng thái xem trước ảnh đã tải lên */}
-            {imageUrl ? (
-              <div className="p-3 rounded-2xl bg-sushi-surface border border-sushi-border flex items-center justify-between gap-3">
-                <div className="flex items-center space-x-3 min-w-0">
-                  <div className="relative w-14 h-14 rounded-xl overflow-hidden bg-black/40 border border-sushi-border shrink-0">
-                    <Image
-                      src={imageUrl}
-                      alt="Product preview"
-                      fill
-                      className="object-cover"
-                      unoptimized
-                    />
-                  </div>
-                  <div className="min-w-0">
-                    <div className="text-xs font-semibold text-emerald-400 font-mono truncate">
-                      Cloudinary CDN
-                    </div>
-                    <div className="text-2xs text-sushi-text-dim truncate font-mono mt-0.5">
-                      {imageUrl}
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-2 shrink-0">
-                  <Button
-                    size="small"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={uploading}
-                  >
-                    {t('dashboard.changeImage')}
-                  </Button>
-                  <Button
-                    size="small"
-                    danger
-                    icon={<Trash size={14} />}
-                    onClick={handleRemoveImage}
-                    disabled={uploading}
-                  />
-                </div>
-              </div>
-            ) : (
-              /* Vùng kéo thả hoặc click tải ảnh */
-              <div
-                onClick={() => !uploading && fileInputRef.current?.click()}
-                className="p-6 rounded-2xl border-2 border-dashed border-sushi-border hover:border-sushi-primary/50 bg-sushi-surface/50 hover:bg-sushi-surface transition-all duration-200 cursor-pointer text-center group flex flex-col items-center justify-center space-y-2"
-              >
-                {uploading ? (
-                  <div className="py-2 flex flex-col items-center space-y-2">
-                    <Spin />
-                    <span className="text-xs text-sushi-primary font-medium animate-pulse">
-                      {t('dashboard.uploading')}
-                    </span>
-                  </div>
-                ) : (
-                  <>
-                    <div className="w-10 h-10 rounded-xl bg-sushi-card border border-sushi-border flex items-center justify-center text-sushi-primary group-hover:scale-105 transition-transform shadow-inner">
-                      <ImageSquare size={22} />
-                    </div>
-                    <div className="text-xs font-semibold text-sushi-text group-hover:text-sushi-primary transition-colors">
-                      {t('dashboard.uploadImageCloudinary')}
-                    </div>
-                    <div className="text-2xs text-sushi-text-dim max-w-xs">
-                      {t('dashboard.uploadHint')}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
-
-            {/* Input URL dự phòng */}
-            <Input
-              value={imageUrl}
-              onChange={(e) => {
-                setImageUrl(e.target.value);
-                form.setFieldValue('imageUrl', e.target.value);
-              }}
-              placeholder={t('dashboard.productImagePlaceholder')}
-              className="font-mono text-xs rounded-xl"
-            />
-          </div>
-        </Form.Item>
-
-        {/* Trạng thái kinh doanh (Hiển thị khi chỉnh sửa món ăn) */}
-        {isEditing && (
-          <div className="mb-4 p-3 rounded-xl bg-sushi-surface/60 border border-sushi-border/80 flex items-center justify-between gap-3">
-            <div>
-              <div className="text-xs font-semibold text-sushi-text">
-                {t('dashboard.productStatusLabel')}
-              </div>
-              <div className="text-2xs text-sushi-text-dim mt-0.5">
-                {t('common.active')} / {t('common.inactive')}
-              </div>
-            </div>
-            <Form.Item name="isActive" valuePropName="checked" noStyle>
-              <Switch />
-            </Form.Item>
-          </div>
-        )}
-
-        {/* Buttons */}
-        <Form.Item style={{ marginBottom: 0, marginTop: 20 }}>
-          <SushiModalFooter
-            onCancel={handleModalClose}
-            cancelText={t('common.cancel')}
-            submitText={isEditing ? t('dashboard.saveChanges') : t('common.create')}
-            submitHtmlType="submit"
-            loading={submitting}
-          />
-        </Form.Item>
-      </Form>
+      {open && (
+        <ProductFormBody
+          key={initialData?.id ?? 'new'}
+          initialData={initialData}
+          onClose={onClose}
+          onSubmit={onSubmit}
+          onSubmittingChange={setSubmitting}
+        />
+      )}
     </ResponsiveModalDrawer>
   );
 }

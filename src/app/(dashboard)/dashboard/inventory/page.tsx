@@ -20,7 +20,7 @@ import {
   Select,
   Funnel,
 } from '@/components/ui';
-import { X, FileXls } from '@phosphor-icons/react';
+import { X } from '@phosphor-icons/react';
 import { exportToExcelWorkbook, ExcelSheetData } from '@/lib/excel-export';
 import {
   Ingredient,
@@ -38,7 +38,8 @@ import {
   RecipeManagementView,
   WarehouseStockView,
   IngredientFilterDrawer,
-  RecipeFilterDrawer,
+  getTransactionReasonLabel,
+  buildBomExcelSheet,
 } from '@/features/inventory';
 import { useProducts } from '@/features/catalog';
 import { useTranslation } from '@/lib/i18n';
@@ -56,18 +57,9 @@ export default function InventoryPage() {
   const [alertFilter, setAlertFilter] = useState<'ALL' | 'ALERTS'>('ALL');
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
 
-  const [recipeSearch, setRecipeSearch] = useState('');
-  const [recipeFilterStatus, setRecipeFilterStatus] = useState<'ALL' | 'CONFIGURED' | 'MISSING'>('ALL');
-  const [isRecipeFilterDrawerOpen, setIsRecipeFilterDrawerOpen] = useState(false);
-
   const hasActiveFilters = alertFilter !== 'ALL';
   const handleResetFilters = () => {
     setAlertFilter('ALL');
-  };
-
-  const hasActiveRecipeFilters = recipeFilterStatus !== 'ALL';
-  const handleResetRecipeFilters = () => {
-    setRecipeFilterStatus('ALL');
   };
 
   const { data: ingredients = [], isLoading: ingredientsLoading } = useIngredients();
@@ -76,10 +68,6 @@ export default function InventoryPage() {
   const { data: products = [] } = useProducts();
   const { data: recipes = [] } = useRecipes();
 
-  const singleProducts = useMemo(() => {
-    return products;
-  }, [products]);
-
   const recipeMap = useMemo(() => {
     const map = new Map<string, Recipe>();
     for (const r of recipes) {
@@ -87,22 +75,6 @@ export default function InventoryPage() {
     }
     return map;
   }, [recipes]);
-
-  const filteredRecipeProducts = useMemo(() => {
-    return singleProducts.filter((p) => {
-      const recipe = recipeMap.get(p.id);
-      const isConfigured = Boolean(recipe && recipe.items && recipe.items.length > 0);
-
-      if (recipeFilterStatus === 'CONFIGURED' && !isConfigured) return false;
-      if (recipeFilterStatus === 'MISSING' && isConfigured) return false;
-
-      if (recipeSearch.trim()) {
-        const q = recipeSearch.toLowerCase().trim();
-        return p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q);
-      }
-      return true;
-    });
-  }, [singleProducts, recipeMap, recipeFilterStatus, recipeSearch]);
 
   const createIngredientMutation = useCreateIngredient();
   const createTransactionMutation = useCreateTransaction();
@@ -138,21 +110,6 @@ export default function InventoryPage() {
     setSelectedIngredient(ingredient || null);
     setTransactionType('OUT');
     setIsTransactionModalOpen(true);
-  };
-
-  const getReasonLabel = (reason: string) => {
-    switch (reason) {
-      case 'PURCHASE':
-        return t('dashboard.reasonPurchase');
-      case 'KITCHEN_USAGE':
-        return t('dashboard.reasonKitchenUsage');
-      case 'DISCARD_WASTE':
-        return t('dashboard.reasonDiscardWaste');
-      case 'INITIAL_STOCK':
-        return t('dashboard.reasonInitialStock');
-      default:
-        return t('dashboard.reasonAdjustment');
-    }
   };
 
   const buildStockBalanceSheet = (items: Ingredient[]): ExcelSheetData => {
@@ -208,62 +165,11 @@ export default function InventoryPage() {
     };
   };
 
-  const buildBomSheet = (): ExcelSheetData => ({
-    name: 'Dinh_Muc_BOM',
-    title: 'BẢNG ĐỊNH MỨC NGUYÊN VẬT LIỆU MÓN ĂN (BOM) — HANBI SUSHI',
-    subtitle: `Ngày xuất: ${dayjs().format('DD/MM/YYYY HH:mm')} | Số món: ${filteredRecipeProducts.length}`,
-    columns: [
-      { header: 'Mã SKU Món', width: 130 },
-      { header: 'Tên món ăn', width: 220 },
-      { header: 'Giá bán (VNĐ)', width: 135, isCurrency: true },
-      { header: 'Giá vốn BOM (VNĐ)', width: 145, isCurrency: true },
-      { header: 'Trạng thái BOM', width: 135, align: 'Center' },
-      { header: 'Chi tiết thành phần nguyên liệu', width: 340 },
-    ],
-    rows: filteredRecipeProducts.map((p) => {
-      const recipe = recipeMap.get(p.id);
-      const hasItems = Boolean(recipe && recipe.items && recipe.items.length > 0);
-      const bomCost = hasItems
-        ? (recipe?.items || []).reduce(
-            (sum, ri) =>
-              sum +
-              Number(ri.quantity || 0) *
-                Number(ri.ingredient?.costPrice || 0),
-            0,
-          )
-        : 0;
-      const details = hasItems
-        ? (recipe?.items || [])
-            .map(
-              (ri) =>
-                `${ri.ingredient?.name || ri.ingredientId}: ${ri.quantity} ${ri.ingredient?.unit || ''}`,
-            )
-            .join('; ')
-        : 'Chưa cấu hình BOM';
-      return [
-        p.sku,
-        p.name,
-        Number(p.sellingPrice || 0),
-        Math.round(bomCost),
-        hasItems ? 'Đã cấu hình' : 'Chưa có BOM',
-        details,
-      ];
-    }),
-  });
-
   const handleExportBalanceExcel = () => {
     if (filteredIngredients.length === 0) return;
     exportToExcelWorkbook({
       fileName: `ton-kho-nguyen-lieu-${dayjs().format('YYYY-MM-DD')}.xls`,
       sheets: [buildStockBalanceSheet(filteredIngredients)],
-    });
-  };
-
-  const handleExportBomExcel = () => {
-    if (filteredRecipeProducts.length === 0) return;
-    exportToExcelWorkbook({
-      fileName: `dinh-muc-bom-${dayjs().format('YYYY-MM-DD')}.xls`,
-      sheets: [buildBomSheet()],
     });
   };
 
@@ -291,7 +197,7 @@ export default function InventoryPage() {
         tx.ingredient?.unit || '',
         Number(tx.unitPrice || 0),
         Number(tx.totalAmount || 0),
-        getReasonLabel(tx.reason),
+        getTransactionReasonLabel(tx.reason, t),
         dayjs(tx.createdAt).format('DD/MM/YYYY HH:mm'),
       ]),
     };
@@ -319,7 +225,7 @@ export default function InventoryPage() {
         tx.ingredient?.unit || '',
         Number(tx.unitPrice || 0),
         Number(tx.totalAmount || 0),
-        getReasonLabel(tx.reason),
+        getTransactionReasonLabel(tx.reason, t),
         dayjs(tx.createdAt).format('DD/MM/YYYY HH:mm'),
       ]),
     };
@@ -328,7 +234,7 @@ export default function InventoryPage() {
       fileName: `so-kho-tong-hop-${dayjs().format('YYYY-MM-DD')}.xls`,
       sheets: [
         buildStockBalanceSheet(ingredients),
-        buildBomSheet(),
+        buildBomExcelSheet(products, recipeMap),
         inSheet,
         outSheet,
       ],
@@ -419,7 +325,7 @@ export default function InventoryPage() {
         ]}
       />
 
-      {/* 3. Unified Inventory Workspace (Tabs + Contextual Toolbar) */}
+      {/* 3. Unified Inventory Workspace */}
       <SushiDataPanel className="p-3 sm:p-4 space-y-3">
         <Tabs
           activeKey={activeTab}
@@ -449,81 +355,8 @@ export default function InventoryPage() {
                 </span>
               ),
               children: (
-                <div className="pt-2 space-y-3">
-                  {/* Inline BOM Search & Filter Toolbar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
-                    <div className="flex items-center gap-2 flex-1 w-full">
-                      <div className="flex-1 sm:w-72 min-w-0">
-                        <Input
-                          id="recipe-search-input"
-                          name="recipeSearch"
-                          prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
-                          placeholder={t('dashboard.searchRecipePlaceholder')}
-                          allowClear
-                          value={recipeSearch}
-                          onChange={(e) => setRecipeSearch(e.target.value)}
-                          className="rounded-lg h-9 w-full text-xs"
-                        />
-                      </div>
-
-                      <div className="sm:hidden shrink-0">
-                        <Button
-                          icon={
-                            <Funnel
-                              size={15}
-                              weight={hasActiveRecipeFilters ? 'fill' : 'regular'}
-                            />
-                          }
-                          onClick={() => setIsRecipeFilterDrawerOpen(true)}
-                          className="h-9 rounded-lg px-2.5 flex items-center justify-center"
-                        />
-                      </div>
-
-                      <div className="hidden sm:block sm:w-52">
-                        <Select
-                          className="w-full h-9"
-                          value={recipeFilterStatus}
-                          onChange={(val) => setRecipeFilterStatus(val)}
-                          options={[
-                            { value: 'ALL', label: t('dashboard.recipeFilterAll') },
-                            { value: 'CONFIGURED', label: t('dashboard.recipeFilterConfigured') },
-                            { value: 'MISSING', label: t('dashboard.recipeFilterMissing') },
-                          ]}
-                        />
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-sushi-text-dim shrink-0">
-                      {hasActiveRecipeFilters && (
-                        <button
-                          type="button"
-                          onClick={handleResetRecipeFilters}
-                          className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
-                        >
-                          <X size={12} />
-                          <span>{t('dashboard.clearFilter')}</span>
-                        </button>
-                      )}
-                      <span>
-                        {filteredRecipeProducts.length}/{singleProducts.length} {t('common.itemsCount')}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleExportBomExcel}
-                        disabled={filteredRecipeProducts.length === 0}
-                        className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold font-sans inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <FileXls size={14} weight="bold" />
-                        <span>Xuất Excel</span>
-                      </button>
-                    </div>
-                  </div>
-
-                  <RecipeManagementView
-                    search={recipeSearch}
-                    filterStatus={recipeFilterStatus}
-                    hideToolbar={true}
-                  />
+                <div className="pt-2">
+                  <RecipeManagementView />
                 </div>
               ),
             },
@@ -531,7 +364,9 @@ export default function InventoryPage() {
               key: 'balance',
               label: (
                 <span className="flex items-center gap-1.5 text-xs font-medium">
-                  <span>{t('dashboard.tabStockBalance')} {t('dashboard.tabTotalSuffix')}</span>
+                  <span>
+                    {t('dashboard.tabStockBalance')} {t('dashboard.tabTotalSuffix')}
+                  </span>
                   {alertCount > 0 && (
                     <span className="px-1.5 py-0.2 rounded text-3xs font-mono font-semibold bg-rose-500/15 text-rose-400 border border-rose-500/30">
                       {alertCount}
@@ -541,7 +376,6 @@ export default function InventoryPage() {
               ),
               children: (
                 <div className="pt-2 space-y-3">
-                  {/* Inline Stock Balance Search & Filter Toolbar */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
                     <div className="flex items-center gap-2 flex-1 w-full">
                       <div className="flex-1 sm:w-72 min-w-0">
@@ -597,15 +431,11 @@ export default function InventoryPage() {
                       <span>
                         {filteredIngredients.length}/{ingredients.length} {t('common.itemsCount')}
                       </span>
-                      <button
-                        type="button"
+                      <SushiExportButton
+                        size="sm"
                         onClick={handleExportBalanceExcel}
                         disabled={filteredIngredients.length === 0}
-                        className="h-8 px-2.5 rounded-lg bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold font-sans inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                      >
-                        <FileXls size={14} weight="bold" />
-                        <span>Xuất Excel</span>
-                      </button>
+                      />
                     </div>
                   </div>
 
@@ -705,15 +535,6 @@ export default function InventoryPage() {
             </Button>
           </div>
         }
-      />
-
-      <RecipeFilterDrawer
-        open={isRecipeFilterDrawerOpen}
-        onClose={() => setIsRecipeFilterDrawerOpen(false)}
-        filterStatus={recipeFilterStatus}
-        onSelectFilterStatus={(val) => setRecipeFilterStatus(val)}
-        onReset={handleResetRecipeFilters}
-        totalFilteredCount={filteredRecipeProducts.length}
       />
     </div>
   );

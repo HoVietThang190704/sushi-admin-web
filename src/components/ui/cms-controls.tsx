@@ -6,7 +6,6 @@ import { Button, Input, Switch } from 'antd';
 import {
   ArrowCounterClockwise,
   DotsSixVertical,
-  FileXls,
   Images,
   LinkSimple,
   PencilSimple,
@@ -237,13 +236,18 @@ export interface CdnImageUploadCardProps {
   imageUrl: string;
   alt: string;
   aspectClass?: string;
+  maxWidthClass?: string;
+  imageFit?: 'cover' | 'contain';
   emptyText?: string;
   uploadButtonText?: string;
   urlLabel?: string;
   placeholder?: string;
+  hideUrlInput?: boolean;
   isUploading?: boolean;
   onTriggerUpload: () => void;
-  onUrlChange: (url: string) => void;
+  onUrlChange?: (url: string) => void;
+  onRemove?: () => void;
+  removeLabel?: string;
   onPaste?: (e: React.ClipboardEvent<HTMLInputElement>) => void;
 }
 
@@ -261,13 +265,18 @@ export function CdnImageUploadCard({
   imageUrl,
   alt,
   aspectClass = 'aspect-[16/10]',
+  maxWidthClass = '',
+  imageFit = 'cover',
   emptyText = 'Chưa có ảnh',
   uploadButtonText = 'Tải ảnh từ máy lên Cloudinary CDN',
   urlLabel = 'Hoặc dán trực tiếp URL ảnh CDN:',
   placeholder = 'https://res.cloudinary.com/...',
+  hideUrlInput = false,
   isUploading = false,
   onTriggerUpload,
   onUrlChange,
+  onRemove,
+  removeLabel = 'Xóa ảnh',
   onPaste,
 }: CdnImageUploadCardProps) {
   const valid = isRenderableImageUrl(imageUrl);
@@ -275,7 +284,12 @@ export function CdnImageUploadCard({
   return (
     <div className="space-y-2.5">
       <div
-        className={`relative w-full ${aspectClass} rounded-xl overflow-hidden border border-zinc-700/80 bg-zinc-950 flex items-center justify-center`}
+        onClick={!valid && !isUploading ? onTriggerUpload : undefined}
+        className={`relative w-full ${aspectClass} ${maxWidthClass} rounded-xl overflow-hidden border ${
+          valid
+            ? 'border-sushi-border bg-zinc-950'
+            : 'border-dashed border-zinc-700/80 hover:border-sushi-primary/60 bg-zinc-950/70 cursor-pointer transition-colors'
+        } flex items-center justify-center`}
       >
         {valid ? (
           <Image
@@ -283,7 +297,9 @@ export function CdnImageUploadCard({
             alt={alt}
             fill
             unoptimized
-            className="object-cover"
+            className={
+              imageFit === 'contain' ? 'object-contain p-2' : 'object-cover'
+            }
           />
         ) : (
           <div className="text-center p-4 space-y-1">
@@ -299,29 +315,45 @@ export function CdnImageUploadCard({
         )}
       </div>
 
-      <Button
-        onClick={onTriggerUpload}
-        disabled={isUploading}
-        className="w-full h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
-      >
-        <UploadSimple size={15} />
-        <span>{uploadButtonText}</span>
-      </Button>
+      <div className="flex items-center gap-2">
+        <Button
+          onClick={onTriggerUpload}
+          disabled={isUploading}
+          className="flex-1 h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
+        >
+          <UploadSimple size={15} />
+          <span>{uploadButtonText}</span>
+        </Button>
 
-      <div className="space-y-1">
-        <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-          <LinkSimple size={12} />
-          <span>{urlLabel}</span>
-        </span>
-        <Input
-          size="middle"
-          value={imageUrl}
-          onChange={(e) => onUrlChange(e.target.value)}
-          onPaste={onPaste}
-          placeholder={placeholder}
-          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-        />
+        {valid && onRemove && (
+          <Button
+            danger
+            onClick={onRemove}
+            disabled={isUploading}
+            title={removeLabel}
+            aria-label={removeLabel}
+            icon={<Trash size={14} />}
+            className="h-9 px-3 rounded-xl shrink-0"
+          />
+        )}
       </div>
+
+      {!hideUrlInput && onUrlChange && (
+        <div className="space-y-1">
+          <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
+            <LinkSimple size={12} />
+            <span>{urlLabel}</span>
+          </span>
+          <Input
+            size="middle"
+            value={imageUrl}
+            onChange={(e) => onUrlChange(e.target.value)}
+            onPaste={onPaste}
+            placeholder={placeholder}
+            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text font-mono"
+          />
+        </div>
+      )}
     </div>
   );
 }
@@ -447,218 +479,6 @@ export function SettingRangeSlider({
           <span>{marks[2]}</span>
         </div>
       )}
-    </div>
-  );
-}
-
-// =============================================================================
-// 6. SushiMetricGrid — Lưới thẻ chỉ số KPI chuẩn kiến trúc Ledger 1px
-// =============================================================================
-
-export interface SushiMetricItem {
-  key?: string;
-  label: React.ReactNode;
-  value: React.ReactNode;
-  valueClassName?: string;
-  topRight?: React.ReactNode;
-  subLeft?: React.ReactNode;
-  subRight?: React.ReactNode;
-}
-
-export interface SushiMetricGridProps {
-  items: SushiMetricItem[];
-  columns?: 2 | 3 | 4;
-  className?: string;
-}
-
-export function SushiMetricGrid({
-  items,
-  columns = 4,
-  className = '',
-}: SushiMetricGridProps) {
-  const colClass =
-    columns === 2
-      ? 'grid-cols-1 sm:grid-cols-2'
-      : columns === 3
-        ? 'grid-cols-1 sm:grid-cols-3'
-        : 'grid-cols-2 lg:grid-cols-4';
-
-  return (
-    <div
-      className={`grid ${colClass} gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden ${className}`}
-    >
-      {items.map((item, idx) => {
-        const hasStackedFooter = Boolean(item.subLeft);
-        return (
-          <div
-            key={item.key ?? idx}
-            className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between"
-          >
-            <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
-                {item.label}
-              </span>
-              {item.topRight}
-            </div>
-
-            {hasStackedFooter ? (
-              <>
-                <div
-                  className={`mt-2 text-lg sm:text-2xl font-semibold font-mono tracking-tight ${
-                    item.valueClassName || 'text-sushi-text'
-                  }`}
-                >
-                  {item.value}
-                </div>
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-mono text-sushi-text-dim">
-                  <span>{item.subLeft}</span>
-                  {item.subRight && <span>{item.subRight}</span>}
-                </div>
-              </>
-            ) : (
-              <div className="mt-2 flex items-baseline justify-between gap-2">
-                <span
-                  className={`text-xl sm:text-2xl font-semibold font-mono tracking-tight ${
-                    item.valueClassName || 'text-sushi-text'
-                  }`}
-                >
-                  {item.value}
-                </span>
-                {item.subRight && (
-                  <span className="text-2xs font-mono text-sushi-text-dim truncate">
-                    {item.subRight}
-                  </span>
-                )}
-              </div>
-            )}
-          </div>
-        );
-      })}
-    </div>
-  );
-}
-
-// =============================================================================
-// 7. SushiExportButton — Nút Xuất Excel chuẩn màu Emerald dùng chung
-// =============================================================================
-
-export interface SushiExportButtonProps {
-  onClick: () => void;
-  label?: React.ReactNode;
-  disabled?: boolean;
-  size?: 'sm' | 'md';
-  className?: string;
-}
-
-export function SushiExportButton({
-  onClick,
-  label = 'Xuất Excel',
-  disabled = false,
-  size = 'md',
-  className = '',
-}: SushiExportButtonProps) {
-  const sizeClass = size === 'sm' ? 'h-8 px-3 rounded-lg' : 'h-9 px-3 rounded-xl';
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className={`${sizeClass} bg-emerald-500/15 border border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 disabled:opacity-40 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 ${className}`}
-    >
-      <FileXls size={15} weight="bold" className="shrink-0" />
-      <span className="truncate">{label}</span>
-    </button>
-  );
-}
-
-// =============================================================================
-// 8. SushiDataPanel — Khung Panel chuẩn bọc Toolbar + Bảng / Mobile Card List
-// =============================================================================
-
-export interface SushiDataPanelProps {
-  toolbar?: React.ReactNode;
-  toolbarClassName?: string;
-  footer?: React.ReactNode;
-  children: React.ReactNode;
-  className?: string;
-}
-
-export function SushiDataPanel({
-  toolbar,
-  toolbarClassName = '',
-  footer,
-  children,
-  className = '',
-}: SushiDataPanelProps) {
-  return (
-    <div
-      className={`rounded-xl bg-sushi-card border border-sushi-border overflow-hidden ${className}`}
-    >
-      {toolbar && (
-        <div
-          className={`p-3 sm:px-4 border-b border-sushi-border ${toolbarClassName}`}
-        >
-          {toolbar}
-        </div>
-      )}
-      {children}
-      {footer}
-    </div>
-  );
-}
-
-// =============================================================================
-// 9. SushiModalFooter — Bộ nút Hủy / Lưu chuẩn cho Modal & Drawer
-// =============================================================================
-
-export interface SushiModalFooterProps {
-  onCancel: () => void;
-  onSubmit?: () => void;
-  cancelText?: React.ReactNode;
-  submitText?: React.ReactNode;
-  submitIcon?: React.ReactNode;
-  submitHtmlType?: 'button' | 'submit' | 'reset';
-  submitForm?: string;
-  loading?: boolean;
-  disabled?: boolean;
-  className?: string;
-  submitClassName?: string;
-}
-
-export function SushiModalFooter({
-  onCancel,
-  onSubmit,
-  cancelText = 'Hủy',
-  submitText = 'Lưu',
-  submitIcon,
-  submitHtmlType = 'button',
-  submitForm,
-  loading = false,
-  disabled = false,
-  className = '',
-  submitClassName = '',
-}: SushiModalFooterProps) {
-  return (
-    <div className={`grid grid-cols-2 gap-3 sm:flex sm:justify-end ${className}`}>
-      <Button
-        onClick={onCancel}
-        disabled={loading}
-        className="w-full sm:w-auto h-10 sm:h-auto rounded-xl"
-      >
-        {cancelText}
-      </Button>
-      <Button
-        type="primary"
-        htmlType={submitHtmlType}
-        form={submitForm}
-        loading={loading}
-        disabled={disabled}
-        icon={submitIcon}
-        onClick={onSubmit}
-        className={`sushi-button-primary w-full sm:w-auto h-10 sm:h-auto rounded-xl ${submitClassName}`}
-      >
-        {submitText}
-      </Button>
     </div>
   );
 }
