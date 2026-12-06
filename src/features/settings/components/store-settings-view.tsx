@@ -1,346 +1,50 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
-import {
-  Form,
-  Input,
-  Switch,
-  Button,
-  SushiSaveBar,
-  App,
-  Storefront,
-  CheckCircle,
-  WarningCircle,
-  ResponsiveModalDrawer,
-  Tabs,
-  SushiSectionCard,
-  SushiCmsItemRow,
-  CdnImageUploadCard,
-  CdnUrlUploadBox,
-  SettingRangeSlider,
-  isRenderableImageUrl,
-} from '@/components/ui';
-import {
-  PhoneCall,
-  FloppyDisk,
-  Images,
-  Plus,
-  SquaresFour,
-  Newspaper,
-  BookOpenText,
-  Palette,
-  Sun,
-  Moon,
-} from '@phosphor-icons/react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { App, Form, Storefront, SushiSaveBar, Tabs } from '@/components/ui';
+import { FloppyDisk, Images } from '@phosphor-icons/react';
+import { catalogApi } from '@/features/catalog/api/catalog.api';
+import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig, useUpdateStoreConfig } from '../hooks/use-settings';
 import {
-  HeroBannerItem,
-  CuratedCategoryItem,
-  CulinaryNewsItem,
   BrandStoryConfig,
+  CulinaryNewsItem,
+  CuratedCategoryItem,
   FooterConfig,
+  HeroBannerItem,
   StoreBackgroundConfig,
 } from '../types';
+import { BrandStorySection } from './brand-story-section';
+import { CulinaryNewsSection } from './culinary-news-section';
+import { CuratedCategoriesSection } from './curated-categories-section';
+import { FooterSettingsSection } from './footer-settings-section';
+import { HeroBannersSection } from './hero-banners-section';
+import { StoreBackgroundSection } from './store-background-section';
+import { StoreOperationsSection } from './store-operations-section';
 import {
-  JAPANESE_PATTERNS,
-  FOOTER_COLOR_PRESETS,
-  getJapanesePatternDataUri,
-} from '../utils/japanese-patterns';
-import { JapanesePatternSelector } from './japanese-pattern-selector';
-import { catalogApi } from '@/features/catalog/api/catalog.api';
-import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
-import { useTranslation } from '@/lib/i18n';
-
-const VIETNAM_PHONE_REGEX =
-  /^(0|\+84)[35789]\d{8}$|^1[89]00\d{4,6}$|^(02\d{1,2})\d{7,8}$/;
-
-function dataUrlToImageFile(
-  dataUrl: string,
-  filePrefix = 'background',
-): File | null {
-  try {
-    const trimmed = dataUrl.trim();
-    const match = trimmed.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([\s\S]+)$/);
-    if (!match) return null;
-    const mime = match[1].toLowerCase();
-    const base64Data = match[2].replace(/\s+/g, '');
-    const binaryStr = atob(base64Data);
-    const len = binaryStr.length;
-    const bytes = new Uint8Array(len);
-    for (let i = 0; i < len; i++) {
-      bytes[i] = binaryStr.charCodeAt(i);
-    }
-    const ext =
-      mime === 'image/png'
-        ? 'png'
-        : mime === 'image/webp'
-          ? 'webp'
-          : mime === 'image/gif'
-            ? 'gif'
-            : 'jpg';
-    return new File([bytes], `${filePrefix}-${Date.now()}.${ext}`, {
-      type: mime,
-    });
-  } catch {
-    return null;
-  }
-}
-
-const DEFAULT_HERO_BANNERS: HeroBannerItem[] = [
-  {
-    id: 'authentic-sushi',
-    imageUrl:
-      'https://images.unsplash.com/photo-1579871494447-9811cf80d66c?auto=format&fit=crop&w=1920&q=85',
-    leadTitle: 'Hương vị tinh tế của',
-    highlightTitle: 'Ẩm thực Sushi Nhật Bản',
-    description:
-      'Thưởng thức nghệ thuật sushi tươi ngon từ nguồn hải sản cao cấp nhập khẩu chính gốc. Trải nghiệm chất lượng và tinh hoa ẩm thực truyền thống xứ sở Phù Tang.',
-    kanjiWatermark: '伝統 江戸 寿司',
-    isActive: true,
-  },
-  {
-    id: 'premium-sashimi',
-    imageUrl:
-      'https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&w=1920&q=85',
-    leadTitle: 'Tuyệt tác tươi ngon từ',
-    highlightTitle: 'Sashimi Hải Sản Thượng Hạng',
-    description:
-      'Cá hồi Na Uy béo ngậy, cá ngừ đại dương và sò điệp Hokkaido được tuyển chọn mới mỗi ngày, cắt lát tinh tế giữ trọn vị ngọt nguyên bản từ đại dương.',
-    kanjiWatermark: '新鮮 極上 刺身',
-    isActive: true,
-  },
-  {
-    id: 'artisan-nigiri',
-    imageUrl:
-      'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=1920&q=85',
-    leadTitle: 'Tâm huyết nghệ nhân trong',
-    highlightTitle: 'Từng Tuyệt Phẩm Nigiri',
-    description:
-      'Sự kết hợp hài hòa giữa hạt gạo Nhật dẻo thơm trộn giấm ủ truyền thống cùng kỹ nghệ nắm sushi chuẩn mực của các đầu bếp lành nghề.',
-    kanjiWatermark: '職人 匠技 握り',
-    isActive: true,
-  },
-  {
-    id: 'signature-combo',
-    imageUrl:
-      'https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=1920&q=85',
-    leadTitle: 'Trọn vẹn bữa tiệc cùng',
-    highlightTitle: 'Khay Combo Tươi Lạnh Tận Nơi',
-    description:
-      'Bài trí cân đối theo triết lý ngũ sắc Nhật Bản, đóng hộp giữ lạnh chuyên dụng giúp mỗi phần ăn giao đến tay bạn luôn tươi ngon như thưởng thức tại quầy.',
-    kanjiWatermark: '彩り 特選 盛合',
-    isActive: true,
-  },
-];
-
-const DEFAULT_CURATED_CATEGORIES: CuratedCategoryItem[] = [
-  {
-    id: 'sashimi',
-    title: 'SASHIMI',
-    japanese: '刺身',
-    desc: 'Cá hồi Na Uy, cá ngừ đại dương và sò điệp tươi ngon chuẩn lát cắt tinh tế.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1534482421-64566f976cfa?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'sashimi',
-    isActive: true,
-  },
-  {
-    id: 'sushi',
-    title: 'SUSHI NIGIRI',
-    japanese: '握り寿司',
-    desc: 'Hạt cơm dẻo hòa quyện giấm ủ kết hợp tinh tế cùng hải sản tươi cao cấp.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1579584425555-c3ce17fd4351?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'nigiri',
-    isActive: true,
-  },
-  {
-    id: 'combo',
-    title: 'SET COMBO & ROLL',
-    japanese: '盛り合わせ',
-    desc: 'Hộp sushi cuộn Maki và Nigiri phong phú, lựa chọn trọn vẹn cho bữa ăn tiện lợi.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1611143669185-af224c5e3252?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'roll',
-    isActive: true,
-  },
-  {
-    id: 'grilled',
-    title: 'MÓN NƯỚNG & KHAI VỊ',
-    japanese: '焼き物・前菜',
-    desc: 'Lươn nướng sốt Kabayaki óng ánh, cá hồi áp chảo cùng các món khai vị hấp dẫn.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'entrée',
-    isActive: true,
-  },
-  {
-    id: 'rice-noodle',
-    title: 'CƠM & MÌ NHẬT',
-    japanese: '丼・麺類',
-    desc: 'Cơm bát Donburi ấm nóng, mì Udon cùng Ramen nước dùng hầm thanh ngọt tự nhiên.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1569718212165-3a8278d5f624?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'cơm',
-    isActive: true,
-  },
-  {
-    id: 'dessert',
-    title: 'ĐỒ UỐNG & TRÁNG MIỆNG',
-    japanese: '甘味・お飲み物',
-    desc: 'Trà xanh gạo rang Genmaicha, kem Matcha Hokkaido cùng bánh Mochi thanh ngọt.',
-    imageUrl:
-      'https://images.unsplash.com/photo-1563805042-7684c019e1cb?auto=format&fit=crop&w=800&q=80',
-    targetCategory: 'uống',
-    isActive: true,
-  },
-];
-
-const DEFAULT_CULINARY_NEWS: CulinaryNewsItem[] = [
-  {
-    id: '1',
-    title: 'Bí mật vị Umami: Chìa khoá tạo nên hương vị sushi trọn vẹn',
-    date: '16.10.2026',
-    tag: 'Văn hoá ẩm thực',
-    imageUrl:
-      'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=800&q=80',
-    summary:
-      'Khám phá sự phối hợp tinh tế giữa tảo bẹ Kombu, cá ngừ bào Katsuobushi và nước tương lên men truyền thống.',
-    isActive: true,
-  },
-  {
-    id: '2',
-    title: 'Sanma & Cá thu dao Nhật Bản: Tinh hoa hải sản mùa thu',
-    date: '17.09.2026',
-    tag: 'Mùa nguyên liệu',
-    imageUrl:
-      'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=800&q=80',
-    summary:
-      'Mùa cá béo nhất trong năm được tuyển chọn trực tiếp và phục vụ trong các set sashimi đặc biệt của tháng.',
-    isActive: true,
-  },
-  {
-    id: '3',
-    title: 'Ưu đãi đặt trước Take Away: Tiết kiệm 15% cho đơn hàng online',
-    date: '14.08.2026',
-    tag: 'Khuyến mãi',
-    imageUrl:
-      'https://images.unsplash.com/photo-1557872943-16a5ac26437e?auto=format&fit=crop&w=800&q=80',
-    summary:
-      'Đặt trước tiện lợi trên website, không chờ đợi tại quầy và nhận ngay ưu đãi đặc quyền cho thành viên.',
-    isActive: true,
-  },
-];
-
-const DEFAULT_BRAND_STORY: BrandStoryConfig = {
-  cardBadge: 'TRIẾT LÝ ẨM THỰC • 料理哲学',
-  cardTitle: 'Hương vị chuẩn Nhật từ nguyên liệu tươi sống chọn lọc',
-  cardQuote: '“Trải nghiệm trọn vẹn chất lượng Nhật Bản cùng Hanbi Sushi.”',
-  cardSignature: 'HANBI SUSHI • ARTISAN CRAFT',
-  cardKanji: '匠',
-  storyLabel: 'CHUYỆN NGHỀ & TÂM HUYẾT',
-  storyHeading: 'Gìn giữ trọn vẹn tinh hoa ẩm thực truyền thống Nhật Bản',
-  storyParagraph1:
-    'Với mong muốn mang văn hoá sushi đích thực đến gần hơn với thực khách Việt, Hanbi Sushi chăm chút từ những hạt cơm dẻo vị giấm lên men thanh tao đến từng lát cá hồi, cá ngừ tươi được sơ chế chuẩn kỹ thuật sashimi mỗi ngày.',
-  storyParagraph2:
-    'Mỗi phần sushi mang về (Take Away) đều tuân theo quy trình đóng hộp lạnh khép kín, giữ trọn độ tươi ngon và kết cấu chuẩn vị như thưởng thức tại quầy nghệ nhân.',
-  pillars: [
-    {
-      title: 'Nguyên vật liệu hải sản tươi sống cao cấp',
-      description:
-        'Cá hồi Na Uy, cá ngừ đại dương nhập mới hàng ngày, gạo Nhật dẻo thơm hòa quyện cùng giấm ủ truyền thống.',
-    },
-    {
-      title: 'Bảo quản chuẩn nhiệt độ cho đơn Take Away',
-      description:
-        'Quy trình giữ lạnh chuyên dụng và khay hộp chuyên biệt bảo vệ cấu trúc hạt cơm cùng độ béo ngọt của cá.',
-    },
-    {
-      title: 'Trải nghiệm vị giác hài hòa theo triết lý Nhật',
-      description:
-        'Mỗi hộp sushi bài trí cân đối theo triết lý ngũ sắc, đem lại bữa ăn tinh tế, dinh dưỡng và ngon miệng.',
-    },
-  ],
-  craftTiles: [
-    {
-      imageUrl:
-        'https://images.unsplash.com/photo-1553621042-f6e147245754?auto=format&fit=crop&w=800&q=80',
-      caption: 'Khay Maki Roll tổng hợp',
-    },
-    {
-      imageUrl:
-        'https://images.unsplash.com/photo-1617196034796-73dfa7b1fd56?auto=format&fit=crop&w=800&q=80',
-      caption: 'Set Nigiri hải sản đá đen',
-    },
-  ],
-};
-
-const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
-  patternPreset: 'seigaiha',
-  customBgImageUrl: '',
-  bgColor: '#0b0e14',
-  overlayOpacity: 82,
-  patternOpacity: 16,
-  brandDescription:
-    'Hệ thống sushi tươi ngon chuẩn vị Nhật Bản. Đặt trực tuyến, đóng hộp giữ lạnh chuyên dụng và giao hàng tận nơi nhanh chóng tại TP.HCM.',
-  openingDays: 'Thứ Hai - Chủ Nhật',
-  openingHours: '10:00 - 22:00 hàng ngày',
-  closingNote: '(Nhận đơn giao hàng đến 21:30)',
-  addressNote: 'Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh',
-  copyrightText: '© 2026 HANBI SUSHI Platform. All rights reserved.',
-};
-
-const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = {
-  patternPreset: 'none',
-  customBgImageUrl: '',
-  imageSizing: 'cover',
-  overlayOpacity: 88,
-  blurPx: 0,
-  patternOpacity: 14,
-  scope: 'home_menu',
-};
-
-const STORE_BG_SCOPE_OPTIONS: Array<{
-  id: 'home_menu' | 'home' | 'all';
-  label: string;
-  desc: string;
-}> = [
-  {
-    id: 'home_menu',
-    label: 'Các trang chính (Khuyên dùng)',
-    desc: 'Áp dụng xuyên suốt Trang chủ, Thực đơn, Tra cứu đơn & Giỏ hàng; giữ trang Thanh toán tối giản dễ điền thông tin.',
-  },
-  {
-    id: 'home',
-    label: 'Chỉ Trang chủ',
-    desc: 'Chỉ hiển thị làm nền trên Trang chủ cửa hàng.',
-  },
-  {
-    id: 'all',
-    label: 'Toàn bộ cửa hàng',
-    desc: 'Áp dụng xuyên suốt mọi trang (trừ màn hình Đăng nhập/Đăng ký).',
-  },
-];
-
-type BrandStoryBlockKey = 'card' | 'story' | 'pillars' | 'tiles';
-type FooterBlockKey = 'background' | 'content';
-
-type UploadTarget = {
-  section:
-    | 'banner'
-    | 'category'
-    | 'news'
-    | 'storyTile'
-    | 'footerBg'
-    | 'storeBg';
-  id: string;
-};
+  BrandStoryBlockKey,
+  dataUrlToImageFile,
+  DEFAULT_BRAND_STORY,
+  DEFAULT_CULINARY_NEWS,
+  DEFAULT_CURATED_CATEGORIES,
+  DEFAULT_FOOTER_CONFIG,
+  DEFAULT_HERO_BANNERS,
+  DEFAULT_STORE_BACKGROUND_CONFIG,
+  FooterBlockKey,
+  resolveBrandStoryConfig,
+  resolveFooterConfig,
+  resolveStoreBackgroundConfig,
+  UploadSection,
+  UploadTarget,
+} from './store-settings-defaults';
 
 export function StoreSettingsView() {
   const { t } = useTranslation();
   const { message } = App.useApp();
   const [form] = Form.useForm();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [activeTab, setActiveTab] = useState<string>('operations');
 
   const [customBanners, setCustomBanners] = useState<HeroBannerItem[] | null>(
     null,
@@ -362,16 +66,6 @@ export function StoreSettingsView() {
   const [customNews, setCustomNews] = useState<CulinaryNewsItem[] | null>(null);
   const [editingNewsId, setEditingNewsId] = useState<string | null>(null);
 
-  // Drag and Drop state
-  const [draggedBannerIdx, setDraggedBannerIdx] = useState<number | null>(null);
-  const [dragOverBannerIdx, setDragOverBannerIdx] = useState<number | null>(null);
-
-  const [draggedCatIdx, setDraggedCatIdx] = useState<number | null>(null);
-  const [dragOverCatIdx, setDragOverCatIdx] = useState<number | null>(null);
-
-  const [draggedNewsIdx, setDraggedNewsIdx] = useState<number | null>(null);
-  const [dragOverNewsIdx, setDragOverNewsIdx] = useState<number | null>(null);
-
   const [customFooter, setCustomFooter] = useState<FooterConfig | null>(null);
   const [editingFooterBlock, setEditingFooterBlock] =
     useState<FooterBlockKey | null>(null);
@@ -379,14 +73,11 @@ export function StoreSettingsView() {
   const [customStoreBg, setCustomStoreBg] =
     useState<StoreBackgroundConfig | null>(null);
   const [isEditingStoreBg, setIsEditingStoreBg] = useState(false);
-  const [storeBgPreviewTheme, setStoreBgPreviewTheme] = useState<
-    'light' | 'dark'
-  >('light');
 
   const [uploadingTarget, setUploadingTarget] = useState<UploadTarget | null>(
     null,
   );
-  const [targetUpload, setTargetUpload] = useState<UploadTarget | null>(null);
+  const targetUploadRef = useRef<UploadTarget | null>(null);
 
   const { data: config, isLoading } = useStoreConfig();
   const updateMutation = useUpdateStoreConfig();
@@ -398,26 +89,7 @@ export function StoreSettingsView() {
         ? config.heroBanners
         : DEFAULT_HERO_BANNERS;
 
-  const brandStory: BrandStoryConfig =
-    customBrandStory !== null
-      ? customBrandStory
-      : config?.brandStory &&
-          typeof config.brandStory === 'object' &&
-          Array.isArray(config.brandStory.pillars)
-        ? {
-            ...DEFAULT_BRAND_STORY,
-            ...config.brandStory,
-            pillars:
-              config.brandStory.pillars.length > 0
-                ? config.brandStory.pillars
-                : DEFAULT_BRAND_STORY.pillars,
-            craftTiles:
-              Array.isArray(config.brandStory.craftTiles) &&
-              config.brandStory.craftTiles.length > 0
-                ? config.brandStory.craftTiles
-                : DEFAULT_BRAND_STORY.craftTiles,
-          }
-        : DEFAULT_BRAND_STORY;
+  const brandStory = resolveBrandStoryConfig(customBrandStory, config);
 
   const categories: CuratedCategoryItem[] =
     customCategories !== null
@@ -434,84 +106,9 @@ export function StoreSettingsView() {
         ? config.culinaryNews
         : DEFAULT_CULINARY_NEWS;
 
-  const footerConfig: Required<FooterConfig> =
-    customFooter !== null
-      ? { ...DEFAULT_FOOTER_CONFIG, ...customFooter }
-      : config?.footerConfig && typeof config.footerConfig === 'object'
-        ? {
-            patternPreset:
-              config.footerConfig.patternPreset ||
-              DEFAULT_FOOTER_CONFIG.patternPreset,
-            customBgImageUrl:
-              config.footerConfig.customBgImageUrl ??
-              DEFAULT_FOOTER_CONFIG.customBgImageUrl,
-            bgColor:
-              config.footerConfig.bgColor || DEFAULT_FOOTER_CONFIG.bgColor,
-            overlayOpacity:
-              typeof config.footerConfig.overlayOpacity === 'number'
-                ? config.footerConfig.overlayOpacity
-                : DEFAULT_FOOTER_CONFIG.overlayOpacity,
-            patternOpacity:
-              typeof config.footerConfig.patternOpacity === 'number'
-                ? config.footerConfig.patternOpacity
-                : DEFAULT_FOOTER_CONFIG.patternOpacity,
-            brandDescription:
-              config.footerConfig.brandDescription ||
-              DEFAULT_FOOTER_CONFIG.brandDescription,
-            openingDays:
-              config.footerConfig.openingDays ||
-              DEFAULT_FOOTER_CONFIG.openingDays,
-            openingHours:
-              config.footerConfig.openingHours ||
-              DEFAULT_FOOTER_CONFIG.openingHours,
-            closingNote:
-              config.footerConfig.closingNote ||
-              DEFAULT_FOOTER_CONFIG.closingNote,
-            addressNote:
-              config.footerConfig.addressNote ||
-              DEFAULT_FOOTER_CONFIG.addressNote,
-            copyrightText:
-              config.footerConfig.copyrightText ||
-              DEFAULT_FOOTER_CONFIG.copyrightText,
-          }
-        : DEFAULT_FOOTER_CONFIG;
+  const footerConfig = resolveFooterConfig(customFooter, config);
+  const backgroundConfig = resolveStoreBackgroundConfig(customStoreBg, config);
 
-  const backgroundConfig: Required<StoreBackgroundConfig> =
-    customStoreBg !== null
-      ? { ...DEFAULT_STORE_BACKGROUND_CONFIG, ...customStoreBg }
-      : config?.backgroundConfig && typeof config.backgroundConfig === 'object'
-        ? {
-            patternPreset:
-              config.backgroundConfig.patternPreset ||
-              DEFAULT_STORE_BACKGROUND_CONFIG.patternPreset,
-            customBgImageUrl:
-              config.backgroundConfig.customBgImageUrl ??
-              DEFAULT_STORE_BACKGROUND_CONFIG.customBgImageUrl,
-            imageSizing:
-              config.backgroundConfig.imageSizing === 'repeat'
-                ? 'repeat'
-                : DEFAULT_STORE_BACKGROUND_CONFIG.imageSizing,
-            overlayOpacity:
-              typeof config.backgroundConfig.overlayOpacity === 'number'
-                ? config.backgroundConfig.overlayOpacity
-                : DEFAULT_STORE_BACKGROUND_CONFIG.overlayOpacity,
-            blurPx:
-              typeof config.backgroundConfig.blurPx === 'number'
-                ? config.backgroundConfig.blurPx
-                : DEFAULT_STORE_BACKGROUND_CONFIG.blurPx,
-            patternOpacity:
-              typeof config.backgroundConfig.patternOpacity === 'number'
-                ? config.backgroundConfig.patternOpacity
-                : DEFAULT_STORE_BACKGROUND_CONFIG.patternOpacity,
-            scope:
-              config.backgroundConfig.scope === 'home' ||
-              config.backgroundConfig.scope === 'all'
-                ? config.backgroundConfig.scope
-                : DEFAULT_STORE_BACKGROUND_CONFIG.scope,
-          }
-        : DEFAULT_STORE_BACKGROUND_CONFIG;
-
-  // Watch values for live preview
   const isOrderingEnabled = Form.useWatch('customerOrderingEnabled', form);
 
   useEffect(() => {
@@ -524,19 +121,18 @@ export function StoreSettingsView() {
   }, [config, form]);
 
   // ================= HANDLERS: BANNER TRANG CHỦ =================
-  const handleBannerChange = (
-    id: string,
-    field: keyof HeroBannerItem,
-    value: string | boolean,
-  ) => {
-    setCustomBanners(
-      banners.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
+  const handleBannerChange = useCallback(
+    (id: string, field: keyof HeroBannerItem, value: string | boolean) => {
+      setCustomBanners(
+        banners.map((item) =>
+          item.id === id ? { ...item, [field]: value } : item,
+        ),
+      );
+    },
+    [banners],
+  );
 
-  const handleAddBanner = () => {
+  const handleAddBanner = useCallback(() => {
     if (banners.length >= 10) {
       message.warning('Tối đa 10 slide banner trên trang chủ!');
       return;
@@ -556,86 +152,72 @@ export function StoreSettingsView() {
       },
     ]);
     setEditingBannerId(newId);
-  };
+  }, [banners, message]);
 
-  const handleRemoveBanner = (id: string) => {
-    setCustomBanners(banners.filter((item) => item.id !== id));
-    if (editingBannerId === id) {
-      setEditingBannerId(null);
-    }
-  };
+  const handleRemoveBanner = useCallback(
+    (id: string) => {
+      setCustomBanners(banners.filter((item) => item.id !== id));
+      setEditingBannerId((prev) => (prev === id ? null : prev));
+    },
+    [banners],
+  );
 
-  const handleReorderBanners = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) return;
-    const next = [...banners];
-    const [moved] = next.splice(fromIndex, 1);
-    next.splice(toIndex, 0, moved);
-    setCustomBanners(next);
-  };
-
-  const handleRestoreDefaultBanners = () => {
+  const handleRestoreDefaultBanners = useCallback(() => {
     setCustomBanners(DEFAULT_HERO_BANNERS);
-    message.info('Đã nạp bộ 4 Banner mặc định. Nhấn "Lưu cấu hình" để áp dụng!');
-  };
+    message.info(
+      'Đã nạp bộ 4 Banner mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
+    );
+  }, [message]);
 
-  // ================= HANDLERS: TRIẾT LÝ & CÂU CHUYỆN THƯƠNG HIỆU =================
-  const handleBrandStoryFieldChange = (
-    field: keyof Omit<BrandStoryConfig, 'pillars' | 'craftTiles'>,
-    value: string,
-  ) => {
-    setCustomBrandStory({
-      ...brandStory,
-      [field]: value,
-    });
-  };
+  // ================= HANDLERS: BRAND STORY =================
+  const handleBrandStoryFieldChange = useCallback(
+    (
+      field: keyof Omit<BrandStoryConfig, 'pillars' | 'craftTiles'>,
+      value: string,
+    ) => {
+      setCustomBrandStory({ ...brandStory, [field]: value });
+    },
+    [brandStory],
+  );
 
-  const handlePillarChange = (
-    idx: number,
-    field: 'title' | 'description',
-    value: string,
-  ) => {
-    const nextPillars = [...brandStory.pillars];
-    nextPillars[idx] = { ...nextPillars[idx], [field]: value };
-    setCustomBrandStory({
-      ...brandStory,
-      pillars: nextPillars,
-    });
-  };
+  const handlePillarChange = useCallback(
+    (idx: number, field: 'title' | 'description', value: string) => {
+      const nextPillars = [...brandStory.pillars];
+      nextPillars[idx] = { ...nextPillars[idx], [field]: value };
+      setCustomBrandStory({ ...brandStory, pillars: nextPillars });
+    },
+    [brandStory],
+  );
 
-  const handleTileChange = (
-    idx: number,
-    field: 'imageUrl' | 'caption',
-    value: string,
-  ) => {
-    const nextTiles = [...brandStory.craftTiles];
-    nextTiles[idx] = { ...nextTiles[idx], [field]: value };
-    setCustomBrandStory({
-      ...brandStory,
-      craftTiles: nextTiles,
-    });
-  };
+  const handleTileChange = useCallback(
+    (idx: number, field: 'imageUrl' | 'caption', value: string) => {
+      const nextTiles = [...brandStory.craftTiles];
+      nextTiles[idx] = { ...nextTiles[idx], [field]: value };
+      setCustomBrandStory({ ...brandStory, craftTiles: nextTiles });
+    },
+    [brandStory],
+  );
 
-  const handleRestoreDefaultBrandStory = () => {
+  const handleRestoreDefaultBrandStory = useCallback(() => {
     setCustomBrandStory(DEFAULT_BRAND_STORY);
     message.info(
       'Đã nạp nội dung Triết lý & Câu chuyện thương hiệu mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
     );
-  };
+  }, [message]);
 
   // ================= HANDLERS: THỰC ĐƠN ĐẶC SẮC =================
-  const handleCategoryChange = (
-    id: string,
-    field: keyof CuratedCategoryItem,
-    value: string | boolean,
-  ) => {
-    setCustomCategories(
-      categories.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
+  const handleCategoryChange = useCallback(
+    (id: string, field: keyof CuratedCategoryItem, value: string | boolean) => {
+      setCustomCategories(
+        categories.map((item) =>
+          item.id === id ? { ...item, [field]: value } : item,
+        ),
+      );
+    },
+    [categories],
+  );
 
-  const handleAddCategory = () => {
+  const handleAddCategory = useCallback(() => {
     if (categories.length >= 12) {
       message.warning('Tối đa 12 danh mục thực đơn đặc sắc trên trang chủ!');
       return;
@@ -654,46 +236,40 @@ export function StoreSettingsView() {
       },
     ]);
     setEditingCategoryId(newId);
-  };
+  }, [categories, message]);
 
-  const handleRemoveCategory = (id: string) => {
-    setCustomCategories(categories.filter((item) => item.id !== id));
-    if (editingCategoryId === id) {
-      setEditingCategoryId(null);
-    }
-  };
+  const handleRemoveCategory = useCallback(
+    (id: string) => {
+      setCustomCategories(categories.filter((item) => item.id !== id));
+      setEditingCategoryId((prev) => (prev === id ? null : prev));
+    },
+    [categories],
+  );
 
-  const handleReorderCategories = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) return;
-    const next = [...categories];
-    const [moved] = next.splice(fromIndex, 1);
-    next.splice(toIndex, 0, moved);
-    setCustomCategories(next);
-  };
-
-  const handleRestoreDefaultCategories = () => {
+  const handleRestoreDefaultCategories = useCallback(() => {
     setCustomCategories(DEFAULT_CURATED_CATEGORIES);
     message.info(
       'Đã nạp bộ 6 Thực đơn đặc sắc mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
     );
-  };
+  }, [message]);
 
   // ================= HANDLERS: TIN TỨC & KHUYẾN MÃI =================
-  const handleNewsChange = (
-    id: string,
-    field: keyof CulinaryNewsItem,
-    value: string | boolean,
-  ) => {
-    setCustomNews(
-      newsList.map((item) =>
-        item.id === id ? { ...item, [field]: value } : item,
-      ),
-    );
-  };
+  const handleNewsChange = useCallback(
+    (id: string, field: keyof CulinaryNewsItem, value: string | boolean) => {
+      setCustomNews(
+        newsList.map((item) =>
+          item.id === id ? { ...item, [field]: value } : item,
+        ),
+      );
+    },
+    [newsList],
+  );
 
-  const handleAddNews = () => {
+  const handleAddNews = useCallback(() => {
     if (newsList.length >= 12) {
-      message.warning('Tối đa 12 bài viết tin tức & khuyến mãi trên trang chủ!');
+      message.warning(
+        'Tối đa 12 bài viết tin tức & khuyến mãi trên trang chủ!',
+      );
       return;
     }
     const newId = `news-${Date.now()}`;
@@ -716,229 +292,168 @@ export function StoreSettingsView() {
       },
     ]);
     setEditingNewsId(newId);
-  };
+  }, [newsList, message]);
 
-  const handleRemoveNews = (id: string) => {
-    setCustomNews(newsList.filter((item) => item.id !== id));
-    if (editingNewsId === id) {
-      setEditingNewsId(null);
-    }
-  };
+  const handleRemoveNews = useCallback(
+    (id: string) => {
+      setCustomNews(newsList.filter((item) => item.id !== id));
+      setEditingNewsId((prev) => (prev === id ? null : prev));
+    },
+    [newsList],
+  );
 
-  const handleReorderNews = (fromIndex: number, toIndex: number) => {
-    if (fromIndex === toIndex) return;
-    const next = [...newsList];
-    const [moved] = next.splice(fromIndex, 1);
-    next.splice(toIndex, 0, moved);
-    setCustomNews(next);
-  };
-
-  const handleRestoreDefaultNews = () => {
+  const handleRestoreDefaultNews = useCallback(() => {
     setCustomNews(DEFAULT_CULINARY_NEWS);
     message.info(
       'Đã nạp bộ 3 bài Tin tức & Khuyến mãi mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
     );
-  };
+  }, [message]);
 
-  // ================= HANDLERS: MOBILE TOUCH / POINTER DRAG & DROP =================
-  const startPointerDrag = (
-    e: React.PointerEvent<HTMLDivElement>,
-    listType: 'banner' | 'category' | 'news',
-    startIndex: number,
-  ) => {
-    if (listType === 'banner') {
-      startPointerListDrag({
-        event: e,
-        startIndex,
-        items: banners,
-        itemSelector: '[data-dnd-list="banner"]',
-        indexAttribute: 'data-dnd-index',
-        onDragStateChange: (dIdx, oIdx) => {
-          setDraggedBannerIdx(dIdx);
-          setDragOverBannerIdx(oIdx);
-        },
-        onPreviewChange: (reordered) => {
-          setCustomBanners(reordered);
-        },
-      });
-      return;
-    }
+  // ================= HANDLERS: FOOTER & STORE BACKGROUND =================
+  const handleFooterFieldChange = useCallback(
+    <K extends keyof FooterConfig>(field: K, value: FooterConfig[K]) => {
+      setCustomFooter({ ...footerConfig, [field]: value });
+    },
+    [footerConfig],
+  );
 
-    if (listType === 'category') {
-      startPointerListDrag({
-        event: e,
-        startIndex,
-        items: categories,
-        itemSelector: '[data-dnd-list="category"]',
-        indexAttribute: 'data-dnd-index',
-        onDragStateChange: (dIdx, oIdx) => {
-          setDraggedCatIdx(dIdx);
-          setDragOverCatIdx(oIdx);
-        },
-        onPreviewChange: (reordered) => {
-          setCustomCategories(reordered);
-        },
-      });
-      return;
-    }
-
-    startPointerListDrag({
-      event: e,
-      startIndex,
-      items: newsList,
-      itemSelector: '[data-dnd-list="news"]',
-      indexAttribute: 'data-dnd-index',
-      onDragStateChange: (dIdx, oIdx) => {
-        setDraggedNewsIdx(dIdx);
-        setDragOverNewsIdx(oIdx);
-      },
-      onPreviewChange: (reordered) => {
-        setCustomNews(reordered);
-      },
-    });
-  };
-
-  // ================= HANDLERS: CHÂN TRANG (FOOTER & HOA VĂN NHẬT BẢN) =================
-  const handleFooterFieldChange = <K extends keyof FooterConfig>(
-    field: K,
-    value: FooterConfig[K],
-  ) => {
-    setCustomFooter({
-      ...footerConfig,
-      [field]: value,
-    });
-  };
-
-  const handleRestoreDefaultFooter = () => {
+  const handleRestoreDefaultFooter = useCallback(() => {
     setCustomFooter(DEFAULT_FOOTER_CONFIG);
     message.info(
       'Đã nạp cấu hình Chân trang & Hoa văn sóng biển Nhật Bản (Seigaiha) mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
     );
-  };
+  }, [message]);
 
-  // ================= HANDLERS: ẢNH NỀN & HOA VĂN TOÀN CỬA HÀNG =================
-  const handleStoreBgFieldChange = <K extends keyof StoreBackgroundConfig>(
-    field: K,
-    value: StoreBackgroundConfig[K],
-  ) => {
-    setCustomStoreBg({
-      ...backgroundConfig,
-      [field]: value,
-    });
-  };
+  const handleStoreBgFieldChange = useCallback(
+    <K extends keyof StoreBackgroundConfig>(
+      field: K,
+      value: StoreBackgroundConfig[K],
+    ) => {
+      setCustomStoreBg({ ...backgroundConfig, [field]: value });
+    },
+    [backgroundConfig],
+  );
 
-  const handleRestoreDefaultStoreBg = () => {
+  const handleRestoreDefaultStoreBg = useCallback(() => {
     setCustomStoreBg(DEFAULT_STORE_BACKGROUND_CONFIG);
     message.info(
       'Đã khôi phục Nền cửa hàng về chế độ Nền trơn mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
     );
-  };
+  }, [message]);
 
-  const uploadBgFileToCdn = async (
-    section: 'storeBg' | 'footerBg',
-    file: File,
-    sourceLabel = 'Đã tải ảnh lên Cloudinary CDN thành công!',
-  ): Promise<string | null> => {
-    if (!file.type.startsWith('image/')) {
-      message.error('Vui lòng chọn hoặc dán file hình ảnh hợp lệ (PNG, JPG, WEBP)!');
-      return null;
-    }
-    if (file.size > 5 * 1024 * 1024) {
-      message.error('Dung lượng ảnh tối đa cho phép là 5MB!');
-      return null;
-    }
-    try {
-      setUploadingTarget({ section, id: section });
-      const res = await catalogApi.uploadImage(file);
-      if (section === 'storeBg') {
-        setCustomStoreBg((prev) => ({
-          ...(prev ?? backgroundConfig),
-          patternPreset: 'custom',
-          customBgImageUrl: res.url,
-        }));
-      } else {
-        setCustomFooter((prev) => ({
-          ...(prev ?? footerConfig),
-          patternPreset: 'custom',
-          customBgImageUrl: res.url,
-        }));
-      }
-      message.success(sourceLabel);
-      return res.url;
-    } catch (err: unknown) {
-      const msg =
-        err instanceof Error ? err.message : 'Tải ảnh lên Cloudinary CDN thất bại';
-      message.error(msg);
-      return null;
-    } finally {
-      setUploadingTarget(null);
-    }
-  };
-
-  const handleBgUrlInputChange = (
-    section: 'storeBg' | 'footerBg',
-    rawValue: string,
-  ) => {
-    const trimmed = rawValue.trim();
-    if (trimmed.startsWith('data:image/')) {
-      const convertedFile = dataUrlToImageFile(trimmed, section);
-      if (!convertedFile) {
+  const uploadBgFileToCdn = useCallback(
+    async (
+      section: 'storeBg' | 'footerBg',
+      file: File,
+      sourceLabel = 'Đã tải ảnh lên Cloudinary CDN thành công!',
+    ): Promise<string | null> => {
+      if (!file.type.startsWith('image/')) {
         message.error(
-          'Chuỗi ảnh Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" hoặc dùng link ảnh trực tiếp (https://...)!',
+          'Vui lòng chọn hoặc dán file hình ảnh hợp lệ (PNG, JPG, WEBP)!',
+        );
+        return null;
+      }
+      if (file.size > 5 * 1024 * 1024) {
+        message.error('Dung lượng ảnh tối đa cho phép là 5MB!');
+        return null;
+      }
+      try {
+        setUploadingTarget({ section, id: section });
+        const res = await catalogApi.uploadImage(file);
+        if (section === 'storeBg') {
+          setCustomStoreBg((prev) => ({
+            ...(prev ?? backgroundConfig),
+            patternPreset: 'custom',
+            customBgImageUrl: res.url,
+          }));
+        } else {
+          setCustomFooter((prev) => ({
+            ...(prev ?? footerConfig),
+            patternPreset: 'custom',
+            customBgImageUrl: res.url,
+          }));
+        }
+        message.success(sourceLabel);
+        return res.url;
+      } catch (err: unknown) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Tải ảnh lên Cloudinary CDN thất bại';
+        message.error(msg);
+        return null;
+      } finally {
+        setUploadingTarget(null);
+      }
+    },
+    [backgroundConfig, footerConfig, message],
+  );
+
+  const handleBgUrlInputChange = useCallback(
+    (section: 'storeBg' | 'footerBg', rawValue: string) => {
+      const trimmed = rawValue.trim();
+      if (trimmed.startsWith('data:image/')) {
+        const convertedFile = dataUrlToImageFile(trimmed, section);
+        if (!convertedFile) {
+          message.error(
+            'Chuỗi ảnh Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" hoặc dùng link ảnh trực tiếp (https://...)!',
+          );
+          return;
+        }
+        void uploadBgFileToCdn(
+          section,
+          convertedFile,
+          'Đã tự động chuyển ảnh Base64 vừa dán lên Cloudinary CDN!',
         );
         return;
       }
-      void uploadBgFileToCdn(
-        section,
-        convertedFile,
-        'Đã tự động chuyển ảnh Base64 vừa dán lên Cloudinary CDN!',
-      );
-      return;
-    }
 
-    if (section === 'storeBg') {
-      handleStoreBgFieldChange('customBgImageUrl', rawValue);
-    } else {
-      handleFooterFieldChange('customBgImageUrl', rawValue);
-    }
-  };
-
-  const handleBgInputPaste = (
-    section: 'storeBg' | 'footerBg',
-    e: React.ClipboardEvent<HTMLInputElement>,
-  ) => {
-    const files = e.clipboardData?.files;
-    if (files && files.length > 0) {
-      const imgFile = Array.from(files).find((f) => f.type.startsWith('image/'));
-      if (imgFile) {
-        e.preventDefault();
-        void uploadBgFileToCdn(
-          section,
-          imgFile,
-          'Đã tải ảnh dán từ Clipboard lên Cloudinary CDN!',
-        );
+      if (section === 'storeBg') {
+        handleStoreBgFieldChange('customBgImageUrl', rawValue);
+      } else {
+        handleFooterFieldChange('customBgImageUrl', rawValue);
       }
-    }
-  };
+    },
+    [
+      handleFooterFieldChange,
+      handleStoreBgFieldChange,
+      message,
+      uploadBgFileToCdn,
+    ],
+  );
+
+  const handleBgInputPaste = useCallback(
+    (
+      section: 'storeBg' | 'footerBg',
+      e: React.ClipboardEvent<HTMLInputElement>,
+    ) => {
+      const files = e.clipboardData?.files;
+      if (files && files.length > 0) {
+        const imgFile = Array.from(files).find((f) =>
+          f.type.startsWith('image/'),
+        );
+        if (imgFile) {
+          e.preventDefault();
+          void uploadBgFileToCdn(
+            section,
+            imgFile,
+            'Đã tải ảnh dán từ Clipboard lên Cloudinary CDN!',
+          );
+        }
+      }
+    },
+    [uploadBgFileToCdn],
+  );
 
   // ================= HANDLERS: CLOUDINARY CDN UPLOAD DÙNG CHUNG =================
-  const triggerUpload = (
-    section:
-      | 'banner'
-      | 'category'
-      | 'news'
-      | 'storyTile'
-      | 'footerBg'
-      | 'storeBg',
-    id: string,
-  ) => {
-    setTargetUpload({ section, id });
+  const triggerUpload = useCallback((section: UploadSection, id: string) => {
+    targetUploadRef.current = { section, id };
     fileInputRef.current?.click();
-  };
+  }, []);
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    const target = targetUpload;
+    const target = targetUploadRef.current;
     if (!file || !target) return;
 
     if (!file.type.startsWith('image/')) {
@@ -980,11 +495,12 @@ export function StoreSettingsView() {
       }
       message.success('Đã tải ảnh lên Cloudinary CDN thành công!');
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Tải ảnh lên CDN thất bại';
+      const msg =
+        err instanceof Error ? err.message : 'Tải ảnh lên CDN thất bại';
       message.error(msg);
     } finally {
       setUploadingTarget(null);
-      setTargetUpload(null);
+      targetUploadRef.current = null;
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
       }
@@ -995,8 +511,11 @@ export function StoreSettingsView() {
     customerOrderingEnabled: boolean;
     contactPhone: string;
   }) => {
-    const invalidBanner = banners.find((b) => !b.imageUrl || !b.imageUrl.trim());
+    const invalidBanner = banners.find(
+      (b) => !b.imageUrl || !b.imageUrl.trim(),
+    );
     if (invalidBanner) {
+      setActiveTab('homepage-cms');
       setEditingBannerId(invalidBanner.id);
       message.error(
         'Vui lòng tải ảnh lên CDN hoặc nhập đường dẫn URL ảnh cho Slide Banner!',
@@ -1005,9 +524,10 @@ export function StoreSettingsView() {
     }
 
     const invalidStoryTile = brandStory.craftTiles.find(
-      (t) => !t.imageUrl?.trim() || !t.caption?.trim(),
+      (tile) => !tile.imageUrl?.trim() || !tile.caption?.trim(),
     );
     if (invalidStoryTile) {
+      setActiveTab('homepage-cms');
       setEditingStoryBlock('tiles');
       message.error(
         'Vui lòng cung cấp đủ 2 bức ảnh CDN và chú thích trong phần Câu chuyện thương hiệu!',
@@ -1019,6 +539,7 @@ export function StoreSettingsView() {
       (c) => !c.title?.trim() || !c.imageUrl?.trim(),
     );
     if (invalidCat) {
+      setActiveTab('homepage-cms');
       setEditingCategoryId(invalidCat.id);
       message.error(
         'Vui lòng nhập đầy đủ Tên danh mục và Hình ảnh CDN cho mục Thực đơn đặc sắc!',
@@ -1030,6 +551,7 @@ export function StoreSettingsView() {
       (n) => !n.title?.trim() || !n.imageUrl?.trim(),
     );
     if (invalidNews) {
+      setActiveTab('homepage-cms');
       setEditingNewsId(invalidNews.id);
       message.error(
         'Vui lòng nhập đầy đủ Tiêu đề và Hình ảnh CDN cho bài Tin tức & Khuyến mãi!',
@@ -1041,6 +563,7 @@ export function StoreSettingsView() {
     if (resolvedStoreBgUrl.startsWith('data:image/')) {
       const converted = dataUrlToImageFile(resolvedStoreBgUrl, 'storeBg');
       if (!converted) {
+        setActiveTab('homepage-cms');
         setIsEditingStoreBg(true);
         message.error(
           'Chuỗi ảnh nền Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" để tải lên CDN!',
@@ -1053,6 +576,7 @@ export function StoreSettingsView() {
         'Đã tự động chuyển ảnh nền cửa hàng lên Cloudinary CDN!',
       );
       if (!uploadedUrl) {
+        setActiveTab('homepage-cms');
         setIsEditingStoreBg(true);
         return;
       }
@@ -1063,6 +587,7 @@ export function StoreSettingsView() {
       backgroundConfig.patternPreset === 'custom' &&
       !resolvedStoreBgUrl
     ) {
+      setActiveTab('homepage-cms');
       setIsEditingStoreBg(true);
       message.error(
         'Vui lòng tải ảnh nền cửa hàng lên CDN hoặc nhập URL ảnh (hoặc chọn Nền trơn / Hoa văn Nhật)!',
@@ -1071,6 +596,7 @@ export function StoreSettingsView() {
     }
 
     if (resolvedStoreBgUrl.length > 8192) {
+      setActiveTab('homepage-cms');
       setIsEditingStoreBg(true);
       message.error(
         'Đường dẫn URL ảnh nền cửa hàng quá dài (tối đa 8192 ký tự). Vui lòng tải ảnh lên Cloudinary CDN!',
@@ -1082,6 +608,7 @@ export function StoreSettingsView() {
     if (resolvedFooterBgUrl.startsWith('data:image/')) {
       const converted = dataUrlToImageFile(resolvedFooterBgUrl, 'footerBg');
       if (!converted) {
+        setActiveTab('homepage-cms');
         setEditingFooterBlock('background');
         message.error(
           'Chuỗi ảnh nền chân trang Base64 không hợp lệ. Vui lòng bấm "Chọn ảnh từ máy" để tải lên CDN!',
@@ -1094,6 +621,7 @@ export function StoreSettingsView() {
         'Đã tự động chuyển ảnh nền chân trang lên Cloudinary CDN!',
       );
       if (!uploadedUrl) {
+        setActiveTab('homepage-cms');
         setEditingFooterBlock('background');
         return;
       }
@@ -1101,6 +629,7 @@ export function StoreSettingsView() {
     }
 
     if (resolvedFooterBgUrl.length > 8192) {
+      setActiveTab('homepage-cms');
       setEditingFooterBlock('background');
       message.error(
         'Đường dẫn URL ảnh nền chân trang quá dài (tối đa 8192 ký tự). Vui lòng tải ảnh lên Cloudinary CDN!',
@@ -1135,9 +664,9 @@ export function StoreSettingsView() {
             title: p.title?.trim() || '',
             description: p.description?.trim() || '',
           })),
-          craftTiles: brandStory.craftTiles.map((t) => ({
-            imageUrl: t.imageUrl?.trim() || '',
-            caption: t.caption?.trim() || '',
+          craftTiles: brandStory.craftTiles.map((tile) => ({
+            imageUrl: tile.imageUrl?.trim() || '',
+            caption: tile.caption?.trim() || '',
           })),
         },
         curatedCategories: categories.map((c) => ({
@@ -1182,7 +711,9 @@ export function StoreSettingsView() {
           scope: backgroundConfig.scope || 'home_menu',
         },
       });
-      message.success('Cập nhật cấu hình cửa hàng & Giao diện trang chủ thành công!');
+      message.success(
+        'Cập nhật cấu hình cửa hàng & Giao diện trang chủ thành công!',
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Cập nhật thất bại';
       message.error(msg);
@@ -1221,7 +752,8 @@ export function StoreSettingsView() {
       >
         <div className="space-y-4">
           <Tabs
-            defaultActiveKey="operations"
+            activeKey={activeTab}
+            onChange={setActiveTab}
             items={[
               {
                 key: 'operations',
@@ -1232,94 +764,9 @@ export function StoreSettingsView() {
                   </span>
                 ),
                 children: (
-                  <div className="space-y-4 pt-1">
-                    {/* Card 1: Trạng thái đặt hàng Storefront */}
-                    <SushiSectionCard
-                      icon={<Storefront size={18} />}
-                      title={t('storeSettingsPage.storefrontSectionTitle')}
-                      headerRight={
-                        isOrderingEnabled ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/25">
-                            <CheckCircle size={13} weight="fill" />
-                            {t('storeSettingsPage.statusReceiving')}
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-2xs font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/25">
-                            <WarningCircle size={13} weight="fill" />
-                            {t('storeSettingsPage.statusCallOnly')}
-                          </span>
-                        )
-                      }
-                    >
-                      <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-sushi-border/60">
-                        <div className="space-y-1 min-w-0 pr-2">
-                          <div className="text-sm font-semibold text-sushi-text">
-                            {t('storeSettingsPage.allowOnlineOrderingTitle')}
-                          </div>
-                          <p className="text-xs text-sushi-text-muted leading-relaxed">
-                            {isOrderingEnabled
-                              ? t('storeSettingsPage.allowOnlineOrderingOnDesc')
-                              : t('storeSettingsPage.allowOnlineOrderingOffDesc')}
-                          </p>
-                        </div>
-
-                        <Form.Item
-                          name="customerOrderingEnabled"
-                          valuePropName="checked"
-                          className="mb-0 shrink-0"
-                        >
-                          <Switch
-                            checkedChildren={t('paymentSettingsPage.switchOn')}
-                            unCheckedChildren={t('paymentSettingsPage.switchOff')}
-                          />
-                        </Form.Item>
-                      </div>
-                    </SushiSectionCard>
-
-                    {/* Card 2: Hotline nhận đơn */}
-                    <SushiSectionCard
-                      icon={<PhoneCall size={18} />}
-                      title={t('storeSettingsPage.hotlineSectionTitle')}
-                    >
-                      <div className="space-y-2">
-                        <Form.Item
-                          name="contactPhone"
-                          label={
-                            <span className="font-medium text-xs sm:text-sm text-sushi-text">
-                              {t('storeSettingsPage.hotlineLabel')}
-                            </span>
-                          }
-                          rules={[
-                            {
-                              required: true,
-                              message: 'Vui lòng nhập số điện thoại hotline',
-                            },
-                            {
-                              pattern: VIETNAM_PHONE_REGEX,
-                              message:
-                                'Số điện thoại không hợp lệ (hỗ trợ số di động 10 số, đầu số 1800/1900 hoặc số cố định)',
-                            },
-                          ]}
-                          className="mb-1"
-                        >
-                          <Input
-                            size="large"
-                            placeholder={t('storeSettingsPage.hotlinePlaceholder')}
-                            prefix={
-                              <PhoneCall
-                                size={18}
-                                className="text-sushi-text-muted mr-1"
-                              />
-                            }
-                            className="w-full sm:max-w-md h-11 rounded-xl bg-zinc-900/80 border-sushi-border text-sushi-text"
-                          />
-                        </Form.Item>
-                        <p className="text-2xs sm:text-xs text-sushi-text-muted leading-relaxed">
-                          {t('storeSettingsPage.hotlineHint')}
-                        </p>
-                      </div>
-                    </SushiSectionCard>
-                  </div>
+                  <StoreOperationsSection
+                    isOrderingEnabled={isOrderingEnabled}
+                  />
                 ),
               },
               {
@@ -1332,1991 +779,96 @@ export function StoreSettingsView() {
                 ),
                 children: (
                   <div className="space-y-4 pt-1">
-                    {/* Card Nền Cửa Hàng: Ảnh Nền & Hoa Văn Toàn Cửa Hàng */}
-                    {(() => {
-                      const activeBgPatternInfo =
-                        JAPANESE_PATTERNS.find(
-                          (p) => p.id === backgroundConfig.patternPreset,
-                        ) ||
-                        JAPANESE_PATTERNS.find((p) => p.id === 'none') ||
-                        JAPANESE_PATTERNS[0];
-                      const activeScopeInfo =
-                        STORE_BG_SCOPE_OPTIONS.find(
-                          (s) => s.id === backgroundConfig.scope,
-                        ) || STORE_BG_SCOPE_OPTIONS[0];
-                      const isCustomStoreBgUrlValid = isRenderableImageUrl(
-                        backgroundConfig.customBgImageUrl,
-                      );
-                      const previewStorePatternStyle =
-                        backgroundConfig.patternPreset !== 'none' &&
-                        backgroundConfig.patternPreset !== 'custom'
-                          ? getJapanesePatternDataUri(
-                              backgroundConfig.patternPreset,
-                              0.28,
-                              '#d4a853',
-                            )
-                          : {};
+                    <StoreBackgroundSection
+                      backgroundConfig={backgroundConfig}
+                      isEditing={isEditingStoreBg}
+                      onChangeEditing={setIsEditingStoreBg}
+                      isUploading={uploadingTarget?.section === 'storeBg'}
+                      onRestoreDefault={handleRestoreDefaultStoreBg}
+                      onFieldChange={handleStoreBgFieldChange}
+                      onTriggerUpload={() =>
+                        triggerUpload('storeBg', 'storeBg')
+                      }
+                      onUrlInputChange={(val) =>
+                        handleBgUrlInputChange('storeBg', val)
+                      }
+                      onInputPaste={(e) => handleBgInputPaste('storeBg', e)}
+                    />
 
-                      return (
-                        <SushiSectionCard
-                          icon={<Palette size={18} />}
-                          title="Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)"
-                          description="Thêm ảnh nền không gian quán (Cloudinary CDN) hoặc hoa văn Nhật Bản chạy xuyên suốt cửa hàng, tự động phủ lớp bảo vệ chữ cho cả Chế độ Sáng & Tối."
-                          onRestoreDefault={handleRestoreDefaultStoreBg}
-                          restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                        >
-                          <SushiCmsItemRow
-                            badge="Nền Web"
-                            isEditing={isEditingStoreBg}
-                            onClick={() => setIsEditingStoreBg(true)}
-                            editLabel="Tùy chỉnh nền"
-                            thumbnail={
-                              <div
-                                className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center bg-zinc-950"
-                                style={
-                                  previewStorePatternStyle.backgroundImage
-                                    ? {
-                                        backgroundImage:
-                                          previewStorePatternStyle.backgroundImage,
-                                        backgroundSize: '28px 14px',
-                                      }
-                                    : undefined
-                                }
-                              >
-                                {backgroundConfig.patternPreset === 'custom' &&
-                                  isCustomStoreBgUrlValid && (
-                                    <>
-                                      <div
-                                        className="absolute inset-0 bg-cover bg-center"
-                                        style={{
-                                          backgroundImage: `url("${backgroundConfig.customBgImageUrl}")`,
-                                        }}
-                                      />
-                                      <div className="absolute inset-0 bg-black/45" />
-                                    </>
-                                  )}
-                                <span className="relative z-10 text-[10px] font-bold text-sushi-gold drop-shadow">
-                                  {activeBgPatternInfo.japanese.slice(0, 2)}
-                                </span>
-                              </div>
-                            }
-                            title={activeBgPatternInfo.name}
-                            titleBadges={
-                              <>
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
-                                  {activeBgPatternInfo.japanese}
-                                </span>
-                                {backgroundConfig.patternPreset !== 'none' && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/25 shrink-0">
-                                    {activeScopeInfo.label.replace(
-                                      ' (Khuyên dùng)',
-                                      '',
-                                    )}
-                                  </span>
-                                )}
-                              </>
-                            }
-                            subtitle={
-                              backgroundConfig.patternPreset === 'none'
-                                ? 'Đang sử dụng nền trơn tối giản mặc định • Nhấn Tùy chỉnh để tải ảnh nền cửa hàng'
-                                : backgroundConfig.patternPreset === 'custom'
-                                  ? `Lớp phủ bảo vệ chữ: ${backgroundConfig.overlayOpacity}% • Làm mờ: ${backgroundConfig.blurPx}px • Kiểu: ${backgroundConfig.imageSizing === 'repeat' ? 'Lặp vân (Repeat)' : 'Phủ khung (Cover)'}`
-                                  : `Độ nét hoa văn vàng kim: ${backgroundConfig.patternOpacity}% • Hiển thị: ${activeScopeInfo.label}`
-                            }
-                          />
-                        </SushiSectionCard>
-                      );
-                    })()}
-
-                    {/* Card 3: Quản lý Banner Trang Chủ */}
-                    <SushiSectionCard
-                      icon={<Images size={18} />}
-                      title={t('storeSettingsPage.heroBannersTitle')}
-                      description={t('storeSettingsPage.heroBannersDesc')}
+                    <HeroBannersSection
+                      banners={banners}
+                      editingBannerId={editingBannerId}
+                      onChangeEditingBannerId={setEditingBannerId}
+                      uploadingTarget={uploadingTarget}
+                      onAddBanner={handleAddBanner}
+                      onRemoveBanner={handleRemoveBanner}
+                      onBannerChange={handleBannerChange}
+                      onReplaceBanners={setCustomBanners}
                       onRestoreDefault={handleRestoreDefaultBanners}
-                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                      headerRight={
-                        <Button
-                          size="small"
-                          type="primary"
-                          onClick={handleAddBanner}
-                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                        >
-                          <Plus size={13} weight="bold" />
-                          <span>{t('storeSettingsPage.addSlideBtn')}</span>
-                        </Button>
-                      }
-                    >
-                      <div className="space-y-2.5">
-                        {banners.map((banner, index) => (
-                          <SushiCmsItemRow
-                            key={banner.id}
-                            badge={`Slide #${index + 1}`}
-                            title={banner.highlightTitle || 'Chưa đặt tiêu đề'}
-                            titleBadges={
-                              !banner.imageUrl?.trim() ? (
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                  Chưa có ảnh
-                                </span>
-                              ) : undefined
-                            }
-                            subtitle={banner.leadTitle}
-                            isActive={banner.isActive !== false}
-                            isEditing={editingBannerId === banner.id}
-                            isDragging={draggedBannerIdx === index}
-                            isDragOver={dragOverBannerIdx === index}
-                            onClick={() => setEditingBannerId(banner.id)}
-                            editLabel={t('storeSettingsPage.editBtn')}
-                            switchConfig={{
-                              checked: banner.isActive !== false,
-                              onChange: (checked) =>
-                                handleBannerChange(
-                                  banner.id,
-                                  'isActive',
-                                  checked,
-                                ),
-                              checkedLabel: t('storeSettingsPage.switchOn'),
-                              uncheckedLabel: t('storeSettingsPage.switchOff'),
-                            }}
-                            onDelete={
-                              banners.length > 1
-                                ? () => handleRemoveBanner(banner.id)
-                                : undefined
-                            }
-                            deleteTitle="Xóa slide này"
-                            onPointerDragStart={(e) =>
-                              startPointerDrag(e, 'banner', index)
-                            }
-                            dndItemProps={{
-                              'data-dnd-list': 'banner',
-                              'data-dnd-index': index,
-                              draggable: true,
-                              onDragStart: (e) => {
-                                setDraggedBannerIdx(index);
-                                e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData(
-                                  'text/plain',
-                                  String(index),
-                                );
-                              },
-                              onDragOver: (e) => {
-                                e.preventDefault();
-                                e.dataTransfer.dropEffect = 'move';
-                                if (dragOverBannerIdx !== index) {
-                                  setDragOverBannerIdx(index);
-                                }
-                              },
-                              onDragLeave: () => {
-                                if (dragOverBannerIdx === index) {
-                                  setDragOverBannerIdx(null);
-                                }
-                              },
-                              onDrop: (e) => {
-                                e.preventDefault();
-                                if (
-                                  draggedBannerIdx !== null &&
-                                  draggedBannerIdx !== index
-                                ) {
-                                  handleReorderBanners(draggedBannerIdx, index);
-                                }
-                                setDraggedBannerIdx(null);
-                                setDragOverBannerIdx(null);
-                              },
-                              onDragEnd: () => {
-                                setDraggedBannerIdx(null);
-                                setDragOverBannerIdx(null);
-                              },
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </SushiSectionCard>
+                      onTriggerUpload={(id) => triggerUpload('banner', id)}
+                    />
 
-                    {/* Card 3.5: Quản lý Triết Lý & Câu Chuyện Thương Hiệu (Brand Story & CDN) */}
-                    <SushiSectionCard
-                      icon={<BookOpenText size={18} />}
-                      title={t('storeSettingsPage.brandStoryTitle')}
-                      description={t('storeSettingsPage.brandStoryDesc')}
+                    <BrandStorySection
+                      brandStory={brandStory}
+                      editingStoryBlock={editingStoryBlock}
+                      onChangeEditingStoryBlock={setEditingStoryBlock}
+                      uploadingTarget={uploadingTarget}
+                      onFieldChange={handleBrandStoryFieldChange}
+                      onPillarChange={handlePillarChange}
+                      onTileChange={handleTileChange}
                       onRestoreDefault={handleRestoreDefaultBrandStory}
-                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                    >
-                      <div className="space-y-2.5">
-                        {(
-                          [
-                            {
-                              key: 'card' as const,
-                              badge: 'Phần #1',
-                              title: t('storeSettingsPage.brandStoryPart1Title'),
-                              subtitle:
-                                brandStory.cardTitle ||
-                                'Hương vị chuẩn Nhật từ nguyên liệu tươi sống chọn lọc',
-                            },
-                            {
-                              key: 'story' as const,
-                              badge: 'Phần #2',
-                              title: 'Câu Chuyện Nghề & Tâm Huyết',
-                              subtitle:
-                                brandStory.storyHeading ||
-                                'Gìn giữ trọn vẹn tinh hoa ẩm thực truyền thống Nhật Bản',
-                            },
-                            {
-                              key: 'pillars' as const,
-                              badge: 'Phần #3',
-                              title: '3 Giá Trị Cốt Lõi (1 - 2 - 3)',
-                              subtitle: brandStory.pillars
-                                .map((p, i) => `${i + 1}. ${p.title}`)
-                                .join(' • '),
-                            },
-                            {
-                              key: 'tiles' as const,
-                              badge: 'Phần #4',
-                              title: '2 Ảnh Món Ăn Nghệ Thuật (Cloudinary CDN)',
-                              subtitle: brandStory.craftTiles
-                                .map((tile) => tile.caption)
-                                .join(' & '),
-                            },
-                          ] as const
-                        ).map((block) => (
-                          <SushiCmsItemRow
-                            key={block.key}
-                            badge={block.badge}
-                            title={block.title}
-                            subtitle={block.subtitle}
-                            isEditing={editingStoryBlock === block.key}
-                            onClick={() => setEditingStoryBlock(block.key)}
-                            editLabel={t('storeSettingsPage.editBtn')}
-                          />
-                        ))}
-                      </div>
-                    </SushiSectionCard>
+                      onTriggerTileUpload={(idx) =>
+                        triggerUpload('storyTile', String(idx))
+                      }
+                    />
 
-                    {/* Card 4: Quản lý Thực Đơn Đặc Sắc */}
-                    <SushiSectionCard
-                      icon={<SquaresFour size={18} />}
-                      title={t('storeSettingsPage.curatedCategoriesTitle')}
-                      description="Tùy chỉnh hình ảnh CDN, tên danh mục, chữ Nhật trang trí và từ khóa lọc chuyển tới trang Thực đơn."
+                    <CuratedCategoriesSection
+                      categories={categories}
+                      editingCategoryId={editingCategoryId}
+                      onChangeEditingCategoryId={setEditingCategoryId}
+                      uploadingTarget={uploadingTarget}
+                      onAddCategory={handleAddCategory}
+                      onRemoveCategory={handleRemoveCategory}
+                      onCategoryChange={handleCategoryChange}
+                      onReplaceCategories={setCustomCategories}
                       onRestoreDefault={handleRestoreDefaultCategories}
-                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                      headerRight={
-                        <Button
-                          size="small"
-                          type="primary"
-                          onClick={handleAddCategory}
-                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                        >
-                          <Plus size={13} weight="bold" />
-                          <span>{t('storeSettingsPage.addCategoryBtn')}</span>
-                        </Button>
-                      }
-                    >
-                      <div className="space-y-2.5">
-                        {categories.map((cat, index) => (
-                          <SushiCmsItemRow
-                            key={cat.id}
-                            badge={`Mục #${index + 1}`}
-                            title={cat.title || 'Chưa đặt tên danh mục'}
-                            titleBadges={
-                              <>
-                                {cat.japanese && (
-                                  <span className="text-2xs text-sushi-gold/80 font-serif shrink-0">
-                                    ({cat.japanese})
-                                  </span>
-                                )}
-                                {!cat.imageUrl?.trim() && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                    Chưa có ảnh
-                                  </span>
-                                )}
-                              </>
-                            }
-                            subtitle={cat.desc}
-                            isActive={cat.isActive !== false}
-                            isEditing={editingCategoryId === cat.id}
-                            isDragging={draggedCatIdx === index}
-                            isDragOver={dragOverCatIdx === index}
-                            onClick={() => setEditingCategoryId(cat.id)}
-                            editLabel={t('storeSettingsPage.editBtn')}
-                            switchConfig={{
-                              checked: cat.isActive !== false,
-                              onChange: (checked) =>
-                                handleCategoryChange(
-                                  cat.id,
-                                  'isActive',
-                                  checked,
-                                ),
-                              checkedLabel: t('storeSettingsPage.switchOn'),
-                              uncheckedLabel: t('storeSettingsPage.switchOff'),
-                            }}
-                            onDelete={
-                              categories.length > 1
-                                ? () => handleRemoveCategory(cat.id)
-                                : undefined
-                            }
-                            deleteTitle="Xóa danh mục này"
-                            onPointerDragStart={(e) =>
-                              startPointerDrag(e, 'category', index)
-                            }
-                            dndItemProps={{
-                              'data-dnd-list': 'category',
-                              'data-dnd-index': index,
-                              draggable: true,
-                              onDragStart: (e) => {
-                                setDraggedCatIdx(index);
-                                e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData(
-                                  'text/plain',
-                                  String(index),
-                                );
-                              },
-                              onDragOver: (e) => {
-                                e.preventDefault();
-                                e.dataTransfer.dropEffect = 'move';
-                                if (dragOverCatIdx !== index) {
-                                  setDragOverCatIdx(index);
-                                }
-                              },
-                              onDragLeave: () => {
-                                if (dragOverCatIdx === index) {
-                                  setDragOverCatIdx(null);
-                                }
-                              },
-                              onDrop: (e) => {
-                                e.preventDefault();
-                                if (
-                                  draggedCatIdx !== null &&
-                                  draggedCatIdx !== index
-                                ) {
-                                  handleReorderCategories(draggedCatIdx, index);
-                                }
-                                setDraggedCatIdx(null);
-                                setDragOverCatIdx(null);
-                              },
-                              onDragEnd: () => {
-                                setDraggedCatIdx(null);
-                                setDragOverCatIdx(null);
-                              },
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </SushiSectionCard>
+                      onTriggerUpload={(id) => triggerUpload('category', id)}
+                    />
 
-                    {/* Card 5: Quản lý Tin Tức & Khuyến Mãi */}
-                    <SushiSectionCard
-                      icon={<Newspaper size={18} />}
-                      title={t('storeSettingsPage.culinaryNewsTitle')}
-                      description="Cập nhật các chương trình ưu đãi, món mới theo mùa và câu chuyện ẩm thực trên trang chủ."
+                    <CulinaryNewsSection
+                      newsList={newsList}
+                      editingNewsId={editingNewsId}
+                      onChangeEditingNewsId={setEditingNewsId}
+                      uploadingTarget={uploadingTarget}
+                      onAddNews={handleAddNews}
+                      onRemoveNews={handleRemoveNews}
+                      onNewsChange={handleNewsChange}
+                      onReplaceNews={setCustomNews}
                       onRestoreDefault={handleRestoreDefaultNews}
-                      restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                      headerRight={
-                        <Button
-                          size="small"
-                          type="primary"
-                          onClick={handleAddNews}
-                          className="flex-1 sm:flex-initial justify-center h-8 rounded-lg text-2xs flex items-center gap-1"
-                        >
-                          <Plus size={13} weight="bold" />
-                          <span>{t('storeSettingsPage.addNewsBtn')}</span>
-                        </Button>
+                      onTriggerUpload={(id) => triggerUpload('news', id)}
+                    />
+
+                    <FooterSettingsSection
+                      footerConfig={footerConfig}
+                      editingFooterBlock={editingFooterBlock}
+                      onChangeEditingFooterBlock={setEditingFooterBlock}
+                      isUploading={uploadingTarget?.section === 'footerBg'}
+                      onRestoreDefault={handleRestoreDefaultFooter}
+                      onFieldChange={handleFooterFieldChange}
+                      onTriggerUpload={() =>
+                        triggerUpload('footerBg', 'footer')
                       }
-                    >
-                      <div className="space-y-2.5">
-                        {newsList.map((post, index) => (
-                          <SushiCmsItemRow
-                            key={post.id}
-                            badge={`Bài #${index + 1}`}
-                            title={post.title || 'Chưa đặt tiêu đề bài viết'}
-                            titleBadges={
-                              <>
-                                {post.tag && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-sushi-text-muted border border-zinc-700 shrink-0">
-                                    {post.tag}
-                                  </span>
-                                )}
-                                {!post.imageUrl?.trim() && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0">
-                                    Chưa có ảnh
-                                  </span>
-                                )}
-                              </>
-                            }
-                            subtitle={
-                              post.date ? `Ngày đăng: ${post.date}` : undefined
-                            }
-                            isActive={post.isActive !== false}
-                            isEditing={editingNewsId === post.id}
-                            isDragging={draggedNewsIdx === index}
-                            isDragOver={dragOverNewsIdx === index}
-                            onClick={() => setEditingNewsId(post.id)}
-                            editLabel={t('storeSettingsPage.editBtn')}
-                            switchConfig={{
-                              checked: post.isActive !== false,
-                              onChange: (checked) =>
-                                handleNewsChange(post.id, 'isActive', checked),
-                              checkedLabel: t('storeSettingsPage.switchOn'),
-                              uncheckedLabel: t('storeSettingsPage.switchOff'),
-                            }}
-                            onDelete={
-                              newsList.length > 1
-                                ? () => handleRemoveNews(post.id)
-                                : undefined
-                            }
-                            deleteTitle="Xóa bài viết này"
-                            onPointerDragStart={(e) =>
-                              startPointerDrag(e, 'news', index)
-                            }
-                            dndItemProps={{
-                              'data-dnd-list': 'news',
-                              'data-dnd-index': index,
-                              draggable: true,
-                              onDragStart: (e) => {
-                                setDraggedNewsIdx(index);
-                                e.dataTransfer.effectAllowed = 'move';
-                                e.dataTransfer.setData(
-                                  'text/plain',
-                                  String(index),
-                                );
-                              },
-                              onDragOver: (e) => {
-                                e.preventDefault();
-                                e.dataTransfer.dropEffect = 'move';
-                                if (dragOverNewsIdx !== index) {
-                                  setDragOverNewsIdx(index);
-                                }
-                              },
-                              onDragLeave: () => {
-                                if (dragOverNewsIdx === index) {
-                                  setDragOverNewsIdx(null);
-                                }
-                              },
-                              onDrop: (e) => {
-                                e.preventDefault();
-                                if (
-                                  draggedNewsIdx !== null &&
-                                  draggedNewsIdx !== index
-                                ) {
-                                  handleReorderNews(draggedNewsIdx, index);
-                                }
-                                setDraggedNewsIdx(null);
-                                setDragOverNewsIdx(null);
-                              },
-                              onDragEnd: () => {
-                                setDraggedNewsIdx(null);
-                                setDragOverNewsIdx(null);
-                              },
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </SushiSectionCard>
-
-                    {/* Card 6: Quản lý Chân Trang & Hoa Văn Nhật Bản */}
-                    {(() => {
-                      const activePatternInfo =
-                        JAPANESE_PATTERNS.find(
-                          (p) => p.id === footerConfig.patternPreset,
-                        ) || JAPANESE_PATTERNS[0];
-                      const previewPatternStyle =
-                        footerConfig.patternPreset !== 'none' &&
-                        footerConfig.patternPreset !== 'custom'
-                          ? getJapanesePatternDataUri(
-                              footerConfig.patternPreset,
-                              (footerConfig.patternOpacity ?? 16) / 100,
-                              '#d4a853',
-                            )
-                          : {};
-
-                      return (
-                        <SushiSectionCard
-                          icon={<Palette size={18} />}
-                          title="Chân Trang & Hoa Văn Nhật Bản (Footer Background & Content)"
-                          description={t('storeSettingsPage.footerSettingsDesc')}
-                          onRestoreDefault={handleRestoreDefaultFooter}
-                          restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
-                        >
-                          <div className="space-y-2.5">
-                            <SushiCmsItemRow
-                              badge="Nền #1"
-                              isEditing={editingFooterBlock === 'background'}
-                              onClick={() => setEditingFooterBlock('background')}
-                              editLabel="Chọn hoa văn"
-                              thumbnail={
-                                <div
-                                  className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center"
-                                  style={{
-                                    backgroundColor: footerConfig.bgColor,
-                                    ...(previewPatternStyle.backgroundImage
-                                      ? {
-                                          backgroundImage:
-                                            previewPatternStyle.backgroundImage,
-                                          backgroundSize: '28px 14px',
-                                        }
-                                      : {}),
-                                  }}
-                                >
-                                  <span className="text-[10px] font-bold text-sushi-gold drop-shadow">
-                                    {activePatternInfo.japanese.slice(0, 2)}
-                                  </span>
-                                </div>
-                              }
-                              title={`Hoa Văn & Màu Nền Chân Trang (${activePatternInfo.name})`}
-                              titleBadges={
-                                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
-                                  {activePatternInfo.japanese}
-                                </span>
-                              }
-                              subtitle={`Màu nền: ${footerConfig.bgColor} • Độ nét hoa văn: ${footerConfig.patternOpacity}%`}
-                            />
-
-                            <SushiCmsItemRow
-                              badge="Nội dung #2"
-                              isEditing={editingFooterBlock === 'content'}
-                              onClick={() => setEditingFooterBlock('content')}
-                              editLabel={t('storeSettingsPage.editBtn')}
-                              title="Thông Tin Giới Thiệu, Giờ Phục Vụ & Bản Quyền"
-                              subtitle={`${footerConfig.openingDays} (${footerConfig.openingHours}) • ${footerConfig.addressNote}`}
-                            />
-                          </div>
-                        </SushiSectionCard>
-                      );
-                    })()}
+                      onUrlInputChange={(val) =>
+                        handleBgUrlInputChange('footerBg', val)
+                      }
+                      onInputPaste={(e) => handleBgInputPaste('footerBg', e)}
+                    />
                   </div>
                 ),
               },
             ]}
           />
 
-          {/* Popup / Bottom Sheet Chi tiết Banner */}
-          {(() => {
-            const activeBanner = banners.find((b) => b.id === editingBannerId);
-            if (!activeBanner) return null;
-
-            const activeIndex = banners.findIndex(
-              (b) => b.id === editingBannerId,
-            );
-            const isUploadingThis =
-              uploadingTarget?.section === 'banner' &&
-              uploadingTarget?.id === activeBanner.id;
-
-            return (
-              <ResponsiveModalDrawer
-                open={!!editingBannerId}
-                onClose={() => setEditingBannerId(null)}
-                width={780}
-                title={
-                  <div className="flex items-center gap-2">
-                    <Images size={18} className="text-sushi-gold shrink-0" />
-                    <span>Chi Tiết Slide Banner</span>
-                    <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
-                      Slide #{activeIndex + 1}
-                    </span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5">
-                      <CdnImageUploadCard
-                        imageUrl={activeBanner.imageUrl}
-                        alt={
-                          activeBanner.highlightTitle ||
-                          `Banner ${activeIndex + 1}`
-                        }
-                        aspectClass="aspect-[16/9]"
-                        emptyText="Chưa có ảnh Banner"
-                        placeholder="https://res.cloudinary.com/... hoặc link ảnh CDN"
-                        isUploading={isUploadingThis}
-                        onTriggerUpload={() =>
-                          triggerUpload('banner', activeBanner.id)
-                        }
-                        onUrlChange={(url) =>
-                          handleBannerChange(activeBanner.id, 'imageUrl', url)
-                        }
-                      />
-                    </div>
-
-                    <div className="md:col-span-7 space-y-2.5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Dòng tiêu đề phụ (trên)
-                          </label>
-                          <Input
-                            value={activeBanner.leadTitle || ''}
-                            onChange={(e) =>
-                              handleBannerChange(
-                                activeBanner.id,
-                                'leadTitle',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: Hương vị tinh tế của"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Tiêu đề chính nổi bật
-                          </label>
-                          <Input
-                            value={activeBanner.highlightTitle || ''}
-                            onChange={(e) =>
-                              handleBannerChange(
-                                activeBanner.id,
-                                'highlightTitle',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: Ẩm thực Sushi Nhật Bản"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Mô tả chi tiết (có thể để trống nếu ảnh đã có chữ)
-                        </label>
-                        <Input.TextArea
-                          rows={3}
-                          value={activeBanner.description || ''}
-                          onChange={(e) =>
-                            handleBannerChange(
-                              activeBanner.id,
-                              'description',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="Nhập đoạn mô tả ngắn hiển thị bên dưới tiêu đề..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Chữ Kanji thư pháp trang trí góc phải (cách nhau bởi dấu cách)
-                        </label>
-                        <Input
-                          value={activeBanner.kanjiWatermark || ''}
-                          onChange={(e) =>
-                            handleBannerChange(
-                              activeBanner.id,
-                              'kanjiWatermark',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: 伝統 江戸 寿司"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text sm:max-w-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setEditingBannerId(null)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Popup / Bottom Sheet Chi tiết Triết Lý & Câu Chuyện Thương Hiệu */}
-          {(() => {
-            if (!editingStoryBlock) return null;
-
-            const blockTitles: Record<BrandStoryBlockKey, string> = {
-              card: 'Thẻ Đỏ Điểm Nhấn (Triết Lý Ẩm Thực)',
-              story: 'Câu Chuyện Nghề & Tâm Huyết',
-              pillars: '3 Giá Trị Cốt Lõi (1 - 2 - 3)',
-              tiles: '2 Ảnh Món Ăn Nghệ Thuật (Cloudinary CDN)',
-            };
-
-            return (
-              <ResponsiveModalDrawer
-                open={!!editingStoryBlock}
-                onClose={() => setEditingStoryBlock(null)}
-                width={740}
-                title={
-                  <div className="flex items-center gap-2">
-                    <BookOpenText
-                      size={18}
-                      className="text-sushi-gold shrink-0"
-                    />
-                    <span>{blockTitles[editingStoryBlock]}</span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  {editingStoryBlock === 'card' && (
-                    <div className="space-y-3">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="sm:col-span-2 space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Nhãn huy hiệu trên thẻ đỏ
-                          </label>
-                          <Input
-                            value={brandStory.cardBadge || ''}
-                            onChange={(e) =>
-                              handleBrandStoryFieldChange(
-                                'cardBadge',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: TRIẾT LÝ ẨM THỰC • 料理哲学"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Chữ Kanji chìm góc phải
-                          </label>
-                          <Input
-                            value={brandStory.cardKanji || ''}
-                            onChange={(e) =>
-                              handleBrandStoryFieldChange(
-                                'cardKanji',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: 匠"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Tiêu đề chính trên thẻ đỏ
-                        </label>
-                        <Input
-                          value={brandStory.cardTitle || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'cardTitle',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: Hương vị chuẩn Nhật từ nguyên liệu tươi sống chọn lọc"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Câu trích dẫn (Quote in nghiêng)
-                        </label>
-                        <Input
-                          value={brandStory.cardQuote || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'cardQuote',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: “Trải nghiệm trọn vẹn chất lượng Nhật Bản cùng Hanbi Sushi.”"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Chữ ký thương hiệu dưới đáy thẻ
-                        </label>
-                        <Input
-                          value={brandStory.cardSignature || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'cardSignature',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: HANBI SUSHI • ARTISAN CRAFT"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {editingStoryBlock === 'story' && (
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Nhãn đề mục nhỏ
-                        </label>
-                        <Input
-                          value={brandStory.storyLabel || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'storyLabel',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: CHUYỆN NGHỀ & TÂM HUYẾT"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Tiêu đề câu chuyện thương hiệu
-                        </label>
-                        <Input
-                          value={brandStory.storyHeading || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'storyHeading',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: Gìn giữ trọn vẹn tinh hoa ẩm thực truyền thống Nhật Bản"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Đoạn giới thiệu 1 (đoạn chính)
-                        </label>
-                        <Input.TextArea
-                          rows={3}
-                          value={brandStory.storyParagraph1 || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'storyParagraph1',
-                              e.target.value,
-                            )
-                          }
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Đoạn giới thiệu 2 (đoạn bổ trợ)
-                        </label>
-                        <Input.TextArea
-                          rows={3}
-                          value={brandStory.storyParagraph2 || ''}
-                          onChange={(e) =>
-                            handleBrandStoryFieldChange(
-                              'storyParagraph2',
-                              e.target.value,
-                            )
-                          }
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  {editingStoryBlock === 'pillars' && (
-                    <div className="space-y-3.5">
-                      {brandStory.pillars.map((pillar, idx) => (
-                        <div
-                          key={idx}
-                          className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2.5"
-                        >
-                          <div className="flex items-center gap-2">
-                            <span className="inline-flex size-5 items-center justify-center rounded-full bg-sushi-gold/15 text-sushi-gold text-2xs font-bold">
-                              {idx + 1}
-                            </span>
-                            <span className="text-xs font-semibold text-sushi-text">
-                              Giá trị cốt lõi #{idx + 1}
-                            </span>
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-2xs text-sushi-text-muted block">
-                              Tiêu đề
-                            </label>
-                            <Input
-                              value={pillar.title}
-                              onChange={(e) =>
-                                handlePillarChange(idx, 'title', e.target.value)
-                              }
-                              className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
-                            />
-                          </div>
-                          <div className="space-y-1">
-                            <label className="text-2xs text-sushi-text-muted block">
-                              Mô tả chi tiết
-                            </label>
-                            <Input.TextArea
-                              rows={2}
-                              value={pillar.description}
-                              onChange={(e) =>
-                                handlePillarChange(
-                                  idx,
-                                  'description',
-                                  e.target.value,
-                                )
-                              }
-                              className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {editingStoryBlock === 'tiles' && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {brandStory.craftTiles.map((tile, idx) => {
-                        const isUploadingThis =
-                          uploadingTarget?.section === 'storyTile' &&
-                          uploadingTarget?.id === String(idx);
-
-                        return (
-                          <div
-                            key={idx}
-                            className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2.5"
-                          >
-                            <span className="text-xs font-semibold text-sushi-gold block">
-                              Ảnh nghệ thuật #{idx + 1}
-                            </span>
-
-                            <CdnImageUploadCard
-                              imageUrl={tile.imageUrl}
-                              alt={tile.caption || `Craft Tile ${idx + 1}`}
-                              aspectClass="aspect-[4/3]"
-                              uploadButtonText="Tải ảnh lên Cloudinary CDN"
-                              urlLabel="URL ảnh CDN:"
-                              isUploading={isUploadingThis}
-                              onTriggerUpload={() =>
-                                triggerUpload('storyTile', String(idx))
-                              }
-                              onUrlChange={(url) =>
-                                handleTileChange(idx, 'imageUrl', url)
-                              }
-                            />
-
-                            <div className="space-y-1">
-                              <label className="text-2xs text-sushi-text-muted block">
-                                Chú thích hiển thị trên góc ảnh
-                              </label>
-                              <Input
-                                value={tile.caption}
-                                onChange={(e) =>
-                                  handleTileChange(
-                                    idx,
-                                    'caption',
-                                    e.target.value,
-                                  )
-                                }
-                                placeholder="VD: Khay Maki Roll tổng hợp"
-                                className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  )}
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setEditingStoryBlock(null)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Popup / Bottom Sheet Chi tiết Thực Đơn Đặc Sắc */}
-          {(() => {
-            const activeCat = categories.find(
-              (c) => c.id === editingCategoryId,
-            );
-            if (!activeCat) return null;
-
-            const activeIndex = categories.findIndex(
-              (c) => c.id === editingCategoryId,
-            );
-            const isUploadingThis =
-              uploadingTarget?.section === 'category' &&
-              uploadingTarget?.id === activeCat.id;
-
-            return (
-              <ResponsiveModalDrawer
-                open={!!editingCategoryId}
-                onClose={() => setEditingCategoryId(null)}
-                width={760}
-                title={
-                  <div className="flex items-center gap-2">
-                    <SquaresFour
-                      size={18}
-                      className="text-sushi-gold shrink-0"
-                    />
-                    <span>Chi Tiết Thực Đơn Đặc Sắc</span>
-                    <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
-                      Mục #{activeIndex + 1}
-                    </span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5">
-                      <CdnImageUploadCard
-                        imageUrl={activeCat.imageUrl}
-                        alt={activeCat.title || `Category ${activeIndex + 1}`}
-                        emptyText={t('storeSettingsPage.noImageTag')}
-                        isUploading={isUploadingThis}
-                        onTriggerUpload={() =>
-                          triggerUpload('category', activeCat.id)
-                        }
-                        onUrlChange={(url) =>
-                          handleCategoryChange(activeCat.id, 'imageUrl', url)
-                        }
-                      />
-                    </div>
-
-                    <div className="md:col-span-7 space-y-2.5">
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Tên danh mục nổi bật *
-                          </label>
-                          <Input
-                            value={activeCat.title || ''}
-                            onChange={(e) =>
-                              handleCategoryChange(
-                                activeCat.id,
-                                'title',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: SASHIMI"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Tên tiếng Nhật (trang trí)
-                          </label>
-                          <Input
-                            value={activeCat.japanese || ''}
-                            onChange={(e) =>
-                              handleCategoryChange(
-                                activeCat.id,
-                                'japanese',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: 刺身"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Mô tả ngắn gọn
-                        </label>
-                        <Input.TextArea
-                          rows={2}
-                          value={activeCat.desc || ''}
-                          onChange={(e) =>
-                            handleCategoryChange(
-                              activeCat.id,
-                              'desc',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: Cá hồi Na Uy, cá ngừ đại dương và sò điệp tươi ngon..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Từ khóa lọc khi khách bấm vào (chuyển sang /menu?category=...)
-                        </label>
-                        <Input
-                          value={activeCat.targetCategory || ''}
-                          onChange={(e) =>
-                            handleCategoryChange(
-                              activeCat.id,
-                              'targetCategory',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: sashimi, nigiri, roll, cơm, uống..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text sm:max-w-xs"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setEditingCategoryId(null)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Popup / Bottom Sheet Chi tiết Tin Tức & Khuyến Mãi */}
-          {(() => {
-            const activeNews = newsList.find((n) => n.id === editingNewsId);
-            if (!activeNews) return null;
-
-            const activeIndex = newsList.findIndex(
-              (n) => n.id === editingNewsId,
-            );
-            const isUploadingThis =
-              uploadingTarget?.section === 'news' &&
-              uploadingTarget?.id === activeNews.id;
-
-            return (
-              <ResponsiveModalDrawer
-                open={!!editingNewsId}
-                onClose={() => setEditingNewsId(null)}
-                width={760}
-                title={
-                  <div className="flex items-center gap-2">
-                    <Newspaper
-                      size={18}
-                      className="text-sushi-gold shrink-0"
-                    />
-                    <span>Chi Tiết Tin Tức & Khuyến Mãi</span>
-                    <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
-                      Bài #{activeIndex + 1}
-                    </span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
-                    <div className="md:col-span-5">
-                      <CdnImageUploadCard
-                        imageUrl={activeNews.imageUrl}
-                        alt={activeNews.title || `News ${activeIndex + 1}`}
-                        emptyText={t('storeSettingsPage.noImageTag')}
-                        isUploading={isUploadingThis}
-                        onTriggerUpload={() =>
-                          triggerUpload('news', activeNews.id)
-                        }
-                        onUrlChange={(url) =>
-                          handleNewsChange(activeNews.id, 'imageUrl', url)
-                        }
-                      />
-                    </div>
-
-                    <div className="md:col-span-7 space-y-2.5">
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Tiêu đề bài viết / Chương trình ưu đãi *
-                        </label>
-                        <Input
-                          value={activeNews.title || ''}
-                          onChange={(e) =>
-                            handleNewsChange(
-                              activeNews.id,
-                              'title',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: Ưu đãi đặt trước Take Away: Tiết kiệm 15%"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Nhãn phân loại (Tag)
-                          </label>
-                          <Input
-                            value={activeNews.tag || ''}
-                            onChange={(e) =>
-                              handleNewsChange(
-                                activeNews.id,
-                                'tag',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: Khuyến mãi, Món mới, Văn hoá..."
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Ngày đăng
-                          </label>
-                          <Input
-                            value={activeNews.date || ''}
-                            onChange={(e) =>
-                              handleNewsChange(
-                                activeNews.id,
-                                'date',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: 21.11.2026"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Tóm tắt nội dung
-                        </label>
-                        <Input.TextArea
-                          rows={3}
-                          value={activeNews.summary || ''}
-                          onChange={(e) =>
-                            handleNewsChange(
-                              activeNews.id,
-                              'summary',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="Nhập đoạn tóm tắt hiển thị trên thẻ bài viết..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setEditingNewsId(null)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Popup / Bottom Sheet Chi tiết Ảnh Nền & Hoa Văn Toàn Cửa Hàng */}
-          {(() => {
-            if (!isEditingStoreBg) return null;
-
-            const isUploadingStoreBg = uploadingTarget?.section === 'storeBg';
-            const isCustomStoreUrlValid = isRenderableImageUrl(
-              backgroundConfig.customBgImageUrl,
-            );
-            const isLightPreview = storeBgPreviewTheme === 'light';
-
-            const liveStorePatternStyle =
-              backgroundConfig.patternPreset !== 'none' &&
-              backgroundConfig.patternPreset !== 'custom'
-                ? getJapanesePatternDataUri(
-                    backgroundConfig.patternPreset,
-                    (backgroundConfig.patternOpacity ?? 14) / 100,
-                    isLightPreview ? '#b8862d' : '#d4a853',
-                  )
-                : {};
-
-            return (
-              <ResponsiveModalDrawer
-                open={isEditingStoreBg}
-                onClose={() => setIsEditingStoreBg(false)}
-                width={800}
-                title={
-                  <div className="flex items-center gap-2">
-                    <Palette size={18} className="text-sushi-gold shrink-0" />
-                    <span>
-                      Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)
-                    </span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  {/* Khung Live Preview Cửa Hàng (Có nút chuyển thử Light / Dark Mode) */}
-                  <div className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold">
-                        Xem trước trực tiếp trên Storefront (Live Preview)
-                      </label>
-                      <div className="inline-flex items-center rounded-lg border border-zinc-700 bg-zinc-900 p-0.5">
-                        <button
-                          type="button"
-                          onClick={() => setStoreBgPreviewTheme('light')}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-medium transition-all cursor-pointer ${
-                            isLightPreview
-                              ? 'bg-white text-zinc-900 shadow-xs'
-                              : 'text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          <Sun size={13} weight="fill" />
-                          <span>Nền Sáng (Light)</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setStoreBgPreviewTheme('dark')}
-                          className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-2xs font-medium transition-all cursor-pointer ${
-                            !isLightPreview
-                              ? 'bg-zinc-800 text-amber-400 shadow-xs border border-amber-500/30'
-                              : 'text-zinc-400 hover:text-white'
-                          }`}
-                        >
-                          <Moon size={13} weight="fill" />
-                          <span>Nền Tối (Dark)</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    <div
-                      className={`relative rounded-xl border p-4 sm:p-5 overflow-hidden transition-colors duration-300 ${
-                        isLightPreview
-                          ? 'bg-white border-zinc-300 text-zinc-900'
-                          : 'bg-[#171921] border-amber-500/30 text-zinc-100'
-                      }`}
-                    >
-                      {/* Lớp Hoa văn Nhật Wagara */}
-                      {liveStorePatternStyle.backgroundImage && (
-                        <div
-                          className="pointer-events-none absolute inset-0"
-                          style={{
-                            backgroundImage:
-                              liveStorePatternStyle.backgroundImage,
-                            backgroundSize:
-                              liveStorePatternStyle.backgroundSize,
-                          }}
-                        />
-                      )}
-
-                      {/* Lớp Ảnh nền CDN + Blur + Smart Overlay */}
-                      {backgroundConfig.patternPreset === 'custom' &&
-                        isCustomStoreUrlValid && (
-                          <>
-                            <div
-                              className={`pointer-events-none absolute inset-0 ${
-                                backgroundConfig.imageSizing === 'repeat'
-                                  ? 'bg-repeat'
-                                  : 'bg-cover bg-center bg-no-repeat'
-                              } ${(backgroundConfig.blurPx ?? 0) > 0 ? 'scale-105' : ''}`}
-                              style={{
-                                backgroundImage: `url("${backgroundConfig.customBgImageUrl}")`,
-                                ...(backgroundConfig.imageSizing === 'repeat'
-                                  ? { backgroundSize: '260px auto' }
-                                  : {}),
-                                ...((backgroundConfig.blurPx ?? 0) > 0
-                                  ? {
-                                      filter: `blur(${backgroundConfig.blurPx}px)`,
-                                    }
-                                  : {}),
-                              }}
-                            />
-                            <div
-                              className="pointer-events-none absolute inset-0 transition-colors duration-300"
-                              style={{
-                                backgroundColor: isLightPreview
-                                  ? '#ffffff'
-                                  : '#171921',
-                                opacity:
-                                  (backgroundConfig.overlayOpacity ?? 88) / 100,
-                              }}
-                            />
-                          </>
-                        )}
-
-                      {/* Nội dung mô phỏng Section & Thẻ món ăn */}
-                      <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div className="space-y-1 max-w-sm">
-                          <div
-                            className={`text-[10px] font-bold uppercase tracking-widest ${
-                              isLightPreview ? 'text-red-600' : 'text-red-400'
-                            }`}
-                          >
-                            THỰC ĐƠN ĐẶC SẮC • お品書き
-                          </div>
-                          <div className="text-sm sm:text-base font-bold tracking-tight">
-                            Tinh Hoa Sushi & Sashimi Tươi Sống
-                          </div>
-                          <p
-                            className={`text-2xs leading-relaxed ${
-                              isLightPreview
-                                ? 'text-zinc-600'
-                                : 'text-zinc-300'
-                            }`}
-                          >
-                            Kiểm tra độ tương phản chữ tiêu đề và thẻ món ăn bên phải khi đổi Sáng/Tối.
-                          </p>
-                        </div>
-
-                        {/* Thẻ món ăn mẫu giữ nền đặc bg-card */}
-                        <div
-                          className={`flex items-center gap-3 rounded-xl border p-2.5 shadow-sm shrink-0 ${
-                            isLightPreview
-                              ? 'bg-white border-zinc-200/90 text-zinc-900'
-                              : 'bg-[#212430] border-zinc-700/80 text-zinc-100'
-                          }`}
-                        >
-                          <div className="size-11 rounded-lg bg-gradient-to-br from-red-500/20 to-amber-500/20 border border-amber-500/30 flex items-center justify-center text-xs font-bold text-amber-500 shrink-0">
-                            鮨
-                          </div>
-                          <div className="min-w-0 pr-1">
-                            <div className="text-xs font-semibold truncate">
-                              Set Nigiri Cá Hồi Na Uy
-                            </div>
-                            <div className="flex items-center gap-2 mt-0.5">
-                              <span
-                                className={`text-xs font-bold ${
-                                  isLightPreview
-                                    ? 'text-red-600'
-                                    : 'text-red-400'
-                                }`}
-                              >
-                                189.000đ
-                              </span>
-                              <span className="px-2 py-0.5 rounded-md bg-red-600 text-white text-[10px] font-medium">
-                                + Chọn món
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Chọn chế độ Ảnh Nền CDN / Hoa Văn Nhật Wagara / Nền Trơn */}
-                  <JapanesePatternSelector
-                    label="Chọn kiểu nền cửa hàng (Ảnh tải lên CDN, Hoa văn Nhật Wagara hoặc Nền trơn)"
-                    value={backgroundConfig.patternPreset}
-                    prioritizeCustomAndNone
-                    onChange={(presetId) =>
-                      handleStoreBgFieldChange('patternPreset', presetId)
-                    }
-                  />
-
-                  {/* Cấu hình chi tiết khi chọn Ảnh Nền Tùy Chỉnh CDN */}
-                  {backgroundConfig.patternPreset === 'custom' && (
-                    <CdnUrlUploadBox
-                      title="Tải ảnh nền cửa hàng lên Cloudinary CDN"
-                      hint="Khuyến nghị ảnh ngang chất lượng cao (JPG, PNG, WEBP tối đa 5MB — tự động tối ưu tốc độ tải)."
-                      url={backgroundConfig.customBgImageUrl}
-                      isUploading={isUploadingStoreBg}
-                      onTriggerUpload={() => triggerUpload('storeBg', 'storeBg')}
-                      onUrlChange={(val) =>
-                        handleBgUrlInputChange('storeBg', val)
-                      }
-                      onPaste={(e) => handleBgInputPaste('storeBg', e)}
-                    >
-                      {/* Kiểu hiển thị ảnh: Cover vs Repeat */}
-                      <div className="space-y-1.5">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Kiểu hiển thị ảnh nền
-                        </label>
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStoreBgFieldChange('imageSizing', 'cover')
-                            }
-                            className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
-                              backgroundConfig.imageSizing !== 'repeat'
-                                ? 'border-sushi-gold bg-sushi-gold/10 text-white'
-                                : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
-                            }`}
-                          >
-                            <div className="text-xs font-semibold">
-                              Phủ kín khung nhìn (Cover)
-                            </div>
-                            <div className="text-[11px] text-sushi-text-muted mt-0.5">
-                              Chuẩn cho ảnh chụp không gian nhà hàng, quầy gỗ, bàn tiệc
-                            </div>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              handleStoreBgFieldChange('imageSizing', 'repeat')
-                            }
-                            className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
-                              backgroundConfig.imageSizing === 'repeat'
-                                ? 'border-sushi-gold bg-sushi-gold/10 text-white'
-                                : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
-                            }`}
-                          >
-                            <div className="text-xs font-semibold">
-                              Lặp vân liền mạch (Repeat Tile)
-                            </div>
-                            <div className="text-[11px] text-sushi-text-muted mt-0.5">
-                              Chuẩn cho ảnh vân giấy Washi Nhật, vân đá hoặc họa tiết nhỏ
-                            </div>
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                        <SettingRangeSlider
-                          label="Độ đậm lớp phủ bảo vệ chữ (Overlay)"
-                          value={backgroundConfig.overlayOpacity}
-                          min={50}
-                          max={96}
-                          marks={[
-                            'Rõ ảnh (55%)',
-                            'Chuẩn F&B (88%)',
-                            'Rất dịu (95%)',
-                          ]}
-                          onChange={(val) =>
-                            handleStoreBgFieldChange('overlayOpacity', val)
-                          }
-                        />
-                        <SettingRangeSlider
-                          label="Độ làm mờ hậu cảnh (Blur)"
-                          value={backgroundConfig.blurPx}
-                          unit="px"
-                          min={0}
-                          max={12}
-                          marks={[
-                            'Sắc nét (0px)',
-                            'Dịu nhẹ (4px)',
-                            'Mờ sâu (12px)',
-                          ]}
-                          onChange={(val) =>
-                            handleStoreBgFieldChange('blurPx', val)
-                          }
-                        />
-                      </div>
-                    </CdnUrlUploadBox>
-                  )}
-
-                  {/* Cấu hình Độ sắc nét khi chọn Hoa Văn Nhật Wagara */}
-                  {backgroundConfig.patternPreset !== 'none' &&
-                    backgroundConfig.patternPreset !== 'custom' && (
-                      <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800">
-                        <SettingRangeSlider
-                          label="Độ sắc nét hoa văn Nhật Wagara trên trang"
-                          value={backgroundConfig.patternOpacity}
-                          min={5}
-                          max={45}
-                          marks={[
-                            'Chìm tinh tế (8%)',
-                            'Mặc định (14%)',
-                            'Rõ nét (30%+)',
-                          ]}
-                          onChange={(val) =>
-                            handleStoreBgFieldChange('patternOpacity', val)
-                          }
-                        />
-                      </div>
-                    )}
-
-                  {/* Chọn Phạm vi hiển thị trên Storefront */}
-                  {backgroundConfig.patternPreset !== 'none' && (
-                    <div className="space-y-2">
-                      <label className="text-2xs font-medium text-sushi-text-muted block">
-                        Phạm vi trang áp dụng nền cửa hàng
-                      </label>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                        {STORE_BG_SCOPE_OPTIONS.map((opt) => {
-                          const isScopeActive =
-                            backgroundConfig.scope === opt.id;
-                          return (
-                            <button
-                              key={opt.id}
-                              type="button"
-                              onClick={() =>
-                                handleStoreBgFieldChange('scope', opt.id)
-                              }
-                              className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
-                                isScopeActive
-                                  ? 'border-sushi-gold bg-sushi-gold/10 ring-1 ring-sushi-gold/35'
-                                  : 'border-zinc-800 bg-zinc-900/70 hover:border-zinc-700'
-                              }`}
-                            >
-                              <div className="text-xs font-semibold text-sushi-text">
-                                {opt.label}
-                              </div>
-                              <p className="text-[11px] text-sushi-text-muted mt-1 leading-snug">
-                                {opt.desc}
-                              </p>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setIsEditingStoreBg(false)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Popup / Bottom Sheet Chi tiết Chân Trang & Hoa Văn Nhật Bản */}
-          {(() => {
-            if (!editingFooterBlock) return null;
-
-            const isUploadingFooterBg =
-              uploadingTarget?.section === 'footerBg';
-            const isCustomUrlValid = isRenderableImageUrl(
-              footerConfig.customBgImageUrl,
-            );
-
-            const livePatternStyle =
-              footerConfig.patternPreset !== 'none' &&
-              footerConfig.patternPreset !== 'custom'
-                ? getJapanesePatternDataUri(
-                    footerConfig.patternPreset,
-                    (footerConfig.patternOpacity ?? 16) / 100,
-                    '#d4a853',
-                  )
-                : {};
-
-            return (
-              <ResponsiveModalDrawer
-                open={!!editingFooterBlock}
-                onClose={() => setEditingFooterBlock(null)}
-                width={780}
-                title={
-                  <div className="flex items-center gap-2">
-                    <Palette size={18} className="text-sushi-gold shrink-0" />
-                    <span>
-                      {editingFooterBlock === 'background'
-                        ? 'Hoa Văn Truyền Thống Nhật Bản & Màu Nền Footer'
-                        : 'Nội Dung Chân Trang & Thời Gian Phục Vụ'}
-                    </span>
-                  </div>
-                }
-              >
-                <div className="space-y-4">
-                  {editingFooterBlock === 'background' && (
-                    <div className="space-y-4">
-                      {/* Khung Live Preview Chân Trang */}
-                      <div className="space-y-1.5">
-                        <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold block">
-                          Xem trước trực tiếp nền Footer (Live Preview)
-                        </label>
-                        <div
-                          className="relative rounded-xl border border-amber-500/30 p-4 sm:p-5 overflow-hidden shadow-inner"
-                          style={{
-                            backgroundColor: footerConfig.bgColor,
-                            ...(livePatternStyle.backgroundImage
-                              ? {
-                                  backgroundImage:
-                                    livePatternStyle.backgroundImage,
-                                  backgroundSize:
-                                    livePatternStyle.backgroundSize,
-                                }
-                              : {}),
-                          }}
-                        >
-                          {footerConfig.patternPreset === 'custom' &&
-                            isCustomUrlValid && (
-                              <>
-                                <div
-                                  className="pointer-events-none absolute inset-0 bg-cover bg-center"
-                                  style={{
-                                    backgroundImage: `url("${footerConfig.customBgImageUrl}")`,
-                                  }}
-                                />
-                                <div
-                                  className="pointer-events-none absolute inset-0"
-                                  style={{
-                                    backgroundColor: footerConfig.bgColor,
-                                    opacity:
-                                      (footerConfig.overlayOpacity ?? 82) / 100,
-                                  }}
-                                />
-                              </>
-                            )}
-                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/[0.02] via-transparent to-black/25" />
-
-                          <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                            <div className="space-y-1 max-w-md">
-                              <div className="text-sm font-bold tracking-wider text-amber-400">
-                                HANBI SUSHI • 伝統江戸寿司
-                              </div>
-                              <p className="text-2xs text-zinc-300 line-clamp-2 leading-relaxed">
-                                {footerConfig.brandDescription}
-                              </p>
-                            </div>
-                            <div className="text-2xs text-zinc-300 space-y-0.5 shrink-0 border-t sm:border-t-0 border-white/10 pt-2 sm:pt-0">
-                              <div className="font-semibold text-white">
-                                {footerConfig.openingDays}
-                              </div>
-                              <div>{footerConfig.openingHours}</div>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Chọn Họa tiết Hoa văn Nhật Bản (Wagara) */}
-                      <JapanesePatternSelector
-                        value={footerConfig.patternPreset}
-                        thumbBgColor={footerConfig.bgColor}
-                        onChange={(presetId) =>
-                          handleFooterFieldChange('patternPreset', presetId)
-                        }
-                      />
-
-                      {/* Chọn Tông Màu Nền & Độ Nét Hoa Văn */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-                        <div className="space-y-2">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Tông màu nền chủ đạo (Japanese Dark Lacquer)
-                          </label>
-                          <div className="flex flex-wrap gap-2">
-                            {FOOTER_COLOR_PRESETS.map((preset) => {
-                              const isColorActive =
-                                footerConfig.bgColor.toLowerCase() ===
-                                preset.hex.toLowerCase();
-                              return (
-                                <button
-                                  key={preset.id}
-                                  type="button"
-                                  onClick={() =>
-                                    handleFooterFieldChange(
-                                      'bgColor',
-                                      preset.hex,
-                                    )
-                                  }
-                                  className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-2xs transition-all cursor-pointer ${
-                                    isColorActive
-                                      ? 'border-sushi-gold bg-sushi-gold/15 text-white font-semibold'
-                                      : 'border-zinc-800 bg-zinc-900/80 text-sushi-text-muted hover:text-white'
-                                  }`}
-                                >
-                                  <span
-                                    className="size-3.5 rounded-full border border-white/25 shrink-0"
-                                    style={{ backgroundColor: preset.hex }}
-                                  />
-                                  <span>{preset.name}</span>
-                                </button>
-                              );
-                            })}
-                          </div>
-                          <div className="flex items-center gap-2 pt-1">
-                            <span className="text-2xs text-sushi-text-muted">
-                              Hoặc chọn màu / mã Hex:
-                            </span>
-                            <input
-                              type="color"
-                              value={
-                                /^#[0-9a-fA-F]{6}$/.test(footerConfig.bgColor)
-                                  ? footerConfig.bgColor
-                                  : '#0b0e14'
-                              }
-                              onChange={(e) =>
-                                handleFooterFieldChange(
-                                  'bgColor',
-                                  e.target.value,
-                                )
-                              }
-                              className="h-8 w-10 rounded-lg border border-zinc-700 bg-zinc-950 p-0.5 cursor-pointer"
-                              title="Bảng chọn màu tự do"
-                            />
-                            <Input
-                              value={footerConfig.bgColor}
-                              onChange={(e) =>
-                                handleFooterFieldChange(
-                                  'bgColor',
-                                  e.target.value,
-                                )
-                              }
-                              placeholder="#0b0e14"
-                              className="w-28 h-8 rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text font-mono"
-                            />
-                          </div>
-                        </div>
-
-                        {footerConfig.patternPreset !== 'none' &&
-                          footerConfig.patternPreset !== 'custom' && (
-                            <SettingRangeSlider
-                              label="Độ sắc nét hoa văn vàng kim"
-                              value={footerConfig.patternOpacity}
-                              min={6}
-                              max={45}
-                              marks={[
-                                'Chìm tinh tế (8%)',
-                                'Mặc định (16%)',
-                                'Rõ nét (35%+)',
-                              ]}
-                              onChange={(val) =>
-                                handleFooterFieldChange('patternOpacity', val)
-                              }
-                            />
-                          )}
-                      </div>
-
-                      {/* Nếu chọn Ảnh Nền Tùy Chỉnh CDN */}
-                      {footerConfig.patternPreset === 'custom' && (
-                        <CdnUrlUploadBox
-                          title="Tải ảnh nền Footer lên Cloudinary CDN"
-                          url={footerConfig.customBgImageUrl}
-                          isUploading={isUploadingFooterBg}
-                          onTriggerUpload={() =>
-                            triggerUpload('footerBg', 'footer')
-                          }
-                          onUrlChange={(val) =>
-                            handleBgUrlInputChange('footerBg', val)
-                          }
-                          onPaste={(e) => handleBgInputPaste('footerBg', e)}
-                        >
-                          <SettingRangeSlider
-                            label="Độ tối lớp phủ bảo vệ chữ (Overlay Opacity)"
-                            value={footerConfig.overlayOpacity}
-                            min={30}
-                            max={95}
-                            onChange={(val) =>
-                              handleFooterFieldChange('overlayOpacity', val)
-                            }
-                          />
-                        </CdnUrlUploadBox>
-                      )}
-                    </div>
-                  )}
-
-                  {editingFooterBlock === 'content' && (
-                    <div className="space-y-3">
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Đoạn giới thiệu thương hiệu (dưới Logo Hanbi Sushi)
-                        </label>
-                        <Input.TextArea
-                          rows={3}
-                          value={footerConfig.brandDescription}
-                          onChange={(e) =>
-                            handleFooterFieldChange(
-                              'brandDescription',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="Nhập mô tả ngắn dưới logo ở chân trang..."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Ngày mở cửa
-                          </label>
-                          <Input
-                            value={footerConfig.openingDays}
-                            onChange={(e) =>
-                              handleFooterFieldChange(
-                                'openingDays',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: Thứ Hai - Chủ Nhật"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Khung giờ phục vụ
-                          </label>
-                          <Input
-                            value={footerConfig.openingHours}
-                            onChange={(e) =>
-                              handleFooterFieldChange(
-                                'openingHours',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: 10:00 - 22:00 hàng ngày"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-
-                        <div className="space-y-1">
-                          <label className="text-2xs font-medium text-sushi-text-muted block">
-                            Ghi chú nhận đơn cuối ngày
-                          </label>
-                          <Input
-                            value={footerConfig.closingNote}
-                            onChange={(e) =>
-                              handleFooterFieldChange(
-                                'closingNote',
-                                e.target.value,
-                              )
-                            }
-                            placeholder="VD: (Nhận đơn giao hàng đến 21:30)"
-                            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Thông tin khu vực / Chi nhánh giao hàng
-                        </label>
-                        <Input
-                          value={footerConfig.addressNote}
-                          onChange={(e) =>
-                            handleFooterFieldChange(
-                              'addressNote',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh"
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-
-                      <div className="space-y-1">
-                        <label className="text-2xs font-medium text-sushi-text-muted block">
-                          Dòng bản quyền (Copyright dưới đáy trang)
-                        </label>
-                        <Input
-                          value={footerConfig.copyrightText}
-                          onChange={(e) =>
-                            handleFooterFieldChange(
-                              'copyrightText',
-                              e.target.value,
-                            )
-                          }
-                          placeholder="VD: © 2026 HANBI SUSHI Platform. All rights reserved."
-                          className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
-                        />
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="pt-2 flex justify-end">
-                    <Button
-                      type="primary"
-                      onClick={() => setEditingFooterBlock(null)}
-                      className="px-5 rounded-lg text-xs font-medium"
-                    >
-                      Xong
-                    </Button>
-                  </div>
-                </div>
-              </ResponsiveModalDrawer>
-            );
-          })()}
-
-          {/* Thanh Save Bar nổi trên Desktop & nút Lưu trên Mobile */}
           <SushiSaveBar
             onSave={() => form.submit()}
             saveLabel={t('storeSettingsPage.saveBtn')}
