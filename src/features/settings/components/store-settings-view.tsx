@@ -13,6 +13,7 @@ import {
   FooterConfig,
   HeroBannerItem,
   StoreBackgroundConfig,
+  StoreBrandingConfig,
 } from '../types';
 import { BrandStorySection } from './brand-story-section';
 import { CulinaryNewsSection } from './culinary-news-section';
@@ -20,10 +21,12 @@ import { CuratedCategoriesSection } from './curated-categories-section';
 import { FooterSettingsSection } from './footer-settings-section';
 import { HeroBannersSection } from './hero-banners-section';
 import { StoreBackgroundSection } from './store-background-section';
+import { StoreBrandingSection } from './store-branding-section';
 import { StoreOperationsSection } from './store-operations-section';
 import {
   BrandStoryBlockKey,
   dataUrlToImageFile,
+  DEFAULT_BRANDING_CONFIG,
   DEFAULT_BRAND_STORY,
   DEFAULT_CULINARY_NEWS,
   DEFAULT_CURATED_CATEGORIES,
@@ -31,6 +34,7 @@ import {
   DEFAULT_HERO_BANNERS,
   DEFAULT_STORE_BACKGROUND_CONFIG,
   FooterBlockKey,
+  resolveBrandingConfig,
   resolveBrandStoryConfig,
   resolveFooterConfig,
   resolveStoreBackgroundConfig,
@@ -74,6 +78,10 @@ export function StoreSettingsView() {
     useState<StoreBackgroundConfig | null>(null);
   const [isEditingStoreBg, setIsEditingStoreBg] = useState(false);
 
+  const [customBranding, setCustomBranding] =
+    useState<StoreBrandingConfig | null>(null);
+  const [isEditingBranding, setIsEditingBranding] = useState(false);
+
   const [uploadingTarget, setUploadingTarget] = useState<UploadTarget | null>(
     null,
   );
@@ -108,6 +116,7 @@ export function StoreSettingsView() {
 
   const footerConfig = resolveFooterConfig(customFooter, config);
   const backgroundConfig = resolveStoreBackgroundConfig(customStoreBg, config);
+  const brandingConfig = resolveBrandingConfig(customBranding, config);
 
   const isOrderingEnabled = Form.useWatch('customerOrderingEnabled', form);
 
@@ -341,9 +350,26 @@ export function StoreSettingsView() {
     );
   }, [message]);
 
+  const handleBrandingFieldChange = useCallback(
+    <K extends keyof StoreBrandingConfig>(
+      field: K,
+      value: StoreBrandingConfig[K],
+    ) => {
+      setCustomBranding({ ...brandingConfig, [field]: value });
+    },
+    [brandingConfig],
+  );
+
+  const handleRestoreDefaultBranding = useCallback(() => {
+    setCustomBranding(DEFAULT_BRANDING_CONFIG);
+    message.info(
+      'Đã khôi phục Biểu tượng Tab & Tiêu đề trang mặc định. Nhấn "Lưu cấu hình" để áp dụng!',
+    );
+  }, [message]);
+
   const uploadBgFileToCdn = useCallback(
     async (
-      section: 'storeBg' | 'footerBg',
+      section: 'storeBg' | 'footerBg' | 'branding',
       file: File,
       sourceLabel = 'Đã tải ảnh lên Cloudinary CDN thành công!',
     ): Promise<string | null> => {
@@ -366,6 +392,11 @@ export function StoreSettingsView() {
             patternPreset: 'custom',
             customBgImageUrl: res.url,
           }));
+        } else if (section === 'branding') {
+          setCustomBranding((prev) => ({
+            ...(prev ?? brandingConfig),
+            faviconUrl: res.url,
+          }));
         } else {
           setCustomFooter((prev) => ({
             ...(prev ?? footerConfig),
@@ -386,11 +417,11 @@ export function StoreSettingsView() {
         setUploadingTarget(null);
       }
     },
-    [backgroundConfig, footerConfig, message],
+    [backgroundConfig, brandingConfig, footerConfig, message],
   );
 
   const handleBgUrlInputChange = useCallback(
-    (section: 'storeBg' | 'footerBg', rawValue: string) => {
+    (section: 'storeBg' | 'footerBg' | 'branding', rawValue: string) => {
       const trimmed = rawValue.trim();
       if (trimmed.startsWith('data:image/')) {
         const convertedFile = dataUrlToImageFile(trimmed, section);
@@ -410,11 +441,14 @@ export function StoreSettingsView() {
 
       if (section === 'storeBg') {
         handleStoreBgFieldChange('customBgImageUrl', rawValue);
+      } else if (section === 'branding') {
+        handleBrandingFieldChange('faviconUrl', rawValue);
       } else {
         handleFooterFieldChange('customBgImageUrl', rawValue);
       }
     },
     [
+      handleBrandingFieldChange,
       handleFooterFieldChange,
       handleStoreBgFieldChange,
       message,
@@ -424,7 +458,7 @@ export function StoreSettingsView() {
 
   const handleBgInputPaste = useCallback(
     (
-      section: 'storeBg' | 'footerBg',
+      section: 'storeBg' | 'footerBg' | 'branding',
       e: React.ClipboardEvent<HTMLInputElement>,
     ) => {
       const files = e.clipboardData?.files;
@@ -491,6 +525,11 @@ export function StoreSettingsView() {
           ...backgroundConfig,
           patternPreset: 'custom',
           customBgImageUrl: res.url,
+        });
+      } else if (target.section === 'branding') {
+        setCustomBranding({
+          ...brandingConfig,
+          faviconUrl: res.url,
         });
       }
       message.success('Đã tải ảnh lên Cloudinary CDN thành công!');
@@ -710,6 +749,11 @@ export function StoreSettingsView() {
           patternOpacity: backgroundConfig.patternOpacity ?? 14,
           scope: backgroundConfig.scope || 'home_menu',
         },
+        brandingConfig: {
+          faviconUrl: brandingConfig.faviconUrl?.trim() || '',
+          siteTitle: brandingConfig.siteTitle?.trim() || '',
+          siteDescription: brandingConfig.siteDescription?.trim() || '',
+        },
       });
       message.success(
         'Cập nhật cấu hình cửa hàng & Giao diện trang chủ thành công!',
@@ -779,6 +823,22 @@ export function StoreSettingsView() {
                 ),
                 children: (
                   <div className="space-y-4 pt-1">
+                    <StoreBrandingSection
+                      brandingConfig={brandingConfig}
+                      isEditing={isEditingBranding}
+                      onChangeEditing={setIsEditingBranding}
+                      isUploading={uploadingTarget?.section === 'branding'}
+                      onRestoreDefault={handleRestoreDefaultBranding}
+                      onFieldChange={handleBrandingFieldChange}
+                      onTriggerUpload={() =>
+                        triggerUpload('branding', 'branding')
+                      }
+                      onUrlInputChange={(val) =>
+                        handleBgUrlInputChange('branding', val)
+                      }
+                      onInputPaste={(e) => handleBgInputPaste('branding', e)}
+                    />
+
                     <StoreBackgroundSection
                       backgroundConfig={backgroundConfig}
                       isEditing={isEditingStoreBg}

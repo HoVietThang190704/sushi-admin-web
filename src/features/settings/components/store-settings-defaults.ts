@@ -5,6 +5,7 @@ import {
   FooterConfig,
   HeroBannerItem,
   StoreBackgroundConfig,
+  StoreBrandingConfig,
   StoreConfig,
 } from '../types';
 
@@ -20,7 +21,8 @@ export type UploadSection =
   | 'news'
   | 'storyTile'
   | 'footerBg'
-  | 'storeBg';
+  | 'storeBg'
+  | 'branding';
 
 export interface UploadTarget {
   section: UploadSection;
@@ -275,6 +277,13 @@ export const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = 
   scope: 'home_menu',
 };
 
+export const DEFAULT_BRANDING_CONFIG: Required<StoreBrandingConfig> = {
+  faviconUrl: '',
+  siteTitle: 'Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị',
+  siteDescription:
+    'Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày',
+};
+
 export const STORE_BG_SCOPE_OPTIONS: Array<{
   id: 'home_menu' | 'home' | 'all';
   label: string;
@@ -408,4 +417,26 @@ export function resolveStoreBackgroundConfig(
     };
   }
   return DEFAULT_STORE_BACKGROUND_CONFIG;
+}
+
+export function resolveBrandingConfig(
+  customBranding: StoreBrandingConfig | null,
+  config?: StoreConfig | null,
+): Required<StoreBrandingConfig> {
+  if (customBranding !== null) {
+    return { ...DEFAULT_BRANDING_CONFIG, ...customBranding };
+  }
+  if (config?.brandingConfig && typeof config.brandingConfig === 'object') {
+    return {
+      faviconUrl:
+        config.brandingConfig.faviconUrl ?? DEFAULT_BRANDING_CONFIG.faviconUrl,
+      siteTitle:
+        config.brandingConfig.siteTitle?.trim() ||
+        DEFAULT_BRANDING_CONFIG.siteTitle,
+      siteDescription:
+        config.brandingConfig.siteDescription?.trim() ||
+        DEFAULT_BRANDING_CONFIG.siteDescription,
+    };
+  }
+  return DEFAULT_BRANDING_CONFIG;
 }
