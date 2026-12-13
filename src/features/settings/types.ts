@@ -108,6 +108,12 @@ export interface StoreBackgroundConfig {
   scope?: 'home' | 'home_menu' | 'all';
 }
 
+export interface StoreBrandingConfig {
+  faviconUrl?: string;
+  siteTitle?: string;
+  siteDescription?: string;
+}
+
 export interface StoreConfig {
   id: string;
   key: string;
@@ -119,6 +125,7 @@ export interface StoreConfig {
   culinaryNews?: CulinaryNewsItem[] | null;
   footerConfig?: FooterConfig | null;
   backgroundConfig?: StoreBackgroundConfig | null;
+  brandingConfig?: StoreBrandingConfig | null;
   createdAt: string;
   updatedAt: string;
 }
@@ -132,4 +139,5 @@ export interface UpdateStoreConfigInput {
   culinaryNews?: CulinaryNewsItem[];
   footerConfig?: FooterConfig;
   backgroundConfig?: StoreBackgroundConfig;
+  brandingConfig?: StoreBrandingConfig;
 }
