@@ -7,7 +7,7 @@ import {
   CdnImageUploadCard,
   Form,
   Input,
-  InputNumber,
+  SushiCurrencyInput,
   Select,
   Switch,
   message,
@@ -179,14 +179,9 @@ function ProductFormBody({
         label={t('dashboard.productPriceLabel')}
         rules={[createZodRule(schema, 'sellingPrice')]}
       >
-        <InputNumber<number>
-          style={{ width: '100%' }}
+        <SushiCurrencyInput
           min={1000}
           step={5000}
-          formatter={(value) =>
-            value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
-          }
-          parser={(value) => (value ? Number(value.replace(/,/g, '')) : 0)}
           placeholder="120,000"
         />
       </Form.Item>

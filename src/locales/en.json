@@ -292,7 +292,7 @@
     "searchPlaceholder": "Search order ID, name, phone...",
     "filterDate": "Filter date",
     "refresh": "Refresh",
-    "createOrderBtn": "+ New Order",
+    "createOrderBtn": "New Order",
     "clearDateFilter": "Clear date filter",
     "tabAll": "All",
     "tabPending": "Pending",
