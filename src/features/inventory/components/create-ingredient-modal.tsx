@@ -7,6 +7,7 @@ import {
   Form,
   Input,
   InputNumber,
+  SushiCurrencyInput,
 } from '@/components/ui';
 import { CreateIngredientInput } from '../types';
 import { createIngredientSchemaFactory } from '../schemas/inventory.schema';
@@ -108,15 +109,7 @@ function IngredientFormBody({
           rules={[createZodRule(schema, 'costPrice')]}
           className="mb-0"
         >
-          <InputNumber
-            style={{ width: '100%' }}
-            min={0}
-            step={1000}
-            placeholder="0"
-            formatter={(value) =>
-              `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-            }
-          />
+          <SushiCurrencyInput step={1000} placeholder="0" />
         </Form.Item>
 
         <Form.Item

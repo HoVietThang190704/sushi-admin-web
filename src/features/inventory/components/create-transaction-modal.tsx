@@ -7,6 +7,7 @@ import {
   Form,
   Input,
   InputNumber,
+  SushiCurrencyInput,
   Select,
   Radio,
 } from '@/components/ui';
@@ -224,15 +225,7 @@ function TransactionFormBody({
             label={t('dashboard.unitPrice')}
             rules={[createZodRule(schema, 'unitPrice')]}
           >
-            <InputNumber
-              style={{ width: '100%' }}
-              min={0}
-              step={1000}
-              placeholder="0"
-              formatter={(val) =>
-                `${val}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',')
-              }
-            />
+            <SushiCurrencyInput step={1000} placeholder="0" />
           </Form.Item>
         ) : (
           <Form.Item

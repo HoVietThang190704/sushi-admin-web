@@ -14,22 +14,14 @@ import {
   SushiCardItem,
   SushiCardActions,
   SushiEmptyState,
-  ResponsiveModalDrawer,
-  SushiModalFooter,
-  Form,
-  Input,
-  InputNumber,
+  SushiSearchInput,
   Select,
-  Switch,
   Tag,
   App,
-  Row,
-  Col,
   Truck,
   Plus,
   MapPin,
   Storefront,
-  MagnifyingGlass,
 } from '@/components/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -42,202 +34,7 @@ import {
 import { ShippingRule } from '../types';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import { useTranslation } from '@/lib/i18n';
-
-const SHIPPING_RULE_FORM_ID = 'shipping-rule-form';
-
-function ShippingRuleFormBody({
-  editingRule,
-  branches,
-  locations,
-  wardSelectOptions,
-  onSubmitValues,
-}: {
-  editingRule: ShippingRule | null;
-  branches: Array<{ id: string; name: string; code: string }>;
-  locations: Array<{ ward: string; district: string }>;
-  wardSelectOptions: Array<{
-    label: React.ReactNode;
-    value: string;
-    district: string;
-    searchKey: string;
-  }>;
-  onSubmitValues: (values: {
-    branchId: string;
-    district: string;
-    ward: string;
-    fee: number;
-    isDefault: boolean;
-    isActive: boolean;
-  }) => void;
-}) {
-  const { t } = useTranslation();
-  const [form] = Form.useForm();
-
-  const handleWardSelect = (selectedWardName: string) => {
-    const loc = locations.find((l) => l.ward === selectedWardName);
-    if (loc) {
-      form.setFieldsValue({
-        ward: loc.ward,
-        district: loc.district || '',
-      });
-    } else {
-      form.setFieldsValue({ ward: selectedWardName });
-    }
-  };
-
-  return (
-    <Form
-      id={SHIPPING_RULE_FORM_ID}
-      form={form}
-      layout="vertical"
-      className="pt-1 space-y-1"
-      onFinish={onSubmitValues}
-      initialValues={
-        editingRule
-          ? {
-              branchId: editingRule.branchId,
-              district: editingRule.district,
-              ward: editingRule.ward,
-              fee: Number(editingRule.fee),
-              isDefault: editingRule.isDefault,
-              isActive: editingRule.isActive,
-            }
-          : {
-              fee: undefined,
-              isDefault: true,
-              isActive: true,
-              branchId: branches[0]?.id,
-            }
-      }
-    >
-      <Form.Item
-        name="branchId"
-        label={
-          <span className="text-xs font-semibold text-sushi-text">
-            {t('shippingPage.formBranchLabel')}
-          </span>
-        }
-        rules={[
-          { required: true, message: t('shippingPage.formBranchPlaceholder') },
-        ]}
-      >
-        <Select
-          placeholder={t('shippingPage.formBranchPlaceholder')}
-          className="w-full"
-          options={branches.map((b) => ({
-            label: `${b.name} (${b.code})`,
-            value: b.id,
-          }))}
-        />
-      </Form.Item>
-
-      <Row gutter={[16, 0]}>
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="ward"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formWardLabel')}
-              </span>
-            }
-            rules={[
-              { required: true, message: t('shippingPage.formWardPlaceholder') },
-            ]}
-          >
-            <Select
-              showSearch
-              placeholder={t('shippingPage.formWardPlaceholder')}
-              className="w-full"
-              options={wardSelectOptions}
-              onChange={handleWardSelect}
-              filterOption={(input, option) => {
-                const searchStr =
-                  (option as { searchKey?: string })?.searchKey || '';
-                return searchStr.includes(input.trim().toLowerCase());
-              }}
-              notFoundContent="Không tìm thấy phường/xã phù hợp"
-            />
-          </Form.Item>
-        </Col>
-
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="district"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formDistrictLabel')}
-              </span>
-            }
-            rules={[
-              {
-                required: true,
-                message: t('shippingPage.formDistrictPlaceholder'),
-              },
-            ]}
-          >
-            <Input
-              placeholder={t('shippingPage.formDistrictPlaceholder')}
-              className="w-full"
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Form.Item
-        name="fee"
-        label={
-          <span className="text-xs font-semibold text-sushi-text">
-            {t('shippingPage.formFeeLabel')}
-          </span>
-        }
-        rules={[{ required: true, message: t('shippingPage.formFeeLabel') }]}
-      >
-        <InputNumber
-          min={0}
-          step={1000}
-          className="w-full"
-          formatter={(value) =>
-            value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
-          }
-          parser={(value) =>
-            (value ? Number(value.replace(/,/g, '')) : 0) as 0
-          }
-        />
-      </Form.Item>
-
-      <Row gutter={16} className="pt-1">
-        <Col span={12}>
-          <Form.Item
-            name="isDefault"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formDefaultLabel')}
-              </span>
-            }
-            valuePropName="checked"
-            className="mb-0"
-          >
-            <Switch />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="isActive"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formActiveLabel')}
-              </span>
-            }
-            valuePropName="checked"
-            className="mb-0"
-          >
-            <Switch />
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
-  );
-}
+import { ShippingRuleFormModal } from './shipping-rule-form-modal';
 
 export function ShippingManagementView() {
   const { message, modal } = App.useApp();
@@ -474,17 +271,10 @@ export function ShippingManagementView() {
           <>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
               <div className="flex-1 sm:max-w-xs min-w-0">
-                <Input
-                  prefix={
-                    <MagnifyingGlass
-                      size={15}
-                      className="text-sushi-text-dim mr-1 shrink-0"
-                    />
-                  }
+                <SushiSearchInput
                   placeholder="Tìm phường/xã, quận/huyện, chi nhánh..."
-                  allowClear
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={setSearch}
                   className="rounded-lg h-9 text-xs w-full"
                 />
               </div>
@@ -620,43 +410,16 @@ export function ShippingManagementView() {
         icon={<Plus size={15} weight="bold" />}
       />
 
-      {/* Modal / Bottom Sheet Thêm / Sửa */}
-      <ResponsiveModalDrawer
+      <ShippingRuleFormModal
         open={isModalOpen}
-        title={
-          <div className="font-bold text-base text-sushi-text flex items-center gap-2">
-            <Truck size={20} className="text-sushi-gold" />
-            <span>
-              {editingRule
-                ? t('shippingPage.modalEditTitle')
-                : t('shippingPage.modalCreateTitle')}
-            </span>
-          </div>
-        }
         onClose={() => setIsModalOpen(false)}
-        footer={
-          <SushiModalFooter
-            onCancel={() => setIsModalOpen(false)}
-            submitHtmlType="submit"
-            submitForm={SHIPPING_RULE_FORM_ID}
-            cancelText={t('common.cancel')}
-            submitText={t('shippingPage.saveConfig')}
-            loading={upsertMutation.isPending}
-          />
-        }
-        className="[&_.ant-modal-content]:bg-sushi-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-sushi-border/80"
-      >
-        {isModalOpen && (
-          <ShippingRuleFormBody
-            key={editingRule?.id ?? 'new'}
-            editingRule={editingRule}
-            branches={branches}
-            locations={locations}
-            wardSelectOptions={wardSelectOptions}
-            onSubmitValues={handleSubmit}
-          />
-        )}
-      </ResponsiveModalDrawer>
+        editingRule={editingRule}
+        branches={branches}
+        locations={locations}
+        wardSelectOptions={wardSelectOptions}
+        isSubmitting={upsertMutation.isPending}
+        onSubmitValues={handleSubmit}
+      />
     </div>
   );
 }

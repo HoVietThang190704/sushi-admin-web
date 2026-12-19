@@ -292,7 +292,7 @@
     "searchPlaceholder": "Tìm mã đơn, tên, SĐT...",
     "filterDate": "Lọc ngày",
     "refresh": "Làm mới",
-    "createOrderBtn": "+ Tạo đơn",
+    "createOrderBtn": "Tạo đơn",
     "clearDateFilter": "Xóa bộ lọc ngày",
     "tabAll": "Tất cả",
     "tabPending": "Chờ xác nhận",

@@ -538,3 +538,13 @@ export type {
   SushiFilterOptionCardItem,
   SushiFilterDrawerProps,
 } from './sushi-filter-controls';
+export {
+  SushiSearchInput,
+  SushiCurrencyInput,
+  SushiCopyButton,
+} from './sushi-form-controls';
+export type {
+  SushiSearchInputProps,
+  SushiCurrencyInputProps,
+  SushiCopyButtonProps,
+} from './sushi-form-controls';

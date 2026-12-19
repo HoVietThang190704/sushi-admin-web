@@ -10,24 +10,18 @@ import {
   SushiPageHeader,
   SushiMetricGrid,
   SushiDataPanel,
-  SushiModalFooter,
   SushiStatusBadge,
   SushiMobileCardList,
   SushiCardItem,
   SushiCardActions,
   SushiEmptyState,
-  ResponsiveModalDrawer,
-  Form,
-  Input,
-  Select,
-  Switch,
+  SushiSearchInput,
   Tag,
   App,
   Plus,
   MapPin,
   Storefront,
   Truck,
-  MagnifyingGlass,
   WarningCircle,
 } from '@/components/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -40,148 +34,7 @@ import {
 import { Branch, CreateBranchInput, UpdateBranchInput } from '../types';
 import { useWarehouses, inventoryKeys } from '@/features/inventory';
 import { useTranslation } from '@/lib/i18n';
-
-const BRANCH_FORM_ID = 'branch-management-form';
-
-function BranchFormBody({
-  editingBranch,
-  warehouses,
-  loadingWarehouses,
-  onSubmitValues,
-}: {
-  editingBranch: Branch | null;
-  warehouses: Array<{ id: string; name: string; code: string }>;
-  loadingWarehouses: boolean;
-  onSubmitValues: (values: {
-    code: string;
-    name: string;
-    phone: string;
-    address: string;
-    warehouseId?: string;
-    isActive?: boolean;
-  }) => Promise<void>;
-}) {
-  const { t } = useTranslation();
-  const [form] = Form.useForm();
-
-  return (
-    <Form
-      id={BRANCH_FORM_ID}
-      form={form}
-      layout="vertical"
-      className="mt-2"
-      onFinish={onSubmitValues}
-      initialValues={
-        editingBranch
-          ? {
-              code: editingBranch.code,
-              name: editingBranch.name,
-              phone: editingBranch.phone,
-              address: editingBranch.address,
-              warehouseId: editingBranch.warehouseId || undefined,
-              isActive: editingBranch.isActive,
-            }
-          : {
-              code: '',
-              name: '',
-              phone: '',
-              address: '',
-              warehouseId: warehouses[0]?.id || undefined,
-              isActive: true,
-            }
-      }
-    >
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4">
-        <Form.Item
-          name="code"
-          label={t('branchesPage.formCodeLabel')}
-          rules={[
-            { required: true, message: t('branchesPage.formCodeRequired') },
-            { max: 50, message: t('branchesPage.formCodeMax') },
-          ]}
-        >
-          <Input
-            placeholder={t('branchesPage.formCodePlaceholder')}
-            className="uppercase font-mono"
-          />
-        </Form.Item>
-
-        <Form.Item
-          name="phone"
-          label={t('branchesPage.formPhoneLabel')}
-          rules={[
-            { required: true, message: t('branchesPage.formPhoneRequired') },
-            { max: 30, message: t('branchesPage.formPhoneMax') },
-          ]}
-        >
-          <Input
-            placeholder={t('branchesPage.formPhonePlaceholder')}
-            className="font-mono"
-          />
-        </Form.Item>
-      </div>
-
-      <Form.Item
-        name="name"
-        label={t('branchesPage.formNameLabel')}
-        rules={[
-          { required: true, message: t('branchesPage.formNameRequired') },
-          { max: 160, message: t('branchesPage.formNameMax') },
-        ]}
-      >
-        <Input placeholder={t('branchesPage.formNamePlaceholder')} />
-      </Form.Item>
-
-      <Form.Item
-        name="address"
-        label={t('branchesPage.formAddressLabel')}
-        rules={[
-          { required: true, message: t('branchesPage.formAddressRequired') },
-        ]}
-      >
-        <Input.TextArea
-          rows={2}
-          placeholder={t('branchesPage.formAddressPlaceholder')}
-        />
-      </Form.Item>
-
-      <Form.Item
-        name="warehouseId"
-        label={t('branchesPage.formWarehouseLabel')}
-        extra={
-          <span className="text-2xs text-sushi-text-dim">
-            {t('branchesPage.formWarehouseHint')}{' '}
-            <Link
-              href="/dashboard/warehouses"
-              className="text-sushi-gold hover:underline"
-            >
-              {t('warehousesPage.addBtn')}
-            </Link>
-          </span>
-        }
-      >
-        <Select
-          allowClear
-          loading={loadingWarehouses}
-          placeholder={t('branchesPage.formWarehousePlaceholder')}
-          options={warehouses.map((w) => ({
-            value: w.id,
-            label: `${w.name} (${w.code})`,
-          }))}
-        />
-      </Form.Item>
-
-      <Form.Item
-        name="isActive"
-        label={t('branchesPage.formActiveLabel')}
-        valuePropName="checked"
-        className="mb-0"
-      >
-        <Switch />
-      </Form.Item>
-    </Form>
-  );
-}
+import { BranchFormModal } from './branch-form-modal';
 
 export function BranchManagementView() {
   const { message, modal } = App.useApp();
@@ -503,13 +356,10 @@ export function BranchManagementView() {
         toolbar={
           <>
             <div className="w-full sm:w-80">
-              <Input
-                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+              <SushiSearchInput
                 placeholder={t('branchesPage.searchPlaceholder')}
-                allowClear
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="rounded-lg h-9 text-xs"
+                onChange={setSearch}
               />
             </div>
             <div className="text-2xs font-mono text-sushi-text-dim">
@@ -619,42 +469,18 @@ export function BranchManagementView() {
         icon={<Plus size={15} weight="bold" />}
       />
 
-      {/* Modal Tạo / Sửa Chi Nhánh */}
-      <ResponsiveModalDrawer
+      <BranchFormModal
         open={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
           setEditingBranch(null);
         }}
-        title={
-          editingBranch
-            ? t('branchesPage.modalEditTitle')
-            : t('branchesPage.modalCreateTitle')
-        }
-        footer={
-          <SushiModalFooter
-            onCancel={() => {
-              setIsModalOpen(false);
-              setEditingBranch(null);
-            }}
-            cancelText={t('common.cancel')}
-            submitText={editingBranch ? t('dashboard.saveChanges') : t('common.create')}
-            submitHtmlType="submit"
-            submitForm={BRANCH_FORM_ID}
-            loading={createMutation.isPending || updateMutation.isPending}
-          />
-        }
-      >
-        {isModalOpen && (
-          <BranchFormBody
-            key={editingBranch?.id ?? 'new'}
-            editingBranch={editingBranch}
-            warehouses={warehouses}
-            loadingWarehouses={loadingWarehouses}
-            onSubmitValues={handleSubmit}
-          />
-        )}
-      </ResponsiveModalDrawer>
+        editingBranch={editingBranch}
+        warehouses={warehouses}
+        loadingWarehouses={loadingWarehouses}
+        isSubmitting={createMutation.isPending || updateMutation.isPending}
+        onSubmitValues={handleSubmit}
+      />
     </div>
   );
 }
