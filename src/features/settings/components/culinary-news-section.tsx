@@ -6,8 +6,8 @@ import {
   CdnImageUploadCard,
   Input,
   ResponsiveModalDrawer,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { Newspaper, Plus } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
@@ -68,7 +68,7 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
 
   return (
     <>
-      <SushiSectionCard
+      <AdminSectionCard
         icon={<Newspaper size={18} />}
         title={t('storeSettingsPage.culinaryNewsTitle')}
         description="Cập nhật các chương trình ưu đãi, món mới theo mùa và câu chuyện ẩm thực trên trang chủ."
@@ -88,14 +88,14 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
       >
         <div className="space-y-2.5">
           {newsList.map((post, index) => (
-            <SushiCmsItemRow
+            <AdminCmsItemRow
               key={post.id}
               badge={`Bài #${index + 1}`}
               title={post.title || 'Chưa đặt tiêu đề bài viết'}
               titleBadges={
                 <>
                   {post.tag && (
-                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-sushi-text-muted border border-zinc-700 shrink-0">
+                    <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-zinc-800 text-admin-text-muted border border-zinc-700 shrink-0">
                       {post.tag}
                     </span>
                   )}
@@ -173,7 +173,7 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
             />
           ))}
         </div>
-      </SushiSectionCard>
+      </AdminSectionCard>
 
       {activeNews && (
         <ResponsiveModalDrawer
@@ -182,9 +182,9 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
           width={760}
           title={
             <div className="flex items-center gap-2">
-              <Newspaper size={18} className="text-sushi-gold shrink-0" />
+              <Newspaper size={18} className="text-admin-gold shrink-0" />
               <span>Chi Tiết Tin Tức &amp; Khuyến Mãi</span>
-              <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
+              <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30 ml-1">
                 Bài #{activeIndex + 1}
               </span>
             </div>
@@ -207,7 +207,7 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
 
               <div className="md:col-span-7 space-y-2.5">
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Tiêu đề bài viết / Chương trình ưu đãi *
                   </label>
                   <Input
@@ -216,13 +216,13 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
                       onNewsChange(activeNews.id, 'title', e.target.value)
                     }
                     placeholder="VD: Ưu đãi đặt trước Take Away: Tiết kiệm 15%"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Nhãn phân loại (Tag)
                     </label>
                     <Input
@@ -231,12 +231,12 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
                         onNewsChange(activeNews.id, 'tag', e.target.value)
                       }
                       placeholder="VD: Khuyến mãi, Món mới, Văn hoá..."
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Ngày đăng
                     </label>
                     <Input
@@ -245,13 +245,13 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
                         onNewsChange(activeNews.id, 'date', e.target.value)
                       }
                       placeholder="VD: 21.11.2026"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Tóm tắt nội dung
                   </label>
                   <Input.TextArea
@@ -261,7 +261,7 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
                       onNewsChange(activeNews.id, 'summary', e.target.value)
                     }
                     placeholder="Nhập đoạn tóm tắt hiển thị trên thẻ bài viết..."
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
               </div>

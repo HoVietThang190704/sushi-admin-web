@@ -5,7 +5,7 @@ import { createPortal } from 'react-dom';
 import { Plus } from '@phosphor-icons/react';
 import { useScrollVisibility } from '@/lib/hooks/use-scroll-visibility';
 
-export interface SushiFloatingButtonProps {
+export interface AdminFloatingButtonProps {
   onClick: () => void;
   /** Nhãn hiển thị cạnh icon (nếu không truyền sẽ hiển thị nút FAB tròn chỉ có icon) */
   label?: React.ReactNode;
@@ -30,7 +30,7 @@ const emptySubscribe = () => () => {};
  * của container hiệu ứng chuyển trang trong DashboardLayout.
  * Tự động ẩn khi lướt xuống và hiện lại khi lướt lên đồng bộ với AdminBottomNav.
  */
-export function SushiFloatingButton({
+export function AdminFloatingButton({
   onClick,
   label,
   icon,
@@ -40,7 +40,7 @@ export function SushiFloatingButton({
   mobileOnly = true,
   bottomOffset = 'calc(env(safe-area-inset-bottom, 0px) + 5rem)',
   className = '',
-}: SushiFloatingButtonProps) {
+}: AdminFloatingButtonProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -80,7 +80,7 @@ export function SushiFloatingButton({
         isVisible
           ? 'opacity-100 pointer-events-auto'
           : 'opacity-0 pointer-events-none',
-        'bg-gradient-to-br from-sushi-primary to-[#b91c1c] text-white font-semibold text-xs',
+        'bg-gradient-to-br from-admin-primary to-[#b91c1c] text-white font-semibold text-xs',
         'border border-white/15 shadow-[0_8px_24px_rgba(225,29,72,0.55)]',
         'hover:brightness-110 active:scale-95 cursor-pointer',
         'disabled:opacity-50 disabled:pointer-events-none',

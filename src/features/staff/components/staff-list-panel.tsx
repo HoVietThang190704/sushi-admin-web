@@ -10,12 +10,12 @@ import {
   Select,
   Space,
   Storefront,
-  SushiCardItem,
-  SushiDataPanel,
-  SushiEmptyState,
-  SushiMobileCardList,
-  SushiSearchInput,
-  SushiStatusBadge,
+  AdminCardItem,
+  AdminDataPanel,
+  AdminEmptyState,
+  AdminMobileCardList,
+  AdminSearchInput,
+  AdminStatusBadge,
   Table,
   Tag,
   Users,
@@ -89,7 +89,7 @@ export function StaffListPanel({
         render: (_: unknown, record: StaffItem) => (
           <div className="flex flex-col">
             <div className="flex items-center space-x-2">
-              <span className="font-semibold text-sushi-text text-sm">
+              <span className="font-semibold text-admin-text text-sm">
                 {record.fullName}
               </span>
               {record.id === currentUserId && (
@@ -103,11 +103,11 @@ export function StaffListPanel({
                 </Tag>
               )}
             </div>
-            <span className="text-2xs text-sushi-text-dim font-mono">
+            <span className="text-2xs text-admin-text-dim font-mono">
               {record.email}
             </span>
             {record.phone && (
-              <span className="text-3xs text-sushi-text-muted mt-0.5">
+              <span className="text-3xs text-admin-text-muted mt-0.5">
                 📞 {record.phone}
               </span>
             )}
@@ -136,14 +136,14 @@ export function StaffListPanel({
         render: (branchId: string | null) => {
           if (!branchId) {
             return (
-              <span className="text-xs text-sushi-text-dim italic">
+              <span className="text-xs text-admin-text-dim italic">
                 {t('staffPage.formBranchSystemWide')}
               </span>
             );
           }
           const bName = branchMap.get(branchId);
           return (
-            <div className="flex items-center space-x-1.5 text-xs text-sushi-text">
+            <div className="flex items-center space-x-1.5 text-xs text-admin-text">
               <Storefront size={14} className="text-amber-400 shrink-0" />
               <span className="truncate">{bName || branchId.slice(0, 8)}</span>
             </div>
@@ -156,7 +156,7 @@ export function StaffListPanel({
         key: 'isActive',
         width: 130,
         render: (isActive: boolean) => (
-          <SushiStatusBadge
+          <AdminStatusBadge
             variant={isActive ? 'success' : 'danger'}
             label={isActive ? t('common.active') : t('common.inactive')}
           />
@@ -168,7 +168,7 @@ export function StaffListPanel({
         key: 'lastLoginAt',
         width: 160,
         render: (dateStr: string | null) => (
-          <span className="text-2xs text-sushi-text-dim font-mono">
+          <span className="text-2xs text-admin-text-dim font-mono">
             {dateStr ? new Date(dateStr).toLocaleString('vi-VN') : '—'}
           </span>
         ),
@@ -186,7 +186,7 @@ export function StaffListPanel({
                 size="small"
                 icon={<PencilSimple size={15} />}
                 onClick={() => onEdit(record)}
-                className="text-sushi-text-muted hover:text-white"
+                className="text-admin-text-muted hover:text-white"
               />
               <Button
                 type="text"
@@ -229,10 +229,10 @@ export function StaffListPanel({
   );
 
   return (
-    <SushiDataPanel
+    <AdminDataPanel
       toolbar={
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-          <SushiSearchInput
+          <AdminSearchInput
             placeholder={t('staffPage.searchPlaceholder')}
             value={search}
             onChange={onSearchChange}
@@ -281,12 +281,12 @@ export function StaffListPanel({
       }
     >
       <div className="p-3 md:hidden">
-        <SushiMobileCardList
+        <AdminMobileCardList
           items={staffList}
           pageSize={10}
           loading={isLoading}
           emptyState={
-            <SushiEmptyState
+            <AdminEmptyState
               icon={<Users size={22} />}
               title={t('staffPage.emptyTitle')}
               description={t('staffPage.emptyDesc')}
@@ -297,7 +297,7 @@ export function StaffListPanel({
             const bName = item.branchId ? branchMap.get(item.branchId) : null;
 
             return (
-              <SushiCardItem key={item.id}>
+              <AdminCardItem key={item.id}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
@@ -307,7 +307,7 @@ export function StaffListPanel({
                       >
                         {item.role}
                       </Tag>
-                      <SushiStatusBadge
+                      <AdminStatusBadge
                         size="xs"
                         variant={item.isActive ? 'success' : 'neutral'}
                         label={
@@ -322,14 +322,14 @@ export function StaffListPanel({
                         </Tag>
                       )}
                     </div>
-                    <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
+                    <h4 className="text-sm font-semibold text-admin-text mt-1.5 truncate">
                       {item.fullName}
                     </h4>
-                    <p className="text-xs text-sushi-text-muted mt-0.5 font-mono truncate">
+                    <p className="text-xs text-admin-text-muted mt-0.5 font-mono truncate">
                       {item.email}
                     </p>
                     {item.phone && (
-                      <p className="text-2xs text-sushi-text-dim mt-0.5 font-mono">
+                      <p className="text-2xs text-admin-text-dim mt-0.5 font-mono">
                         {item.phone}
                       </p>
                     )}
@@ -341,7 +341,7 @@ export function StaffListPanel({
                       size="small"
                       icon={<PencilSimple size={15} />}
                       onClick={() => onEdit(item)}
-                      className="text-sushi-text-muted"
+                      className="text-admin-text-muted"
                     />
                     <Button
                       type="text"
@@ -372,28 +372,28 @@ export function StaffListPanel({
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
+                <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs">
                   <div className="truncate">
-                    <span className="text-sushi-text-muted">
+                    <span className="text-admin-text-muted">
                       {t('staffPage.colBranch')}:{' '}
                     </span>
                     {bName ? (
-                      <strong className="text-sushi-text font-medium">
+                      <strong className="text-admin-text font-medium">
                         {bName}
                       </strong>
                     ) : (
-                      <span className="text-sushi-text-dim">
+                      <span className="text-admin-text-dim">
                         {t('staffPage.formBranchSystemWide')}
                       </span>
                     )}
                   </div>
                   {item.lastLoginAt && (
-                    <span className="text-sushi-text-dim font-mono shrink-0 ml-2">
+                    <span className="text-admin-text-dim font-mono shrink-0 ml-2">
                       {new Date(item.lastLoginAt).toLocaleDateString('vi-VN')}
                     </span>
                   )}
                 </div>
-              </SushiCardItem>
+              </AdminCardItem>
             );
           }}
         />
@@ -408,7 +408,7 @@ export function StaffListPanel({
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Users size={22} />}
                 title={t('staffPage.emptyTitle')}
                 description={t('staffPage.emptyDesc')}
@@ -424,6 +424,6 @@ export function StaffListPanel({
           }}
         />
       </div>
-    </SushiDataPanel>
+    </AdminDataPanel>
   );
 }

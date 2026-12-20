@@ -3,13 +3,13 @@
 import React from 'react';
 import { Button } from 'antd';
 import { FileXls } from '@phosphor-icons/react';
-import { SUSHICOLORS } from '@/lib/theme';
+import { ADMIN_COLORS } from '@/lib/theme';
 
 // =============================================================================
-// 1. SushiMetricGrid — Lưới thẻ chỉ số KPI chuẩn kiến trúc Ledger 1px
+// 1. AdminMetricGrid — Lưới thẻ chỉ số KPI chuẩn kiến trúc Ledger 1px
 // =============================================================================
 
-export interface SushiMetricItem {
+export interface AdminMetricItem {
   key?: string;
   label: React.ReactNode;
   value: React.ReactNode;
@@ -19,17 +19,17 @@ export interface SushiMetricItem {
   subRight?: React.ReactNode;
 }
 
-export interface SushiMetricGridProps {
-  items: SushiMetricItem[];
+export interface AdminMetricGridProps {
+  items: AdminMetricItem[];
   columns?: 2 | 3 | 4;
   className?: string;
 }
 
-export function SushiMetricGrid({
+export function AdminMetricGrid({
   items,
   columns = 4,
   className = '',
-}: SushiMetricGridProps) {
+}: AdminMetricGridProps) {
   const colClass =
     columns === 2
       ? 'grid-cols-1 sm:grid-cols-2'
@@ -39,17 +39,17 @@ export function SushiMetricGrid({
 
   return (
     <div
-      className={`grid ${colClass} gap-px bg-sushi-border border border-sushi-border rounded-xl overflow-hidden ${className}`}
+      className={`grid ${colClass} gap-px bg-admin-border border border-admin-border rounded-xl overflow-hidden ${className}`}
     >
       {items.map((item, idx) => {
         const hasStackedFooter = Boolean(item.subLeft);
         return (
           <div
             key={item.key ?? idx}
-            className="bg-sushi-card p-3.5 sm:p-4 flex flex-col justify-between"
+            className="bg-admin-card p-3.5 sm:p-4 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-sushi-text-muted">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-admin-text-muted">
                 {item.label}
               </span>
               {item.topRight}
@@ -59,12 +59,12 @@ export function SushiMetricGrid({
               <>
                 <div
                   className={`mt-2 text-lg sm:text-2xl font-semibold font-mono tracking-tight ${
-                    item.valueClassName || 'text-sushi-text'
+                    item.valueClassName || 'text-admin-text'
                   }`}
                 >
                   {item.value}
                 </div>
-                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-mono text-sushi-text-dim">
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] font-mono text-admin-text-dim">
                   <span>{item.subLeft}</span>
                   {item.subRight && <span>{item.subRight}</span>}
                 </div>
@@ -73,13 +73,13 @@ export function SushiMetricGrid({
               <div className="mt-2 flex items-baseline justify-between gap-2">
                 <span
                   className={`text-xl sm:text-2xl font-semibold font-mono tracking-tight ${
-                    item.valueClassName || 'text-sushi-text'
+                    item.valueClassName || 'text-admin-text'
                   }`}
                 >
                   {item.value}
                 </span>
                 {item.subRight && (
-                  <span className="text-2xs font-mono text-sushi-text-dim truncate">
+                  <span className="text-2xs font-mono text-admin-text-dim truncate">
                     {item.subRight}
                   </span>
                 )}
@@ -93,10 +93,10 @@ export function SushiMetricGrid({
 }
 
 // =============================================================================
-// 2. SushiExportButton — Nút Xuất Excel chuẩn màu Emerald dùng chung
+// 2. AdminExportButton — Nút Xuất Excel chuẩn màu Emerald dùng chung
 // =============================================================================
 
-export interface SushiExportButtonProps {
+export interface AdminExportButtonProps {
   onClick: () => void;
   label?: React.ReactNode;
   disabled?: boolean;
@@ -104,13 +104,13 @@ export interface SushiExportButtonProps {
   className?: string;
 }
 
-export function SushiExportButton({
+export function AdminExportButton({
   onClick,
   label = 'Xuất Excel',
   disabled = false,
   size = 'md',
   className = '',
-}: SushiExportButtonProps) {
+}: AdminExportButtonProps) {
   const sizeClass =
     size === 'sm' ? 'h-8 px-3 rounded-lg' : 'h-9 px-3 rounded-xl';
   return (
@@ -127,10 +127,10 @@ export function SushiExportButton({
 }
 
 // =============================================================================
-// 3. SushiDataPanel — Khung Panel chuẩn bọc Toolbar + Bảng / Mobile Card List
+// 3. AdminDataPanel — Khung Panel chuẩn bọc Toolbar + Bảng / Mobile Card List
 // =============================================================================
 
-export interface SushiDataPanelProps {
+export interface AdminDataPanelProps {
   toolbar?: React.ReactNode;
   toolbarClassName?: string;
   footer?: React.ReactNode;
@@ -138,20 +138,20 @@ export interface SushiDataPanelProps {
   className?: string;
 }
 
-export function SushiDataPanel({
+export function AdminDataPanel({
   toolbar,
   toolbarClassName = '',
   footer,
   children,
   className = '',
-}: SushiDataPanelProps) {
+}: AdminDataPanelProps) {
   return (
     <div
-      className={`rounded-xl bg-sushi-card border border-sushi-border overflow-hidden ${className}`}
+      className={`rounded-xl bg-admin-card border border-admin-border overflow-hidden ${className}`}
     >
       {toolbar && (
         <div
-          className={`p-3 sm:px-4 border-b border-sushi-border ${toolbarClassName}`}
+          className={`p-3 sm:px-4 border-b border-admin-border ${toolbarClassName}`}
         >
           {toolbar}
         </div>
@@ -163,10 +163,10 @@ export function SushiDataPanel({
 }
 
 // =============================================================================
-// 4. SushiModalFooter — Bộ nút Hủy / Lưu chuẩn cho Modal & Drawer
+// 4. AdminModalFooter — Bộ nút Hủy / Lưu chuẩn cho Modal & Drawer
 // =============================================================================
 
-export interface SushiModalFooterProps {
+export interface AdminModalFooterProps {
   onCancel: () => void;
   onSubmit?: () => void;
   cancelText?: React.ReactNode;
@@ -181,7 +181,7 @@ export interface SushiModalFooterProps {
   submitClassName?: string;
 }
 
-export function SushiModalFooter({
+export function AdminModalFooter({
   onCancel,
   onSubmit,
   cancelText = 'Hủy',
@@ -194,7 +194,7 @@ export function SushiModalFooter({
   cancelDisabled = false,
   className = '',
   submitClassName = '',
-}: SushiModalFooterProps) {
+}: AdminModalFooterProps) {
   return (
     <div
       className={`grid grid-cols-2 gap-3 sm:flex sm:justify-end ${className}`}
@@ -215,8 +215,8 @@ export function SushiModalFooter({
         icon={submitIcon}
         onClick={onSubmit}
         style={{
-          background: SUSHICOLORS.primary,
-          borderColor: SUSHICOLORS.primaryHover,
+          background: ADMIN_COLORS.primary,
+          borderColor: ADMIN_COLORS.primaryHover,
           boxShadow:
             'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.4)',
           color: '#ffffff',
@@ -230,18 +230,18 @@ export function SushiModalFooter({
 }
 
 // =============================================================================
-// 5. SushiStatusBadge — Huy hiệu trạng thái đồng bộ (Active/Inactive/Safe/Low/Out)
+// 5. AdminStatusBadge — Huy hiệu trạng thái đồng bộ (Active/Inactive/Safe/Low/Out)
 // =============================================================================
 
-export type SushiStatusVariant =
+export type AdminStatusVariant =
   | 'success'
   | 'neutral'
   | 'warning'
   | 'danger'
   | 'info';
 
-export interface SushiStatusBadgeProps {
-  variant: SushiStatusVariant;
+export interface AdminStatusBadgeProps {
+  variant: AdminStatusVariant;
   label: React.ReactNode;
   pulse?: boolean;
   size?: 'xs' | 'sm';
@@ -249,7 +249,7 @@ export interface SushiStatusBadgeProps {
 }
 
 const STATUS_BADGE_STYLES: Record<
-  SushiStatusVariant,
+  AdminStatusVariant,
   { wrap: string; dot: string }
 > = {
   success: {
@@ -274,13 +274,13 @@ const STATUS_BADGE_STYLES: Record<
   },
 };
 
-export function SushiStatusBadge({
+export function AdminStatusBadge({
   variant,
   label,
   pulse = false,
   size = 'sm',
   className = '',
-}: SushiStatusBadgeProps) {
+}: AdminStatusBadgeProps) {
   const palette = STATUS_BADGE_STYLES[variant];
   const sizeClasses =
     size === 'xs'

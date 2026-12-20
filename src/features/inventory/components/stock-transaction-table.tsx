@@ -13,11 +13,11 @@ import {
   Select,
   MagnifyingGlass,
   Funnel,
-  SushiExportButton,
-  SushiDateRangeChip,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiEmptyState,
+  AdminExportButton,
+  AdminDateRangeChip,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminEmptyState,
 } from '@/components/ui';
 import { X } from '@phosphor-icons/react';
 import { OrderDateFilterDrawer } from '@/features/orders/components/order-date-filter-drawer';
@@ -190,7 +190,7 @@ export function StockTransactionTable({
       key: 'code',
       width: 170,
       render: (code: string) => (
-        <span className="px-2.5 py-1 rounded-md bg-sushi-surface border border-sushi-border text-sushi-text-muted text-xs font-mono font-semibold">
+        <span className="px-2.5 py-1 rounded-md bg-admin-surface border border-admin-border text-admin-text-muted text-xs font-mono font-semibold">
           {code}
         </span>
       ),
@@ -214,10 +214,10 @@ export function StockTransactionTable({
       key: 'ingredient',
       render: (_: unknown, record: InventoryTransaction) => (
         <div>
-          <Text strong className="text-sushi-text block text-sm font-sans">
+          <Text strong className="text-admin-text block text-sm font-sans">
             {record.ingredient?.name || 'N/A'}
           </Text>
-          <span className="text-2xs text-sushi-text-dim font-mono">
+          <span className="text-2xs text-admin-text-dim font-mono">
             {record.ingredient?.code}
           </span>
         </div>
@@ -245,7 +245,7 @@ export function StockTransactionTable({
       key: 'totalAmount',
       width: 140,
       render: (amount: number) => (
-        <span className="text-sushi-text font-bold font-mono text-xs">
+        <span className="text-admin-text font-bold font-mono text-xs">
           {formatCurrency(amount)}
         </span>
       ),
@@ -256,7 +256,7 @@ export function StockTransactionTable({
       key: 'reason',
       width: 170,
       render: (reason: string) => (
-        <span className="text-xs text-sushi-text-muted font-medium">
+        <span className="text-xs text-admin-text-muted font-medium">
           {getReasonLabel(reason)}
         </span>
       ),
@@ -269,7 +269,7 @@ export function StockTransactionTable({
       render: (dateStr: string) => {
         const date = new Date(dateStr);
         return (
-          <span className="text-2xs text-sushi-text-dim font-mono">
+          <span className="text-2xs text-admin-text-dim font-mono">
             {date.toLocaleString()}
           </span>
         );
@@ -280,14 +280,14 @@ export function StockTransactionTable({
   return (
     <div className="space-y-3">
       {/* Thanh Tìm kiếm, Bộ lọc Lý do, Nút Lọc Ngày (Modal/Drawer) & Xuất Excel */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pb-3 border-b border-admin-border">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
           <div className="flex-1 sm:max-w-xs min-w-0">
             <Input
               prefix={
                 <MagnifyingGlass
                   size={15}
-                  className="text-sushi-text-dim mr-1 shrink-0"
+                  className="text-admin-text-dim mr-1 shrink-0"
                 />
               }
               placeholder="Tìm mã phiếu, tên/mã nguyên liệu, ghi chú..."
@@ -313,8 +313,8 @@ export function StockTransactionTable({
               aria-label={t('ordersPage.filterDate')}
               className={`relative h-9 px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
                 hasDateFilter
-                  ? 'border-sushi-text/40 bg-sushi-surface text-white'
-                  : 'border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface'
+                  ? 'border-admin-text/40 bg-admin-surface text-white'
+                  : 'border-admin-border bg-admin-card text-admin-text-muted hover:text-white hover:bg-admin-surface'
               }`}
             >
               <Funnel
@@ -324,7 +324,7 @@ export function StockTransactionTable({
               />
               <span>{t('ordersPage.filterDate')}</span>
               {hasDateFilter && (
-                <span className="w-1.5 h-1.5 rounded-full bg-sushi-primary" />
+                <span className="w-1.5 h-1.5 rounded-full bg-admin-primary" />
               )}
             </button>
           </div>
@@ -335,24 +335,24 @@ export function StockTransactionTable({
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-2xs text-sushi-text-muted hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-sans"
+              className="text-2xs text-admin-text-muted hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-sans"
             >
               <X size={12} />
               <span>{t('dashboard.clearFilter')}</span>
             </button>
           )}
 
-          <div className="text-2xs font-mono text-sushi-text-dim flex items-center gap-2">
+          <div className="text-2xs font-mono text-admin-text-dim flex items-center gap-2">
             <span>
               {filteredTransactions.length}/{transactions.length} phiếu
             </span>
             <span>•</span>
-            <span className="text-sushi-text font-semibold">
+            <span className="text-admin-text font-semibold">
               {formatCurrency(totalFilteredAmount)}
             </span>
           </div>
 
-          <SushiExportButton
+          <AdminExportButton
             size="sm"
             onClick={handleExportExcel}
             disabled={filteredTransactions.length === 0}
@@ -360,9 +360,9 @@ export function StockTransactionTable({
         </div>
       </div>
 
-      {/* Hiển thị chip khoảng ngày đang lọc dùng chung SushiDateRangeChip */}
+      {/* Hiển thị chip khoảng ngày đang lọc dùng chung AdminDateRangeChip */}
       {hasDateFilter && (
-        <SushiDateRangeChip
+        <AdminDateRangeChip
           label={t('ordersPage.filterDate')}
           startText={
             filterDateRange.startDate
@@ -380,12 +380,12 @@ export function StockTransactionTable({
       )}
 
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={filteredTransactions}
         pageSize={8}
         loading={loading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<Receipt size={24} />}
             title={t('dashboard.noDataTitle')}
@@ -401,7 +401,7 @@ export function StockTransactionTable({
           const date = new Date(tx.createdAt);
 
           return (
-            <SushiCardItem>
+            <AdminCardItem>
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center space-x-2.5 min-w-0">
                   <div
@@ -418,10 +418,10 @@ export function StockTransactionTable({
                     )}
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-sm font-bold text-sushi-text truncate">
+                    <h4 className="text-sm font-bold text-admin-text truncate">
                       {tx.ingredient?.name || 'N/A'}
                     </h4>
-                    <div className="text-2xs text-sushi-text-dim font-mono">
+                    <div className="text-2xs text-admin-text-dim font-mono">
                       {tx.ingredient?.code} · {getReasonLabel(tx.reason)}
                     </div>
                   </div>
@@ -436,13 +436,13 @@ export function StockTransactionTable({
                     {isStockIn ? '+' : '-'}
                     {tx.quantity} {tx.ingredient?.unit}
                   </div>
-                  <div className="text-2xs text-sushi-text font-mono font-medium">
+                  <div className="text-2xs text-admin-text font-mono font-medium">
                     {formatCurrency(tx.totalAmount)}
                   </div>
                 </div>
               </div>
 
-              <div className="mt-2.5 pt-2 border-t border-sushi-border/60 flex items-center justify-between text-3xs text-sushi-text-dim font-mono">
+              <div className="mt-2.5 pt-2 border-t border-admin-border/60 flex items-center justify-between text-3xs text-admin-text-dim font-mono">
                 <span>
                   {t('dashboard.codeShort')}: {tx.code || `${tx.id.slice(0, 8)}...`}
                 </span>
@@ -454,7 +454,7 @@ export function StockTransactionTable({
                   })}
                 </span>
               </div>
-            </SushiCardItem>
+            </AdminCardItem>
           );
         }}
       />
@@ -473,7 +473,7 @@ export function StockTransactionTable({
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Receipt size={26} />}
                 title={t('dashboard.noDataTitle')}
                 description={

@@ -19,42 +19,59 @@
   --text-watermark: 11.25rem; /* 180px */
 
   /* Brand Primary Colors (Urushi Vermilion) */
-  --color-sushi-primary: #dc2626;
-  --color-sushi-primary-hover: #ef4444;
-  --color-sushi-primary-dark: #991b1b;
+  --color-admin-primary: #dc2626;
+  --color-admin-primary-hover: #ef4444;
+  --color-admin-primary-dark: #991b1b;
 
   /* Architectural Obsidian Surfaces (Linear / Stripe / Square POS style) */
-  --color-sushi-bg: #0c0d0f;
-  --color-sushi-surface: #18191d;
-  --color-sushi-card: #131417;
-  --color-sushi-card-hover: #1d1f24;
+  --color-admin-bg: #0c0d0f;
+  --color-admin-surface: #18191d;
+  --color-admin-card: #131417;
+  --color-admin-card-hover: #1d1f24;
 
   /* Crisp 1px Hairline Borders */
-  --color-sushi-border: #262830;
-  --color-sushi-border-subtle: #1c1e24;
+  --color-admin-border: #262830;
+  --color-admin-border-subtle: #1c1e24;
 
   /* High-Contrast Editorial Typography */
-  --color-sushi-text: #f4f4f5;
-  --color-sushi-text-muted: #a1a1aa;
-  --color-sushi-text-dim: #71717a;
+  --color-admin-text: #f4f4f5;
+  --color-admin-text-muted: #a1a1aa;
+  --color-admin-text-dim: #71717a;
 
   /* Restrained Semantic Accents */
-  --color-sushi-gold: #e5a93c;
-  --color-sushi-emerald: #10b981;
+  --color-admin-gold: #e5a93c;
+  --color-admin-emerald: #10b981;
 }
 
 :root {
-  --background: var(--color-sushi-bg);
-  --foreground: var(--color-sushi-text);
+  --background: var(--color-admin-bg);
+  --foreground: var(--color-admin-text);
 }
 
+html,
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans);
+  overflow-x: clip;
+  max-width: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Prevent iOS/mobile browsers from auto-zooming & stretching layout on input focus (requires >= 16px) */
+@media (max-width: 767px) {
+  input,
+  textarea,
+  select,
+  .ant-input,
+  .ant-input-affix-wrapper > input.ant-input,
+  .ant-input-password input,
+  .ant-input-number-input,
+  .ant-select-selection-search-input {
+    font-size: 16px !important;
+  }
 }
 
 /* Tabular numbers by default on mono elements */
@@ -138,22 +155,22 @@ input:-webkit-autofill:active {
 /* =============================================================================
    Sushi Admin Sidebar Custom Styling (Architectural Precision)
    ============================================================================= */
-.sushi-admin-menu.ant-menu {
+.admin-sidebar-menu.ant-menu {
   background: transparent !important;
   border-inline-end: none !important;
 }
 
-.sushi-admin-menu .ant-menu-item-group-title {
+.admin-sidebar-menu .ant-menu-item-group-title {
   padding: 12px 16px 4px !important;
   line-height: 1.2 !important;
 }
 
-.sushi-admin-menu .ant-menu-item-group:first-child .ant-menu-item-group-title {
+.admin-sidebar-menu .ant-menu-item-group:first-child .ant-menu-item-group-title {
   padding-top: 2px !important;
 }
 
-.sushi-admin-menu .ant-menu-item,
-.sushi-admin-menu .ant-menu-submenu-title {
+.admin-sidebar-menu .ant-menu-item,
+.admin-sidebar-menu .ant-menu-submenu-title {
   height: 38px !important;
   line-height: 38px !important;
   border-radius: 7px !important;
@@ -164,24 +181,24 @@ input:-webkit-autofill:active {
   transition: all 0.15s ease !important;
 }
 
-.sushi-admin-menu .ant-menu-item:hover,
-.sushi-admin-menu .ant-menu-submenu-title:hover {
+.admin-sidebar-menu .ant-menu-item:hover,
+.admin-sidebar-menu .ant-menu-submenu-title:hover {
   background: rgba(255, 255, 255, 0.04) !important;
   color: #f4f4f5 !important;
 }
 
-.sushi-admin-menu .ant-menu-submenu-open > .ant-menu-submenu-title,
-.sushi-admin-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
+.admin-sidebar-menu .ant-menu-submenu-open > .ant-menu-submenu-title,
+.admin-sidebar-menu .ant-menu-submenu-selected > .ant-menu-submenu-title {
   background: transparent !important;
   border-color: transparent !important;
   color: #f4f4f5 !important;
 }
 
-.sushi-admin-menu .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-item-icon {
+.admin-sidebar-menu .ant-menu-submenu-open > .ant-menu-submenu-title .ant-menu-item-icon {
   color: #e4e4e7 !important;
 }
 
-.sushi-admin-menu .ant-menu-sub {
+.admin-sidebar-menu .ant-menu-sub {
   background: transparent !important;
   position: relative !important;
   margin-left: 22px !important;
@@ -190,7 +207,7 @@ input:-webkit-autofill:active {
   margin-block: 2px 4px !important;
 }
 
-.sushi-admin-menu .ant-menu-sub .ant-menu-item {
+.admin-sidebar-menu .ant-menu-sub .ant-menu-item {
   height: 34px !important;
   line-height: 34px !important;
   margin-inline: 4px 8px !important;
@@ -199,31 +216,31 @@ input:-webkit-autofill:active {
   border-radius: 6px !important;
 }
 
-.sushi-admin-menu .ant-menu-item-selected {
+.admin-sidebar-menu .ant-menu-item-selected {
   background: #1d1f25 !important;
   border-color: #2e313a !important;
   color: #ffffff !important;
 }
 
-.sushi-admin-menu .ant-menu-item-selected .ant-menu-item-icon {
+.admin-sidebar-menu .ant-menu-item-selected .ant-menu-item-icon {
   color: #ef4444 !important;
 }
 
-.sushi-admin-menu .ant-menu-item:not(.ant-menu-item-selected) .ant-menu-item-icon,
-.sushi-admin-menu .ant-menu-submenu-title:not(.ant-menu-item-selected) .ant-menu-item-icon {
+.admin-sidebar-menu .ant-menu-item:not(.ant-menu-item-selected) .ant-menu-item-icon,
+.admin-sidebar-menu .ant-menu-submenu-title:not(.ant-menu-item-selected) .ant-menu-item-icon {
   color: #71717a !important;
   transition: color 0.15s ease;
 }
 
-.sushi-admin-menu .ant-menu-item:hover:not(.ant-menu-item-selected) .ant-menu-item-icon,
-.sushi-admin-menu .ant-menu-submenu-title:hover .ant-menu-item-icon {
+.admin-sidebar-menu .ant-menu-item:hover:not(.ant-menu-item-selected) .ant-menu-item-icon,
+.admin-sidebar-menu .ant-menu-submenu-title:hover .ant-menu-item-icon {
   color: #d4d4d8 !important;
 }
 
 /* =============================================================================
    Sushi Admin Profile Dropdown Custom Styling
    ============================================================================= */
-.sushi-dropdown .ant-dropdown-menu {
+.admin-dropdown .ant-dropdown-menu {
   background-color: #16171b !important;
   border: 1px solid #282a32 !important;
   border-radius: 10px !important;
@@ -232,27 +249,27 @@ input:-webkit-autofill:active {
   min-width: 210px !important;
 }
 
-.sushi-dropdown .ant-dropdown-menu-item {
+.admin-dropdown .ant-dropdown-menu-item {
   border-radius: 6px !important;
   padding: 8px 10px !important;
   font-size: 13px !important;
   transition: all 0.12s ease !important;
 }
 
-.sushi-dropdown .ant-dropdown-menu-item:hover {
+.admin-dropdown .ant-dropdown-menu-item:hover {
   background-color: rgba(255, 255, 255, 0.06) !important;
 }
 
-.sushi-dropdown .ant-dropdown-menu-item-danger {
+.admin-dropdown .ant-dropdown-menu-item-danger {
   color: #f87171 !important;
 }
 
-.sushi-dropdown .ant-dropdown-menu-item-danger:hover {
+.admin-dropdown .ant-dropdown-menu-item-danger:hover {
   background-color: rgba(239, 68, 68, 0.1) !important;
   color: #ef4444 !important;
 }
 
-.sushi-dropdown .ant-dropdown-menu-item-divider {
+.admin-dropdown .ant-dropdown-menu-item-divider {
   background-color: #262830 !important;
   margin: 5px 4px !important;
 }
@@ -312,11 +329,11 @@ input:-webkit-autofill:active {
 /* =============================================================================
    Sushi Mobile Drawer Custom Styling
    ============================================================================= */
-.sushi-mobile-drawer .ant-drawer-content {
+.admin-mobile-drawer .ant-drawer-content {
   background-color: #131417 !important;
 }
 
-.sushi-mobile-drawer .ant-drawer-body {
+.admin-mobile-drawer .ant-drawer-body {
   padding: 0 !important;
   background-color: #131417 !important;
 }
@@ -392,11 +409,11 @@ input:-webkit-autofill:active {
   }
 }
 
-.sushi-no-scrollbar {
+.admin-no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-.sushi-no-scrollbar::-webkit-scrollbar {
+.admin-no-scrollbar::-webkit-scrollbar {
   display: none;
 }

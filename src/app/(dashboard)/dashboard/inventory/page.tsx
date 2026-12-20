@@ -3,12 +3,12 @@
 import React, { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import {
-  SushiPageHeader,
-  SushiDataPanel,
-  SushiButton,
-  SushiSaveBar,
-  SushiMetricGrid,
-  SushiExportButton,
+  AdminPageHeader,
+  AdminDataPanel,
+  AdminButton,
+  AdminSaveBar,
+  AdminMetricGrid,
+  AdminExportButton,
   Button,
   Plus,
   ArrowRight,
@@ -244,12 +244,12 @@ export default function InventoryPage() {
   return (
     <div className="space-y-4">
       {/* 1. Header & Action Bar */}
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('dashboard.inventoryTitle')}
         subtitle={t('dashboard.inventorySubtitle')}
         extra={
           <div className="grid grid-cols-2 sm:flex md:hidden w-full sm:w-auto items-center gap-1.5 sm:gap-2">
-            <SushiExportButton
+            <AdminExportButton
               onClick={handleExportFullInventoryWorkbook}
               label="Xuất Excel Kho"
               className="px-2.5 rounded-lg"
@@ -272,20 +272,20 @@ export default function InventoryPage() {
               <span className="hidden sm:inline">{t('dashboard.addIngredient')}</span>
             </Button>
 
-            <SushiButton
+            <AdminButton
               type="primary"
               icon={<Plus size={14} weight="bold" className="shrink-0" />}
               onClick={() => handleOpenStockIn()}
               className="h-9 rounded-lg px-3 text-xs font-semibold flex items-center justify-center"
             >
               <span className="truncate">{t('dashboard.stockIn')}</span>
-            </SushiButton>
+            </AdminButton>
           </div>
         }
       />
 
       {/* 2. Architectural Metric Ledger Grid */}
-      <SushiMetricGrid
+      <AdminMetricGrid
         items={[
           {
             key: 'total-ingredients',
@@ -326,7 +326,7 @@ export default function InventoryPage() {
       />
 
       {/* 3. Unified Inventory Workspace */}
-      <SushiDataPanel className="p-3 sm:p-4 space-y-3">
+      <AdminDataPanel className="p-3 sm:p-4 space-y-3">
         <Tabs
           activeKey={activeTab}
           onChange={setActiveTab}
@@ -376,13 +376,13 @@ export default function InventoryPage() {
               ),
               children: (
                 <div className="pt-2 space-y-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-admin-border">
                     <div className="flex items-center gap-2 flex-1 w-full">
                       <div className="flex-1 sm:w-72 min-w-0">
                         <Input
                           id="inventory-search-input"
                           name="search"
-                          prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
+                          prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1 shrink-0" />}
                           placeholder={t('dashboard.searchIngredientPlaceholder')}
                           allowClear
                           value={search}
@@ -417,12 +417,12 @@ export default function InventoryPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-sushi-text-dim shrink-0">
+                    <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-admin-text-dim shrink-0">
                       {hasActiveFilters && (
                         <button
                           type="button"
                           onClick={handleResetFilters}
-                          className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
+                          className="sm:hidden text-2xs text-admin-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
                         >
                           <X size={12} />
                           <span>{t('dashboard.clearFilter')}</span>
@@ -431,7 +431,7 @@ export default function InventoryPage() {
                       <span>
                         {filteredIngredients.length}/{ingredients.length} {t('common.itemsCount')}
                       </span>
-                      <SushiExportButton
+                      <AdminExportButton
                         size="sm"
                         onClick={handleExportBalanceExcel}
                         disabled={filteredIngredients.length === 0}
@@ -476,7 +476,7 @@ export default function InventoryPage() {
             },
           ]}
         />
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       <CreateIngredientModal
         open={isIngredientModalOpen}
@@ -507,7 +507,7 @@ export default function InventoryPage() {
         alertCount={alertCount}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={() => handleOpenStockIn()}
@@ -515,7 +515,7 @@ export default function InventoryPage() {
         icon={<Plus size={15} weight="bold" />}
         extra={
           <div className="flex items-center gap-2">
-            <SushiExportButton
+            <AdminExportButton
               onClick={handleExportFullInventoryWorkbook}
               label="Xuất Excel Kho"
             />

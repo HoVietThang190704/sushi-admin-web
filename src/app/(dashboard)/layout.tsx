@@ -8,7 +8,7 @@ import {
   Space,
   Typography,
 } from '@/components/ui';
-import { SUSHICOLORS } from '@/lib/theme';
+import { ADMIN_COLORS } from '@/lib/theme';
 import { useAuth } from '@/features/auth';
 import { authApi } from '@/features/auth/api/auth.api';
 import { RealtimeProvider } from '@/providers/realtime-provider';
@@ -77,9 +77,9 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
 
   if (loading || !isAuthenticated) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sushi-bg text-sushi-text">
+      <div className="min-h-screen flex items-center justify-center bg-admin-bg text-admin-text">
         <Space orientation="vertical" align="center" size="middle">
-          <div className="w-12 h-12 rounded-2xl bg-sushi-surface border border-sushi-border flex items-center justify-center shadow-lg">
+          <div className="w-12 h-12 rounded-2xl bg-admin-surface border border-admin-border flex items-center justify-center shadow-lg">
             <Image
               src="/logo.png"
               alt="Logo"
@@ -89,14 +89,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
               className="object-contain animate-pulse"
             />
           </div>
-          <Text className="text-sushi-text-muted text-xs font-mono">{t('common.loading')}</Text>
+          <Text className="text-admin-text-muted text-xs font-mono">{t('common.loading')}</Text>
         </Space>
       </div>
     );
   }
 
   return (
-    <Layout className="min-h-screen bg-sushi-bg">
+    <Layout className="min-h-screen bg-admin-bg">
       {/* Sidebar Menu tách biệt component, hỗ trợ Desktop Sider và Mobile Drawer */}
       <AdminSidebar
         collapsed={collapsed}
@@ -106,7 +106,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       />
 
       {/* Main Layout Area */}
-      <Layout className="bg-sushi-bg flex flex-col min-w-0" style={{ background: SUSHICOLORS.bg }}>
+      <Layout className="bg-admin-bg flex flex-col min-w-0" style={{ background: ADMIN_COLORS.bg }}>
         {/* Header điều hướng chuẩn mực, breadcrumb động và mobile hamburger */}
         <AdminHeader onOpenMobileMenu={() => setMobileOpen(true)} />
 

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { TrendUp, TrendDown } from '@phosphor-icons/react';
-import { SushiMetricGrid, Tooltip } from '@/components/ui';
+import { AdminMetricGrid, Tooltip } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import type { AnalyticsReportResponse } from '../types';
@@ -22,7 +22,7 @@ export function AccountingKpiGrid({
   const { formatCurrency } = useFormatCurrency();
 
   return (
-    <SushiMetricGrid
+    <AdminMetricGrid
       items={[
         {
           key: 'revenue',
@@ -56,11 +56,11 @@ export function AccountingKpiGrid({
           label: t('accountingPage.colCogs'),
           value: formatCurrency(summary.cogs),
           topRight: (
-            <span className="text-3xs font-mono text-sushi-text-dim">BOM</span>
+            <span className="text-3xs font-mono text-admin-text-dim">BOM</span>
           ),
           subLeft: 'Food Cost',
           subRight: (
-            <span className="text-sushi-text-muted font-medium">
+            <span className="text-admin-text-muted font-medium">
               {foodCostPct !== null ? `${foodCostPct}%` : '0%'}
             </span>
           ),
@@ -79,7 +79,7 @@ export function AccountingKpiGrid({
             ) : undefined,
           subLeft: t('accountingPage.grossMarginLabel'),
           subRight: (
-            <span className="text-sushi-text-muted">
+            <span className="text-admin-text-muted">
               {summary.marginPct !== null ? `${summary.marginPct}%` : '—'}
             </span>
           ),

@@ -181,13 +181,13 @@ import {
   Tooltip as AntdTooltip,
 } from 'antd';
 import { Eye, PencilSimple, Trash } from '@phosphor-icons/react';
-import { SUSHICOLORS } from '@/lib/theme';
+import { ADMIN_COLORS } from '@/lib/theme';
 import { useTranslation } from '@/lib/i18n';
 
 /**
  * Nút bấm chính phong cách phẳng, sắc nét (Tactile Vermilion, không bóng phát sáng giả tạo)
  */
-export function SushiButton({ style, children, className, ...props }: ButtonProps) {
+export function AdminButton({ style, children, className, ...props }: ButtonProps) {
   const isPrimary = props.type === 'primary' || !props.type;
 
   return (
@@ -198,7 +198,7 @@ export function SushiButton({ style, children, className, ...props }: ButtonProp
         fontWeight: 600,
         ...(isPrimary
           ? {
-              background: SUSHICOLORS.primary,
+              background: ADMIN_COLORS.primary,
               borderColor: '#ef4444',
               boxShadow: 'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.4)',
               color: '#ffffff',
@@ -216,13 +216,13 @@ export function SushiButton({ style, children, className, ...props }: ButtonProp
 /**
  * Thẻ Card phẳng, viền mảnh 1px chuẩn kiến trúc Obsidian
  */
-export function SushiCard({ style, children, className, ...props }: CardProps) {
+export function AdminCard({ style, children, className, ...props }: CardProps) {
   return (
     <AntdCard
       {...props}
       style={{
-        background: SUSHICOLORS.card,
-        borderColor: SUSHICOLORS.border,
+        background: ADMIN_COLORS.card,
+        borderColor: ADMIN_COLORS.border,
         borderRadius: 10,
         ...style,
       }}
@@ -236,7 +236,7 @@ export function SushiCard({ style, children, className, ...props }: CardProps) {
 /**
  * Thẻ Item danh sách trên Mobile: Gọn gàng, viền mảnh, không bo tròn quá đà
  */
-export function SushiCardItem({
+export function AdminCardItem({
   children,
   className = '',
 }: {
@@ -245,14 +245,14 @@ export function SushiCardItem({
 }) {
   return (
     <div
-      className={`p-3.5 rounded-xl bg-sushi-card border border-sushi-border ${className}`}
+      className={`p-3.5 rounded-xl bg-admin-card border border-admin-border ${className}`}
     >
       {children}
     </div>
   );
 }
 
-export interface SushiCardActionsProps {
+export interface AdminCardActionsProps {
   onView?: () => void;
   onEdit?: () => void;
   onDelete?: () => void;
@@ -264,7 +264,7 @@ export interface SushiCardActionsProps {
   className?: string;
 }
 
-export function SushiCardActions({
+export function AdminCardActions({
   onView,
   onEdit,
   onDelete,
@@ -274,7 +274,7 @@ export function SushiCardActions({
   size = 'sm',
   showTooltip = false,
   className = '',
-}: SushiCardActionsProps) {
+}: AdminCardActionsProps) {
   if (!onView && !onEdit && !onDelete) return null;
 
   const boxClass = size === 'md' ? 'w-8 h-8 rounded-lg' : 'w-7 h-7 rounded-md';
@@ -294,7 +294,7 @@ export function SushiCardActions({
           <button
             type="button"
             onClick={onView}
-            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-sushi-gold hover:bg-sushi-gold/10 transition-colors border border-sushi-border/70 hover:border-sushi-gold/30 cursor-pointer`}
+            className={`${boxClass} flex items-center justify-center text-admin-text-muted hover:text-admin-gold hover:bg-admin-gold/10 transition-colors border border-admin-border/70 hover:border-admin-gold/30 cursor-pointer`}
             aria-label={viewLabel}
             title={showTooltip ? undefined : viewLabel}
           >
@@ -307,7 +307,7 @@ export function SushiCardActions({
           <button
             type="button"
             onClick={onEdit}
-            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-surface transition-colors border border-sushi-border/70 hover:border-sushi-border cursor-pointer`}
+            className={`${boxClass} flex items-center justify-center text-admin-text-muted hover:text-white hover:bg-admin-surface transition-colors border border-admin-border/70 hover:border-admin-border cursor-pointer`}
             aria-label={editLabel}
             title={showTooltip ? undefined : editLabel}
           >
@@ -320,7 +320,7 @@ export function SushiCardActions({
           <button
             type="button"
             onClick={onDelete}
-            className={`${boxClass} flex items-center justify-center text-sushi-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors border border-sushi-border/70 hover:border-red-500/30 cursor-pointer`}
+            className={`${boxClass} flex items-center justify-center text-admin-text-muted hover:text-red-400 hover:bg-red-500/10 transition-colors border border-admin-border/70 hover:border-red-500/30 cursor-pointer`}
             aria-label={deleteLabel}
             title={showTooltip ? undefined : deleteLabel}
           >
@@ -331,7 +331,7 @@ export function SushiCardActions({
   );
 }
 
-export interface SushiEmptyStateProps {
+export interface AdminEmptyStateProps {
   icon?: React.ReactNode;
   title: string;
   description?: string;
@@ -339,29 +339,29 @@ export interface SushiEmptyStateProps {
   isCard?: boolean;
 }
 
-export function SushiEmptyState({
+export function AdminEmptyState({
   icon,
   title,
   description,
   className = '',
   isCard = false,
-}: SushiEmptyStateProps) {
+}: AdminEmptyStateProps) {
   return (
     <div
       className={`flex flex-col items-center justify-center text-center ${
         isCard
-          ? 'p-8 rounded-xl bg-sushi-card border border-sushi-border'
+          ? 'p-8 rounded-xl bg-admin-card border border-admin-border'
           : 'py-10 sm:py-12'
       } ${className}`}
     >
       {icon && (
-        <div className="w-10 h-10 rounded-lg bg-sushi-surface border border-sushi-border flex items-center justify-center text-sushi-text-dim mb-2.5">
+        <div className="w-10 h-10 rounded-lg bg-admin-surface border border-admin-border flex items-center justify-center text-admin-text-dim mb-2.5">
           {icon}
         </div>
       )}
-      <p className="text-xs font-semibold text-sushi-text">{title}</p>
+      <p className="text-xs font-semibold text-admin-text">{title}</p>
       {description && (
-        <p className="text-2xs text-sushi-text-dim mt-1 max-w-xs leading-relaxed">
+        <p className="text-2xs text-admin-text-dim mt-1 max-w-xs leading-relaxed">
           {description}
         </p>
       )}
@@ -369,7 +369,7 @@ export function SushiEmptyState({
   );
 }
 
-export interface SushiMobileCardListProps<T> {
+export interface AdminMobileCardListProps<T> {
   items: T[];
   loading?: boolean;
   emptyState?: React.ReactNode;
@@ -379,7 +379,7 @@ export interface SushiMobileCardListProps<T> {
   pageSize?: number;
 }
 
-export function SushiMobileCardList<T>({
+export function AdminMobileCardList<T>({
   items,
   loading,
   emptyState,
@@ -387,7 +387,7 @@ export function SushiMobileCardList<T>({
   keyExtractor,
   className = '',
   pageSize = 8,
-}: SushiMobileCardListProps<T>) {
+}: AdminMobileCardListProps<T>) {
   const { t } = useTranslation();
   const [currentPage, setCurrentPage] = React.useState(1);
 
@@ -403,7 +403,7 @@ export function SushiMobileCardList<T>({
   return (
     <div className={`md:hidden ${className}`}>
       {loading ? (
-        <div className="py-10 text-center text-xs text-sushi-text-dim font-mono">
+        <div className="py-10 text-center text-xs text-admin-text-dim font-mono">
           {t('common.loading')}
         </div>
       ) : items.length === 0 ? (
@@ -423,8 +423,8 @@ export function SushiMobileCardList<T>({
           ))}
 
           {pageSize && items.length > 0 && (
-            <div className="flex items-center justify-between pt-2.5 pb-1 px-1 border-t border-sushi-border mt-2.5">
-              <span className="text-2xs text-sushi-text-dim font-mono">
+            <div className="flex items-center justify-between pt-2.5 pb-1 px-1 border-t border-admin-border mt-2.5">
+              <span className="text-2xs text-admin-text-dim font-mono">
                 {t('ordersPage.pageLabel')} {activePage}/{totalPages} · {items.length}{' '}
                 {t('common.itemsCount')}
               </span>
@@ -447,7 +447,7 @@ export function SushiMobileCardList<T>({
 /**
  * Header trang Quản trị: Tinh gọn, sắc sảo, không lặp tiêu đề rườm rà trên Mobile
  */
-export interface SushiPageHeaderProps {
+export interface AdminPageHeaderProps {
   title: string;
   subtitle?: string;
   extra?: React.ReactNode;
@@ -456,27 +456,27 @@ export interface SushiPageHeaderProps {
   className?: string;
 }
 
-export function SushiPageHeader({
+export function AdminPageHeader({
   title,
   subtitle,
   extra,
   bordered = true,
   subtitleClassName,
   className,
-}: SushiPageHeaderProps) {
+}: AdminPageHeaderProps) {
   return (
     <div
       className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 ${
-        bordered ? 'pb-3 border-b border-sushi-border' : ''
+        bordered ? 'pb-3 border-b border-admin-border' : ''
       } ${className || ''}`}
     >
       <div className="min-w-0">
-        <h1 className="text-base sm:text-xl font-semibold text-sushi-text tracking-tight leading-snug">
+        <h1 className="text-base sm:text-xl font-semibold text-admin-text tracking-tight leading-snug">
           {title}
         </h1>
         {subtitle && (
           <p
-            className={`hidden sm:block text-xs text-sushi-text-dim mt-0.5 truncate max-w-2xl ${subtitleClassName || ''}`}
+            className={`hidden sm:block text-xs text-admin-text-dim mt-0.5 truncate max-w-2xl ${subtitleClassName || ''}`}
           >
             {subtitle}
           </p>
@@ -493,58 +493,58 @@ export function SushiPageHeader({
 
 export { ResponsiveModalDrawer } from './responsive-modal-drawer';
 export type { ResponsiveModalDrawerProps } from './responsive-modal-drawer';
-export { SushiFloatingButton } from './sushi-floating-button';
-export type { SushiFloatingButtonProps } from './sushi-floating-button';
-export { SushiSaveBar } from './sushi-save-bar';
-export type { SushiSaveBarProps } from './sushi-save-bar';
+export { AdminFloatingButton } from './admin-floating-button';
+export type { AdminFloatingButtonProps } from './admin-floating-button';
+export { AdminSaveBar } from './admin-save-bar';
+export type { AdminSaveBarProps } from './admin-save-bar';
 export {
-  SushiSectionCard,
-  SushiCmsItemRow,
+  AdminSectionCard,
+  AdminCmsItemRow,
   CdnImageUploadCard,
   CdnUrlUploadBox,
   SettingRangeSlider,
   isRenderableImageUrl,
 } from './cms-controls';
 export type {
-  SushiSectionCardProps,
-  SushiCmsItemRowProps,
+  AdminSectionCardProps,
+  AdminCmsItemRowProps,
   CdnImageUploadCardProps,
   CdnUrlUploadBoxProps,
   SettingRangeSliderProps,
 } from './cms-controls';
 export {
-  SushiMetricGrid,
-  SushiExportButton,
-  SushiDataPanel,
-  SushiModalFooter,
-  SushiStatusBadge,
-} from './sushi-data-display';
+  AdminMetricGrid,
+  AdminExportButton,
+  AdminDataPanel,
+  AdminModalFooter,
+  AdminStatusBadge,
+} from './admin-data-display';
 export type {
-  SushiMetricItem,
-  SushiMetricGridProps,
-  SushiExportButtonProps,
-  SushiDataPanelProps,
-  SushiModalFooterProps,
-  SushiStatusVariant,
-  SushiStatusBadgeProps,
-} from './sushi-data-display';
+  AdminMetricItem,
+  AdminMetricGridProps,
+  AdminExportButtonProps,
+  AdminDataPanelProps,
+  AdminModalFooterProps,
+  AdminStatusVariant,
+  AdminStatusBadgeProps,
+} from './admin-data-display';
 export {
-  SushiDateRangeChip,
-  SushiFilterDrawer,
-  SushiFilterOptionCards,
-} from './sushi-filter-controls';
+  AdminDateRangeChip,
+  AdminFilterDrawer,
+  AdminFilterOptionCards,
+} from './admin-filter-controls';
 export type {
-  SushiDateRangeChipProps,
-  SushiFilterOptionCardItem,
-  SushiFilterDrawerProps,
-} from './sushi-filter-controls';
+  AdminDateRangeChipProps,
+  AdminFilterOptionCardItem,
+  AdminFilterDrawerProps,
+} from './admin-filter-controls';
 export {
-  SushiSearchInput,
-  SushiCurrencyInput,
-  SushiCopyButton,
-} from './sushi-form-controls';
+  AdminSearchInput,
+  AdminCurrencyInput,
+  AdminCopyButton,
+} from './admin-form-controls';
 export type {
-  SushiSearchInputProps,
-  SushiCurrencyInputProps,
-  SushiCopyButtonProps,
-} from './sushi-form-controls';
+  AdminSearchInputProps,
+  AdminCurrencyInputProps,
+  AdminCopyButtonProps,
+} from './admin-form-controls';

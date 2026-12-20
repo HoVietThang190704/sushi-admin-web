@@ -3,7 +3,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveModalDrawer,
-  SushiModalFooter,
+  AdminModalFooter,
   Form,
   Input,
   InputNumber,
@@ -99,7 +99,7 @@ function CategoryFormBody({
         label={t('dashboard.categorySortOrderLabel')}
         className="mb-0"
         extra={
-          <span className="text-2xs text-sushi-text-dim block mt-1">
+          <span className="text-2xs text-admin-text-dim block mt-1">
             {t('dashboard.categorySortOrderHint')}
           </span>
         }
@@ -138,7 +138,7 @@ export function CreateCategoryModal({
       destroyOnHidden
       width={480}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={

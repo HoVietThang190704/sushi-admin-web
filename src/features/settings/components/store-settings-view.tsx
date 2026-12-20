@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Form, Storefront, SushiSaveBar, Tabs } from '@/components/ui';
+import { Form, Storefront, AdminSaveBar, Tabs } from '@/components/ui';
 import { FloppyDisk, Images } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig } from '../hooks/use-settings';
@@ -206,7 +206,7 @@ export function StoreSettingsView() {
             ]}
           />
 
-          <SushiSaveBar
+          <AdminSaveBar
             onSave={() => form.submit()}
             saveLabel={t('storeSettingsPage.saveBtn')}
             loading={cms.isSaving}

@@ -3,13 +3,13 @@
 import React from 'react';
 import { CalendarBlank, Check, X } from '@phosphor-icons/react';
 import { ResponsiveModalDrawer } from './responsive-modal-drawer';
-import { SushiModalFooter } from './sushi-data-display';
+import { AdminModalFooter } from './admin-data-display';
 
 // =============================================================================
-// 1. SushiDateRangeChip — Nhãn hiển thị khoảng ngày đang lọc kèm nút xóa nhanh
+// 1. AdminDateRangeChip — Nhãn hiển thị khoảng ngày đang lọc kèm nút xóa nhanh
 // =============================================================================
 
-export interface SushiDateRangeChipProps {
+export interface AdminDateRangeChipProps {
   label: string;
   startText: string;
   endText: string;
@@ -18,26 +18,26 @@ export interface SushiDateRangeChipProps {
   className?: string;
 }
 
-export function SushiDateRangeChip({
+export function AdminDateRangeChip({
   label,
   startText,
   endText,
   clearTitle = 'Xóa bộ lọc ngày',
   onClear,
   className = '',
-}: SushiDateRangeChipProps) {
+}: AdminDateRangeChipProps) {
   return (
     <div
-      className={`flex items-center gap-2 text-2xs font-mono bg-sushi-surface text-sushi-text border border-sushi-border px-3 py-1.5 rounded-lg w-fit ${className}`}
+      className={`flex items-center gap-2 text-2xs font-mono bg-admin-surface text-admin-text border border-admin-border px-3 py-1.5 rounded-lg w-fit ${className}`}
     >
-      <CalendarBlank size={13} className="text-sushi-text-muted shrink-0" />
+      <CalendarBlank size={13} className="text-admin-text-muted shrink-0" />
       <span>
         {label}: {startText} {' → '} {endText}
       </span>
       <button
         type="button"
         onClick={onClear}
-        className="hover:text-white p-0.5 rounded cursor-pointer text-sushi-text-dim transition-colors"
+        className="hover:text-white p-0.5 rounded cursor-pointer text-admin-text-dim transition-colors"
         title={clearTitle}
         aria-label={clearTitle}
       >
@@ -48,17 +48,17 @@ export function SushiDateRangeChip({
 }
 
 // =============================================================================
-// 2. SushiFilterDrawer & SushiFilterOptionCards — Drawer lọc dữ liệu dùng chung
+// 2. AdminFilterDrawer & AdminFilterOptionCards — Drawer lọc dữ liệu dùng chung
 // =============================================================================
 
-export interface SushiFilterOptionCardItem<T extends string> {
+export interface AdminFilterOptionCardItem<T extends string> {
   value: T;
   label: React.ReactNode;
   description?: React.ReactNode;
   badge?: React.ReactNode;
 }
 
-export interface SushiFilterDrawerProps {
+export interface AdminFilterDrawerProps {
   open: boolean;
   onClose: () => void;
   title: React.ReactNode;
@@ -71,7 +71,7 @@ export interface SushiFilterDrawerProps {
   children: React.ReactNode;
 }
 
-export function SushiFilterDrawer({
+export function AdminFilterDrawer({
   open,
   onClose,
   title,
@@ -82,7 +82,7 @@ export function SushiFilterDrawer({
   applyLabel = 'Áp dụng',
   width = 480,
   children,
-}: SushiFilterDrawerProps) {
+}: AdminFilterDrawerProps) {
   return (
     <ResponsiveModalDrawer
       open={open}
@@ -91,7 +91,7 @@ export function SushiFilterDrawer({
       width={width}
       title={title}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onReset}
           cancelDisabled={resetDisabled}
           cancelText={resetLabel}
@@ -106,7 +106,7 @@ export function SushiFilterDrawer({
   );
 }
 
-export function SushiFilterOptionCards<T extends string>({
+export function AdminFilterOptionCards<T extends string>({
   sectionLabel,
   value,
   onChange,
@@ -115,12 +115,12 @@ export function SushiFilterOptionCards<T extends string>({
   sectionLabel?: React.ReactNode;
   value: T;
   onChange: (next: T) => void;
-  options: SushiFilterOptionCardItem<T>[];
+  options: AdminFilterOptionCardItem<T>[];
 }) {
   return (
     <div className="space-y-3">
       {sectionLabel && (
-        <label className="text-xs font-semibold uppercase tracking-wider text-sushi-text-muted block">
+        <label className="text-xs font-semibold uppercase tracking-wider text-admin-text-muted block">
           {sectionLabel}
         </label>
       )}
@@ -134,19 +134,19 @@ export function SushiFilterOptionCards<T extends string>({
               onClick={() => onChange(item.value)}
               className={`p-3.5 rounded-xl text-xs border text-left flex items-start justify-between transition-all cursor-pointer ${
                 isSelected
-                  ? 'border-sushi-primary/70 bg-sushi-primary/10 text-sushi-text shadow-xs'
-                  : 'border-sushi-border bg-sushi-surface/50 text-sushi-text-muted hover:text-white hover:bg-sushi-surface'
+                  ? 'border-admin-primary/70 bg-admin-primary/10 text-admin-text shadow-xs'
+                  : 'border-admin-border bg-admin-surface/50 text-admin-text-muted hover:text-white hover:bg-admin-surface'
               }`}
             >
               <div className="space-y-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="font-semibold text-sm text-sushi-text">
+                  <span className="font-semibold text-sm text-admin-text">
                     {item.label}
                   </span>
                   {item.badge}
                 </div>
                 {item.description && (
-                  <p className="text-2xs text-sushi-text-dim leading-relaxed">
+                  <p className="text-2xs text-admin-text-dim leading-relaxed">
                     {item.description}
                   </p>
                 )}
@@ -155,7 +155,7 @@ export function SushiFilterOptionCards<T extends string>({
                 <Check
                   size={18}
                   weight="bold"
-                  className="text-sushi-primary shrink-0 ml-2 mt-0.5"
+                  className="text-admin-primary shrink-0 ml-2 mt-0.5"
                 />
               )}
             </button>

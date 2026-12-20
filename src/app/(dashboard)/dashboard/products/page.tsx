@@ -3,12 +3,12 @@
 import { useState, useMemo } from 'react';
 import dayjs from 'dayjs';
 import {
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiExportButton,
-  SushiDataPanel,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminExportButton,
+  AdminDataPanel,
   Plus,
-  SushiPageHeader,
+  AdminPageHeader,
   Select,
   Input,
   MagnifyingGlass,
@@ -129,12 +129,12 @@ export default function ProductsPage() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('dashboard.productsTitle')}
         subtitle={t('dashboard.productsSubtitle')}
         extra={
           <div className="md:hidden">
-            <SushiExportButton
+            <AdminExportButton
               onClick={handleExportProductsExcel}
               disabled={filteredProducts.length === 0}
             />
@@ -143,14 +143,14 @@ export default function ProductsPage() {
       />
 
       {/* Unified Toolbar & Table Panel */}
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="flex flex-col md:flex-row md:items-center justify-between gap-2.5"
         toolbar={
           <>
             <div className="flex items-center gap-2 flex-1 w-full">
               <div className="flex-1 sm:w-72 min-w-0">
                 <Input
-                  prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
+                  prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1 shrink-0" />}
                   placeholder={t('dashboard.searchProductPlaceholder')}
                   allowClear
                   value={search}
@@ -188,12 +188,12 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-sushi-text-dim shrink-0">
+            <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-admin-text-dim shrink-0">
               {hasActiveFilters && (
                 <button
                   type="button"
                   onClick={handleResetFilters}
-                  className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
+                  className="sm:hidden text-2xs text-admin-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
                 >
                   <X size={12} />
                   <span>{t('dashboard.clearFilter')}</span>
@@ -214,7 +214,7 @@ export default function ProductsPage() {
             onDelete={handleDelete}
           />
         </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       <ProductFilterDrawer
         open={isFilterDrawerOpen}
@@ -226,19 +226,19 @@ export default function ProductsPage() {
         totalFilteredCount={filteredProducts.length}
       />
 
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('dashboard.addProduct')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}
         saveLabel={t('dashboard.addProduct')}
         icon={<Plus size={15} weight="bold" />}
         extra={
-          <SushiExportButton
+          <AdminExportButton
             onClick={handleExportProductsExcel}
             disabled={filteredProducts.length === 0}
           />

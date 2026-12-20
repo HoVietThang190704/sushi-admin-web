@@ -349,7 +349,7 @@ function StaffOrderForm({
       {/* =====================================================================
           THANH TIẾN TRÌNH SEGMENTED 3 BƯỚC (ĐỒNG BỘ TÔNG TỐI SANG TRỌNG)
          ===================================================================== */}
-      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-sushi-bg/90 border border-sushi-border/80">
+      <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-admin-bg/90 border border-admin-border/80">
         {STEP_ITEMS.map((step) => {
           const IconComponent = step.icon;
           const isActive = currentStep === step.key;
@@ -361,23 +361,23 @@ function StaffOrderForm({
               type="button"
               onClick={() => void handleStepClick(step.key)}
               className={`flex items-center justify-center gap-1.5 h-9 px-2 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer ${isActive
-                  ? 'bg-sushi-card text-white border border-sushi-border shadow-sm'
+                  ? 'bg-admin-card text-white border border-admin-border shadow-sm'
                   : isCompleted
-                    ? 'text-sushi-text-muted hover:text-white'
-                    : 'text-sushi-text-dim hover:text-sushi-text-muted'
+                    ? 'text-admin-text-muted hover:text-white'
+                    : 'text-admin-text-dim hover:text-admin-text-muted'
                 }`}
             >
               {isCompleted ? (
                 <CheckCircle
                   size={15}
                   weight="fill"
-                  className="text-sushi-gold shrink-0"
+                  className="text-admin-gold shrink-0"
                 />
               ) : (
                 <IconComponent
                   size={15}
                   weight={isActive ? 'fill' : 'regular'}
-                  className={isActive ? 'text-sushi-primary shrink-0' : 'shrink-0'}
+                  className={isActive ? 'text-admin-primary shrink-0' : 'shrink-0'}
                 />
               )}
               <span className="truncate">
@@ -438,12 +438,12 @@ function StaffOrderForm({
       {/* =====================================================================
           THANH NÚT ĐIỀU HƯỚNG DƯỚI ĐÁY (DÀN ĐỀU CÂN ĐỐI, KHÔNG LỆCH VIỀN)
          ===================================================================== */}
-      <div className="flex items-center gap-2.5 pt-3 border-t border-sushi-border/70">
+      <div className="flex items-center gap-2.5 pt-3 border-t border-admin-border/70">
         {currentStep === 0 ? (
           <button
             type="button"
             onClick={onCancel}
-            className="h-11 px-4 rounded-xl border border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0"
+            className="h-11 px-4 rounded-xl border border-admin-border bg-admin-surface text-admin-text-muted hover:text-white text-xs sm:text-sm font-medium transition-colors cursor-pointer shrink-0"
           >
             Hủy bỏ
           </button>
@@ -451,7 +451,7 @@ function StaffOrderForm({
           <button
             type="button"
             onClick={() => setCurrentStep((prev) => Math.max(0, prev - 1))}
-            className="h-11 px-4 rounded-xl border border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+            className="h-11 px-4 rounded-xl border border-admin-border bg-admin-surface text-admin-text-muted hover:text-white text-xs sm:text-sm font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
           >
             <ArrowLeft size={15} />
             <span>Quay lại</span>
@@ -462,7 +462,7 @@ function StaffOrderForm({
           <button
             type="button"
             onClick={() => void handleNextStep()}
-            className="flex-1 h-11 px-5 rounded-xl bg-gradient-to-r from-sushi-primary to-[#b91c1c] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
+            className="flex-1 h-11 px-5 rounded-xl bg-gradient-to-r from-admin-primary to-[#b91c1c] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer"
           >
             <span>
               {currentStep === 0
@@ -475,7 +475,7 @@ function StaffOrderForm({
           <button
             type="submit"
             disabled={selectedItems.length === 0 || createStaffOrderMutation.isPending}
-            className="flex-1 h-11 px-5 rounded-xl bg-gradient-to-r from-sushi-primary to-[#b91c1c] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+            className="flex-1 h-11 px-5 rounded-xl bg-gradient-to-r from-admin-primary to-[#b91c1c] hover:brightness-110 active:scale-[0.99] text-white text-xs sm:text-sm font-semibold inline-flex items-center justify-center gap-1.5 shadow-md transition-all cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
           >
             <span>
               {createStaffOrderMutation.isPending
@@ -503,7 +503,7 @@ export function CreateStaffOrderModal({
       destroyOnHidden
       title={
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-lg bg-sushi-primary/15 border border-sushi-primary/30 text-sushi-primary flex items-center justify-center shrink-0">
+          <div className="w-7 h-7 rounded-lg bg-admin-primary/15 border border-admin-primary/30 text-admin-primary flex items-center justify-center shrink-0">
             <Receipt size={16} weight="fill" />
           </div>
           <span className="truncate sm:hidden">Tạo Đơn Qua Điện Thoại</span>

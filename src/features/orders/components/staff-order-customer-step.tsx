@@ -50,8 +50,8 @@ export function StaffOrderCustomerStep({
         <Form.Item
           name="customerName"
           label={
-            <span className="text-xs font-medium text-sushi-text-muted">
-              Tên khách hàng <span className="text-sushi-primary">*</span>
+            <span className="text-xs font-medium text-admin-text-muted">
+              Tên khách hàng <span className="text-admin-primary">*</span>
             </span>
           }
           rules={[{ required: true, message: 'Vui lòng nhập tên khách hàng' }]}
@@ -59,16 +59,16 @@ export function StaffOrderCustomerStep({
         >
           <Input
             placeholder="Ví dụ: Nguyễn Văn A"
-            prefix={<User size={15} className="text-sushi-text-dim mr-1" />}
-            className="rounded-xl h-10 !bg-sushi-surface !border-sushi-border"
+            prefix={<User size={15} className="text-admin-text-dim mr-1" />}
+            className="rounded-xl h-10 !bg-admin-surface !border-admin-border"
           />
         </Form.Item>
 
         <Form.Item
           name="customerPhone"
           label={
-            <span className="text-xs font-medium text-sushi-text-muted">
-              Số điện thoại <span className="text-sushi-primary">*</span>
+            <span className="text-xs font-medium text-admin-text-muted">
+              Số điện thoại <span className="text-admin-primary">*</span>
             </span>
           }
           rules={[
@@ -82,8 +82,8 @@ export function StaffOrderCustomerStep({
         >
           <Input
             placeholder="Ví dụ: 0901234567"
-            prefix={<Phone size={15} className="text-sushi-text-dim mr-1" />}
-            className="rounded-xl h-10 !bg-sushi-surface !border-sushi-border"
+            prefix={<Phone size={15} className="text-admin-text-dim mr-1" />}
+            className="rounded-xl h-10 !bg-admin-surface !border-admin-border"
           />
         </Form.Item>
       </div>
@@ -92,8 +92,8 @@ export function StaffOrderCustomerStep({
         <Form.Item
           name="district"
           label={
-            <span className="text-xs font-medium text-sushi-text-muted">
-              Quận / Huyện <span className="text-sushi-primary">*</span>
+            <span className="text-xs font-medium text-admin-text-muted">
+              Quận / Huyện <span className="text-admin-primary">*</span>
             </span>
           }
           rules={[{ required: true, message: 'Chọn Quận/Huyện' }]}
@@ -111,8 +111,8 @@ export function StaffOrderCustomerStep({
         <Form.Item
           name="ward"
           label={
-            <span className="text-xs font-medium text-sushi-text-muted">
-              Phường / Xã <span className="text-sushi-primary">*</span>
+            <span className="text-xs font-medium text-admin-text-muted">
+              Phường / Xã <span className="text-admin-primary">*</span>
             </span>
           }
           rules={[{ required: true, message: 'Chọn Phường/Xã' }]}
@@ -131,9 +131,9 @@ export function StaffOrderCustomerStep({
       <Form.Item
         name="address"
         label={
-          <span className="text-xs font-medium text-sushi-text-muted">
+          <span className="text-xs font-medium text-admin-text-muted">
             Số nhà, tên đường, tòa nhà{' '}
-            <span className="text-sushi-primary">*</span>
+            <span className="text-admin-primary">*</span>
           </span>
         }
         rules={[{ required: true, message: 'Vui lòng nhập địa chỉ chi tiết' }]}
@@ -141,8 +141,8 @@ export function StaffOrderCustomerStep({
       >
         <Input
           placeholder="Ví dụ: 56/3 Lê Lợi, Khu phố 1"
-          prefix={<MapPin size={15} className="text-sushi-text-dim mr-1" />}
-          className="rounded-xl h-10 !bg-sushi-surface !border-sushi-border"
+          prefix={<MapPin size={15} className="text-admin-text-dim mr-1" />}
+          className="rounded-xl h-10 !bg-admin-surface !border-admin-border"
         />
       </Form.Item>
 
@@ -150,12 +150,12 @@ export function StaffOrderCustomerStep({
         name="branchId"
         label={
           <div className="flex items-center justify-between w-full">
-            <span className="text-xs font-medium text-sushi-text-muted">
+            <span className="text-xs font-medium text-admin-text-muted">
               Chi nhánh chuẩn bị món{' '}
-              <span className="text-sushi-primary">*</span>
+              <span className="text-admin-primary">*</span>
             </span>
             {selectedWard && (
-              <span className="text-2xs font-mono text-sushi-gold">
+              <span className="text-2xs font-mono text-admin-gold">
                 Phí ship:{' '}
                 {isCalculatingFee ? 'Đang tính...' : formatCurrency(shippingFee)}
               </span>

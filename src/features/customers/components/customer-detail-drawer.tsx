@@ -11,7 +11,7 @@ import {
   Receipt,
   ResponsiveModalDrawer,
   Spin,
-  SushiEmptyState,
+  AdminEmptyState,
   Tabs,
   Tag,
   User,
@@ -102,15 +102,15 @@ export function CustomerDetailDrawer({
       >
         {displayCustomer && (
           <div className="space-y-4">
-            <div className="p-3.5 rounded-xl bg-sushi-surface border border-sushi-border space-y-3">
+            <div className="p-3.5 rounded-xl bg-admin-surface border border-admin-border space-y-3">
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-sushi-gold/15 border border-sushi-gold/30 text-sushi-gold flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-xl bg-admin-gold/15 border border-admin-gold/30 text-admin-gold flex items-center justify-center shrink-0">
                     <User size={20} weight="duotone" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="text-sm font-bold text-sushi-text truncate">
+                      <h3 className="text-sm font-bold text-admin-text truncate">
                         {displayCustomer.fullName}
                       </h3>
                       <Tag
@@ -122,7 +122,7 @@ export function CustomerDetailDrawer({
                           : t('customersPage.statusLocked')}
                       </Tag>
                     </div>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-sushi-text-muted flex-wrap">
+                    <div className="flex items-center gap-3 mt-1 text-xs text-admin-text-muted flex-wrap">
                       <span className="inline-flex items-center gap-1 font-mono">
                         <EnvelopeSimple size={13} />
                         {displayCustomer.email}
@@ -135,12 +135,12 @@ export function CustomerDetailDrawer({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2.5 border-t border-sushi-border/60 text-xs">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2.5 border-t border-admin-border/60 text-xs">
                 <div>
-                  <span className="text-2xs text-sushi-text-dim block">
+                  <span className="text-2xs text-admin-text-dim block">
                     {t('customersPage.registeredAtLabel')}
                   </span>
-                  <span className="font-mono text-sushi-text font-medium">
+                  <span className="font-mono text-admin-text font-medium">
                     {displayCustomer.createdAt
                       ? new Date(displayCustomer.createdAt).toLocaleDateString(
                           'vi-VN',
@@ -149,18 +149,18 @@ export function CustomerDetailDrawer({
                   </span>
                 </div>
                 <div>
-                  <span className="text-2xs text-sushi-text-dim block">
+                  <span className="text-2xs text-admin-text-dim block">
                     {t('customersPage.totalOrdersLabel')}
                   </span>
-                  <span className="font-mono text-sushi-text font-bold">
+                  <span className="font-mono text-admin-text font-bold">
                     {orderSummary.totalCount} {t('ordersPage.ordersUnit')}
                   </span>
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <span className="text-2xs text-sushi-text-dim block">
+                  <span className="text-2xs text-admin-text-dim block">
                     {t('customersPage.totalSpentLabel')}
                   </span>
-                  <span className="font-mono text-sushi-gold font-bold">
+                  <span className="font-mono text-admin-gold font-bold">
                     {formatCurrency(orderSummary.completedSpent)}
                   </span>
                 </div>
@@ -185,7 +185,7 @@ export function CustomerDetailDrawer({
                       <Spin />
                     </div>
                   ) : addresses.length === 0 ? (
-                    <SushiEmptyState
+                    <AdminEmptyState
                       icon={<MapPin size={20} />}
                       title={t('customersPage.emptyAddressesTitle')}
                       description={t('customersPage.emptyAddressesDesc')}
@@ -195,11 +195,11 @@ export function CustomerDetailDrawer({
                       {addresses.map((addr) => (
                         <div
                           key={addr.id}
-                          className="p-3 rounded-xl bg-sushi-surface/80 border border-sushi-border flex flex-col gap-1.5"
+                          className="p-3 rounded-xl bg-admin-surface/80 border border-admin-border flex flex-col gap-1.5"
                         >
                           <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
-                              <span className="text-xs font-bold text-sushi-text">
+                              <span className="text-xs font-bold text-admin-text">
                                 {addr.label}
                               </span>
                               {addr.isDefault && (
@@ -212,22 +212,22 @@ export function CustomerDetailDrawer({
                               )}
                             </div>
                             {addr.recipientPhone && (
-                              <span className="text-xs font-mono text-sushi-gold">
+                              <span className="text-xs font-mono text-admin-gold">
                                 📞 {addr.recipientPhone}
                               </span>
                             )}
                           </div>
 
                           {addr.recipientName && (
-                            <div className="text-2xs text-sushi-text-muted">
+                            <div className="text-2xs text-admin-text-muted">
                               {t('customersPage.recipientLabel')}:{' '}
-                              <strong className="text-sushi-text">
+                              <strong className="text-admin-text">
                                 {addr.recipientName}
                               </strong>
                             </div>
                           )}
 
-                          <div className="text-xs text-sushi-text leading-relaxed">
+                          <div className="text-xs text-admin-text leading-relaxed">
                             {[
                               addr.address,
                               addr.ward,
@@ -257,7 +257,7 @@ export function CustomerDetailDrawer({
                       <Spin />
                     </div>
                   ) : customerOrders.length === 0 ? (
-                    <SushiEmptyState
+                    <AdminEmptyState
                       icon={<Receipt size={20} />}
                       title={t('customersPage.emptyOrdersTitle')}
                       description={t('customersPage.emptyOrdersDesc')}
@@ -267,17 +267,17 @@ export function CustomerDetailDrawer({
                       {customerOrders.map((ord: CustomerOrderHistoryItem) => (
                         <div
                           key={ord.id}
-                          className="p-3 rounded-xl bg-sushi-surface/80 border border-sushi-border flex items-center justify-between gap-3"
+                          className="p-3 rounded-xl bg-admin-surface/80 border border-admin-border flex items-center justify-between gap-3"
                         >
                           <div className="min-w-0 flex-1 space-y-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="font-mono font-bold text-xs text-sushi-text">
+                              <span className="font-mono font-bold text-xs text-admin-text">
                                 {ord.code}
                               </span>
                               <OrderStatusBadge status={ord.status} />
                               <OrderPaymentBadge status={ord.paymentStatus} />
                             </div>
-                            <div className="text-2xs text-sushi-text-dim font-mono">
+                            <div className="text-2xs text-admin-text-dim font-mono">
                               {new Date(ord.createdAt).toLocaleString('vi-VN')}
                               {ord.items && ord.items.length > 0 && (
                                 <span>
@@ -287,7 +287,7 @@ export function CustomerDetailDrawer({
                               )}
                             </div>
                             {ord.address && (
-                              <div className="text-2xs text-sushi-text-muted truncate">
+                              <div className="text-2xs text-admin-text-muted truncate">
                                 📍{' '}
                                 {[ord.address, ord.ward, ord.district]
                                   .filter(Boolean)
@@ -297,7 +297,7 @@ export function CustomerDetailDrawer({
                           </div>
 
                           <div className="text-right shrink-0 space-y-1">
-                            <div className="font-mono font-bold text-sm text-sushi-gold">
+                            <div className="font-mono font-bold text-sm text-admin-gold">
                               {formatCurrency(ord.totalAmount)}
                             </div>
                             <Button
@@ -305,7 +305,7 @@ export function CustomerDetailDrawer({
                               size="small"
                               icon={<Eye size={14} />}
                               onClick={() => setSelectedOrder(ord)}
-                              className="text-xs text-sushi-text-muted hover:text-white"
+                              className="text-xs text-admin-text-muted hover:text-white"
                             >
                               {t('ordersPage.detailBtn')}
                             </Button>

@@ -6,7 +6,7 @@ import {
   Form,
   Input,
   Storefront,
-  SushiSectionCard,
+  AdminSectionCard,
   Switch,
   WarningCircle,
 } from '@/components/ui';
@@ -26,7 +26,7 @@ export const StoreOperationsSection = React.memo(
 
     return (
       <div className="space-y-4 pt-1">
-        <SushiSectionCard
+        <AdminSectionCard
           icon={<Storefront size={18} />}
           title={t('storeSettingsPage.storefrontSectionTitle')}
           headerRight={
@@ -43,12 +43,12 @@ export const StoreOperationsSection = React.memo(
             )
           }
         >
-          <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-sushi-border/60">
+          <div className="flex items-center justify-between gap-3 p-3.5 sm:p-4 rounded-xl bg-zinc-900/60 border border-admin-border/60">
             <div className="space-y-1 min-w-0 pr-2">
-              <div className="text-sm font-semibold text-sushi-text">
+              <div className="text-sm font-semibold text-admin-text">
                 {t('storeSettingsPage.allowOnlineOrderingTitle')}
               </div>
-              <p className="text-xs text-sushi-text-muted leading-relaxed">
+              <p className="text-xs text-admin-text-muted leading-relaxed">
                 {isOrderingEnabled
                   ? t('storeSettingsPage.allowOnlineOrderingOnDesc')
                   : t('storeSettingsPage.allowOnlineOrderingOffDesc')}
@@ -66,9 +66,9 @@ export const StoreOperationsSection = React.memo(
               />
             </Form.Item>
           </div>
-        </SushiSectionCard>
+        </AdminSectionCard>
 
-        <SushiSectionCard
+        <AdminSectionCard
           icon={<PhoneCall size={18} />}
           title={t('storeSettingsPage.hotlineSectionTitle')}
         >
@@ -76,7 +76,7 @@ export const StoreOperationsSection = React.memo(
             <Form.Item
               name="contactPhone"
               label={
-                <span className="font-medium text-xs sm:text-sm text-sushi-text">
+                <span className="font-medium text-xs sm:text-sm text-admin-text">
                   {t('storeSettingsPage.hotlineLabel')}
                 </span>
               }
@@ -99,17 +99,17 @@ export const StoreOperationsSection = React.memo(
                 prefix={
                   <PhoneCall
                     size={18}
-                    className="text-sushi-text-muted mr-1"
+                    className="text-admin-text-muted mr-1"
                   />
                 }
-                className="w-full sm:max-w-md h-11 rounded-xl bg-zinc-900/80 border-sushi-border text-sushi-text"
+                className="w-full sm:max-w-md h-11 rounded-xl bg-zinc-900/80 border-admin-border text-admin-text"
               />
             </Form.Item>
-            <p className="text-2xs sm:text-xs text-sushi-text-muted leading-relaxed">
+            <p className="text-2xs sm:text-xs text-admin-text-muted leading-relaxed">
               {t('storeSettingsPage.hotlineHint')}
             </p>
           </div>
-        </SushiSectionCard>
+        </AdminSectionCard>
       </div>
     );
   },

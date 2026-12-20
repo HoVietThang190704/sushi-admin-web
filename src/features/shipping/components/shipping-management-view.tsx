@@ -5,16 +5,16 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiPageHeader,
-  SushiDataPanel,
-  SushiStatusBadge,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiEmptyState,
-  SushiSearchInput,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminPageHeader,
+  AdminDataPanel,
+  AdminStatusBadge,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminEmptyState,
+  AdminSearchInput,
   Select,
   Tag,
   App,
@@ -147,7 +147,7 @@ export function ShippingManagementView() {
       dataIndex: 'district',
       key: 'district',
       render: (text: string) => (
-        <span className="font-semibold text-sushi-text">{text}</span>
+        <span className="font-semibold text-admin-text">{text}</span>
       ),
     },
     {
@@ -156,7 +156,7 @@ export function ShippingManagementView() {
       key: 'ward',
       render: (text: string, record: ShippingRule) => (
         <div>
-          <span className="font-medium text-sushi-text block">{text}</span>
+          <span className="font-medium text-admin-text block">{text}</span>
           {record.isDefault && (
             <Tag color="gold" className="text-2xs font-semibold mt-0.5">
               {t('shippingPage.defaultBranch')}
@@ -171,10 +171,10 @@ export function ShippingManagementView() {
       key: 'branch',
       render: (_: unknown, record: ShippingRule) => (
         <div className="text-xs">
-          <span className="font-semibold text-sushi-gold block">
+          <span className="font-semibold text-admin-gold block">
             {record.branch?.name || record.branchId}
           </span>
-          <span className="text-sushi-text-muted text-2xs truncate max-w-xs block">
+          <span className="text-admin-text-muted text-2xs truncate max-w-xs block">
             {record.branch?.address}
           </span>
         </div>
@@ -186,7 +186,7 @@ export function ShippingManagementView() {
       key: 'fee',
       align: 'right' as const,
       render: (fee: number) => (
-        <span className="font-mono font-bold text-sushi-text">
+        <span className="font-mono font-bold text-admin-text">
           {formatCurrency(fee)}
         </span>
       ),
@@ -197,7 +197,7 @@ export function ShippingManagementView() {
       key: 'isActive',
       align: 'center' as const,
       render: (isActive: boolean) => (
-        <SushiStatusBadge
+        <AdminStatusBadge
           variant={isActive ? 'success' : 'neutral'}
           label={isActive ? t('shippingPage.statusActive') : t('shippingPage.statusPaused')}
         />
@@ -209,7 +209,7 @@ export function ShippingManagementView() {
       width: 110,
       align: 'right' as const,
       render: (_: unknown, record: ShippingRule) => (
-        <SushiCardActions
+        <AdminCardActions
           size="md"
           showTooltip
           className="justify-end"
@@ -235,8 +235,8 @@ export function ShippingManagementView() {
       .map((l) => ({
         label: (
           <div className="flex items-center justify-between gap-2 py-0.5">
-            <span className="font-semibold text-sushi-text">{l.ward}</span>
-            <span className="text-2xs text-sushi-text-muted truncate max-w-[180px]">
+            <span className="font-semibold text-admin-text">{l.ward}</span>
+            <span className="text-2xs text-admin-text-muted truncate max-w-[180px]">
               {l.district}
               {l.formerWards ? ` • Cũ: ${l.formerWards}` : ''}
             </span>
@@ -250,7 +250,7 @@ export function ShippingManagementView() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('shippingPage.title')}
         subtitle={t('shippingPage.subtitle')}
         extra={
@@ -265,13 +265,13 @@ export function ShippingManagementView() {
         }
       />
 
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         toolbar={
           <>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
               <div className="flex-1 sm:max-w-xs min-w-0">
-                <SushiSearchInput
+                <AdminSearchInput
                   placeholder="Tìm phường/xã, quận/huyện, chi nhánh..."
                   value={search}
                   onChange={setSearch}
@@ -292,7 +292,7 @@ export function ShippingManagementView() {
               />
             </div>
 
-            <div className="text-2xs font-mono text-sushi-text-dim shrink-0">
+            <div className="text-2xs font-mono text-admin-text-dim shrink-0">
               {filteredRules.length}/{rules.length} {t('common.itemsCount')}
             </div>
           </>
@@ -309,7 +309,7 @@ export function ShippingManagementView() {
             pagination={{ pageSize: 15, showSizeChanger: false }}
             locale={{
               emptyText: (
-                <SushiEmptyState
+                <AdminEmptyState
                   icon={<Truck size={20} />}
                   title={t('shippingPage.emptyTitle')}
                   description={t('shippingPage.emptyDescDesktop')}
@@ -319,14 +319,14 @@ export function ShippingManagementView() {
           />
         </div>
 
-        {/* Danh sách Dạng Card chuẩn dùng chung SushiMobileCardList (< md) */}
+        {/* Danh sách Dạng Card chuẩn dùng chung AdminMobileCardList (< md) */}
         <div className="p-3 md:hidden">
-          <SushiMobileCardList
+          <AdminMobileCardList
             items={filteredRules}
         pageSize={10}
         loading={loadingRules || loadingBranches}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<Truck size={24} />}
             title={t('shippingPage.emptyTitle')}
@@ -334,12 +334,12 @@ export function ShippingManagementView() {
           />
         }
         renderItem={(rule) => (
-          <SushiCardItem className="space-y-3 hover:border-sushi-gold/50 transition-colors">
+          <AdminCardItem className="space-y-3 hover:border-admin-gold/50 transition-colors">
             {/* Phường/Xã + Giá ship */}
-            <div className="flex items-start justify-between gap-2 border-b border-sushi-border/60 pb-2.5">
+            <div className="flex items-start justify-between gap-2 border-b border-admin-border/60 pb-2.5">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-bold text-sm text-sushi-text">
+                  <span className="font-bold text-sm text-admin-text">
                     {rule.ward}
                   </span>
                   {rule.isDefault && (
@@ -348,17 +348,17 @@ export function ShippingManagementView() {
                     </Tag>
                   )}
                 </div>
-                <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                  <MapPin size={12} className="text-sushi-gold shrink-0" />
+                <span className="text-2xs text-admin-text-muted flex items-center gap-1">
+                  <MapPin size={12} className="text-admin-gold shrink-0" />
                   <span>{rule.district || 'TP.HCM'}</span>
                 </span>
               </div>
 
               <div className="text-right shrink-0">
-                <span className="font-mono font-extrabold text-base text-sushi-gold block">
+                <span className="font-mono font-extrabold text-base text-admin-gold block">
                   {formatCurrency(Number(rule.fee))}
                 </span>
-                <SushiStatusBadge
+                <AdminStatusBadge
                   size="xs"
                   variant={rule.isActive ? 'success' : 'neutral'}
                   label={
@@ -371,38 +371,38 @@ export function ShippingManagementView() {
               </div>
             </div>
 
-            {/* Chi nhánh phục vụ & Nút thao tác chuẩn SushiCardActions */}
+            {/* Chi nhánh phục vụ & Nút thao tác chuẩn AdminCardActions */}
             <div className="flex items-center justify-between gap-2">
-              <div className="rounded-xl bg-zinc-900/60 p-2.5 flex items-start gap-2 border border-sushi-border/40 flex-1 min-w-0">
-                <Storefront size={15} className="text-sushi-gold mt-0.5 shrink-0" />
+              <div className="rounded-xl bg-zinc-900/60 p-2.5 flex items-start gap-2 border border-admin-border/40 flex-1 min-w-0">
+                <Storefront size={15} className="text-admin-gold mt-0.5 shrink-0" />
                 <div className="min-w-0 text-xs">
-                  <span className="font-semibold text-sushi-text block truncate">
+                  <span className="font-semibold text-admin-text block truncate">
                     {rule.branch?.name || rule.branchId}
                   </span>
-                  <span className="text-2xs text-sushi-text-muted block truncate">
+                  <span className="text-2xs text-admin-text-muted block truncate">
                     {rule.branch?.address || t('shippingPage.noAddress')}
                   </span>
                 </div>
               </div>
 
-              <SushiCardActions
+              <AdminCardActions
                 onEdit={() => handleOpenEdit(rule)}
                 onDelete={() => handleDeleteRule(rule)}
               />
             </div>
-          </SushiCardItem>
+          </AdminCardItem>
         )}
       />
       </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       {/* Nút Floating Action Button trên Mobile */}
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('shippingPage.addRuleButton')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}

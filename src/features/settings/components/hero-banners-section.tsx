@@ -6,8 +6,8 @@ import {
   CdnImageUploadCard,
   Input,
   ResponsiveModalDrawer,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { Images, Plus } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
@@ -68,7 +68,7 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
 
   return (
     <>
-      <SushiSectionCard
+      <AdminSectionCard
         icon={<Images size={18} />}
         title={t('storeSettingsPage.heroBannersTitle')}
         description={t('storeSettingsPage.heroBannersDesc')}
@@ -88,7 +88,7 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
       >
         <div className="space-y-2.5">
           {banners.map((banner, index) => (
-            <SushiCmsItemRow
+            <AdminCmsItemRow
               key={banner.id}
               badge={`Slide #${index + 1}`}
               title={banner.highlightTitle || 'Chưa đặt tiêu đề'}
@@ -166,7 +166,7 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
             />
           ))}
         </div>
-      </SushiSectionCard>
+      </AdminSectionCard>
 
       {activeBanner && (
         <ResponsiveModalDrawer
@@ -175,9 +175,9 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
           width={780}
           title={
             <div className="flex items-center gap-2">
-              <Images size={18} className="text-sushi-gold shrink-0" />
+              <Images size={18} className="text-admin-gold shrink-0" />
               <span>Chi Tiết Slide Banner</span>
-              <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
+              <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30 ml-1">
                 Slide #{activeIndex + 1}
               </span>
             </div>
@@ -205,7 +205,7 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
               <div className="md:col-span-7 space-y-2.5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Dòng tiêu đề phụ (trên)
                     </label>
                     <Input
@@ -218,12 +218,12 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
                         )
                       }
                       placeholder="VD: Hương vị tinh tế của"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Tiêu đề chính nổi bật
                     </label>
                     <Input
@@ -236,13 +236,13 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
                         )
                       }
                       placeholder="VD: Ẩm thực Sushi Nhật Bản"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Mô tả chi tiết (có thể để trống nếu ảnh đã có chữ)
                   </label>
                   <Input.TextArea
@@ -256,12 +256,12 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
                       )
                     }
                     placeholder="Nhập đoạn mô tả ngắn hiển thị bên dưới tiêu đề..."
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Chữ Kanji thư pháp trang trí góc phải (cách nhau bởi dấu
                     cách)
                   </label>
@@ -275,7 +275,7 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
                       )
                     }
                     placeholder="VD: 伝統 江戸 寿司"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text sm:max-w-xs"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text sm:max-w-xs"
                   />
                 </div>
               </div>

@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import {
   Form,
   Input,
-  SushiButton,
+  AdminButton,
   EnvelopeSimple,
   LockSimple,
   ShieldCheck,
@@ -73,22 +73,22 @@ export function LoginForm() {
       {contextHolder}
 
       {/* Card Container dùng token theme chuẩn & hiệu ứng shadow sang trọng */}
-      <div className="relative rounded-3xl bg-sushi-card/95 border border-sushi-border/90 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.65)] backdrop-blur-2xl p-6 sm:p-8 md:p-9 flex flex-col">
+      <div className="relative rounded-3xl bg-admin-card/95 border border-admin-border/90 shadow-[0_16px_48px_-8px_rgba(0,0,0,0.65)] backdrop-blur-2xl p-6 sm:p-8 md:p-9 flex flex-col">
         {/* Status bar & Version indicator */}
         <div className="flex items-center justify-between mb-5">
-          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-sushi-surface border border-sushi-border/70 text-2xs font-sans text-sushi-text-muted">
-            <span className="w-1.5 h-1.5 rounded-full bg-sushi-emerald animate-pulse" />
+          <div className="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-admin-surface border border-admin-border/70 text-2xs font-sans text-admin-text-muted">
+            <span className="w-1.5 h-1.5 rounded-full bg-admin-emerald animate-pulse" />
             <span className="font-medium tracking-wide">SYSTEM ONLINE</span>
           </div>
-          <span className="text-3xs font-mono text-sushi-text-dim">v1.0.0</span>
+          <span className="text-3xs font-mono text-admin-text-dim">v1.0.0</span>
         </div>
 
         {/* Title & Subtitle Area */}
         <div className="mb-6">
-          <h2 className="text-2xl sm:text-[26px] font-extrabold text-sushi-text tracking-tight font-sans leading-tight">
+          <h2 className="text-2xl sm:text-[26px] font-extrabold text-admin-text tracking-tight font-sans leading-tight">
             {t('auth.loginTitle')}
           </h2>
-          <p className="mt-1.5 text-xs sm:text-sm text-sushi-text-muted font-sans leading-relaxed">
+          <p className="mt-1.5 text-xs sm:text-sm text-admin-text-muted font-sans leading-relaxed">
             {t('auth.loginSubtitle')}
           </p>
         </div>
@@ -106,7 +106,7 @@ export function LoginForm() {
           <Form.Item
             name="email"
             label={
-              <span className="text-xs font-semibold text-sushi-text-muted font-sans">
+              <span className="text-xs font-semibold text-admin-text-muted font-sans">
                 {t('auth.emailLabel')}
               </span>
             }
@@ -114,7 +114,7 @@ export function LoginForm() {
             style={{ marginBottom: 18 }}
           >
             <Input
-              prefix={<EnvelopeSimple size={18} className="text-sushi-text-dim mr-2 shrink-0" />}
+              prefix={<EnvelopeSimple size={18} className="text-admin-text-dim mr-2 shrink-0" />}
               placeholder={t('auth.emailPlaceholder')}
               className="h-12 rounded-xl text-sm"
               autoComplete="email"
@@ -125,7 +125,7 @@ export function LoginForm() {
           <Form.Item
             name="password"
             label={
-              <span className="text-xs font-semibold text-sushi-text-muted font-sans">
+              <span className="text-xs font-semibold text-admin-text-muted font-sans">
                 {t('auth.passwordLabel')}
               </span>
             }
@@ -133,7 +133,7 @@ export function LoginForm() {
             style={{ marginBottom: 24 }}
           >
             <Input.Password
-              prefix={<LockSimple size={18} className="text-sushi-text-dim mr-2 shrink-0" />}
+              prefix={<LockSimple size={18} className="text-admin-text-dim mr-2 shrink-0" />}
               placeholder={t('auth.passwordPlaceholder')}
               className="h-12 rounded-xl text-sm"
               autoComplete="current-password"
@@ -153,7 +153,7 @@ export function LoginForm() {
                     e.preventDefault();
                     e.stopPropagation();
                   }}
-                  className="p-1.5 flex items-center justify-center text-sushi-text-dim hover:text-sushi-text active:text-sushi-primary cursor-pointer touch-manipulation focus:outline-none"
+                  className="p-1.5 flex items-center justify-center text-admin-text-dim hover:text-admin-text active:text-admin-primary cursor-pointer touch-manipulation focus:outline-none"
                   aria-label={visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
                 >
                   {visible ? <Eye size={18} /> : <EyeSlash size={18} />}
@@ -162,9 +162,9 @@ export function LoginForm() {
             />
           </Form.Item>
 
-          {/* Submit Button dùng SushiButton chuẩn theme */}
+          {/* Submit Button dùng AdminButton chuẩn theme */}
           <Form.Item style={{ marginBottom: 0 }}>
-            <SushiButton
+            <AdminButton
               type="primary"
               htmlType="submit"
               loading={loading}
@@ -172,13 +172,13 @@ export function LoginForm() {
               className="h-12 rounded-xl text-sm font-semibold tracking-wide"
             >
               {loading ? t('auth.authenticating') : t('auth.loginButton')}
-            </SushiButton>
+            </AdminButton>
           </Form.Item>
         </Form>
 
         {/* Security badge footer */}
-        <div className="mt-6 pt-4 border-t border-sushi-border/50 flex items-center justify-center space-x-2 text-2xs text-sushi-text-dim font-sans text-center">
-          <ShieldCheck size={16} className="text-sushi-emerald shrink-0" />
+        <div className="mt-6 pt-4 border-t border-admin-border/50 flex items-center justify-center space-x-2 text-2xs text-admin-text-dim font-sans text-center">
+          <ShieldCheck size={16} className="text-admin-emerald shrink-0" />
           <span>{t('auth.cookieSecurityNotice')}</span>
         </div>
       </div>

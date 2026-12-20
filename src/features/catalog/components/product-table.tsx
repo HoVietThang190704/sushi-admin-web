@@ -5,11 +5,11 @@ import {
   Table,
   Typography,
   ForkKnife,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiStatusBadge,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminStatusBadge,
+  AdminEmptyState,
 } from '@/components/ui';
 import { Product } from '../types';
 import { ProductDetailModal } from './product-detail-modal';
@@ -37,10 +37,10 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'name',
       render: (name: string, record: Product) => (
         <div className="py-1">
-          <Text strong className="text-sushi-text block text-sm font-sans">
+          <Text strong className="text-admin-text block text-sm font-sans">
             {name}
           </Text>
-          <div className="flex items-center space-x-2 text-2xs text-sushi-text-dim font-mono mt-0.5">
+          <div className="flex items-center space-x-2 text-2xs text-admin-text-dim font-mono mt-0.5">
             <span>SKU: {record.sku}</span>
             {record.barcode && (
               <>
@@ -57,7 +57,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'category',
       width: 170,
       render: (_: unknown, record: Product) => (
-        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-sushi-surface border border-sushi-border text-sushi-text-muted">
+        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-medium bg-admin-surface border border-admin-border text-admin-text-muted">
           {record.category?.name || t('common.uncategorized')}
         </span>
       ),
@@ -68,7 +68,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'sellingPrice',
       width: 140,
       render: (price: number | string) => (
-        <span className="text-sushi-text font-bold font-mono text-sm">
+        <span className="text-admin-text font-bold font-mono text-sm">
           {formatCurrency(price)}
         </span>
       ),
@@ -79,7 +79,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       key: 'isActive',
       width: 140,
       render: (isActive: boolean) => (
-        <SushiStatusBadge
+        <AdminStatusBadge
           variant={isActive ? 'success' : 'neutral'}
           label={isActive ? t('common.active') : t('common.inactive')}
         />
@@ -91,7 +91,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
       width: 140,
       align: 'right' as const,
       render: (_: unknown, record: Product) => (
-        <SushiCardActions
+        <AdminCardActions
           size="md"
           showTooltip
           className="justify-end"
@@ -109,12 +109,12 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
   return (
     <>
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={products}
         pageSize={8}
         loading={loading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<ForkKnife size={26} />}
             title={t('dashboard.noDataTitle')}
@@ -122,22 +122,22 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
           />
         }
         renderItem={(product) => (
-          <SushiCardItem className="cursor-pointer hover:border-sushi-gold/50 transition-all active:scale-[0.99]">
+          <AdminCardItem className="cursor-pointer hover:border-admin-gold/50 transition-all active:scale-[0.99]">
             <div onClick={() => setSelectedProduct(product)}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <h4 className="text-sm font-bold text-sushi-text truncate leading-snug">
+                  <h4 className="text-sm font-bold text-admin-text truncate leading-snug">
                     {product.name}
                   </h4>
-                  <div className="text-2xs text-sushi-text-muted truncate">
+                  <div className="text-2xs text-admin-text-muted truncate">
                     {product.category?.name || t('common.uncategorized')}
                   </div>
-                  <div className="text-2xs text-sushi-text-dim font-mono truncate">
+                  <div className="text-2xs text-admin-text-dim font-mono truncate">
                     SKU: {product.sku}
                   </div>
                 </div>
 
-                <SushiCardActions
+                <AdminCardActions
                   onView={() => setSelectedProduct(product)}
                   onEdit={onEdit ? () => onEdit(product) : undefined}
                   onDelete={onDelete ? () => onDelete(product) : undefined}
@@ -147,19 +147,19 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
                 />
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
-                <SushiStatusBadge
+              <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between gap-2">
+                <AdminStatusBadge
                   size="xs"
                   variant={product.isActive ? 'success' : 'neutral'}
                   label={product.isActive ? t('common.active') : t('common.inactive')}
                 />
 
-                <span className="text-sm font-bold text-sushi-gold font-mono shrink-0">
+                <span className="text-sm font-bold text-admin-gold font-mono shrink-0">
                   {formatCurrency(product.sellingPrice)}
                 </span>
               </div>
             </div>
-          </SushiCardItem>
+          </AdminCardItem>
         )}
       />
 
@@ -181,7 +181,7 @@ export function ProductTable({ products, loading, onEdit, onDelete }: ProductTab
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<ForkKnife size={26} />}
                 title={t('dashboard.noDataTitle')}
                 description={t('dashboard.noProductsDesc')}

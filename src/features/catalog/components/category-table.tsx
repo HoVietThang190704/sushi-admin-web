@@ -8,11 +8,11 @@ import {
   Copy,
   Tooltip,
   message,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiStatusBadge,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminStatusBadge,
+  AdminEmptyState,
 } from '@/components/ui';
 import { DotsSixVertical } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
@@ -94,12 +94,12 @@ export function CategoryTable({
                 <div
                   onPointerDown={(e) => handlePointerDragStart(e, index)}
                   style={{ touchAction: 'none' }}
-                  className="text-sushi-text-muted hover:text-sushi-gold transition-colors cursor-grab active:cursor-grabbing p-1 -ml-1 rounded-md hover:bg-white/5 select-none"
+                  className="text-admin-text-muted hover:text-admin-gold transition-colors cursor-grab active:cursor-grabbing p-1 -ml-1 rounded-md hover:bg-white/5 select-none"
                   title={t('dashboard.categoryDragHint')}
                 >
                   <DotsSixVertical size={18} weight="bold" />
                 </div>
-                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-2xs font-mono font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30">
+                <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-2xs font-mono font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30">
                   #{index + 1}
                 </span>
               </div>
@@ -113,16 +113,16 @@ export function CategoryTable({
       key: 'name',
       render: (text: string, record: Category) => (
         <div className="py-1 min-w-0">
-          <Text strong className="text-sushi-text block text-sm font-sans">
+          <Text strong className="text-admin-text block text-sm font-sans">
             {text}
           </Text>
-          <div className="flex items-center space-x-1.5 text-2xs text-sushi-text-dim font-mono mt-0.5">
+          <div className="flex items-center space-x-1.5 text-2xs text-admin-text-dim font-mono mt-0.5">
             <span>ID: {record.id.slice(0, 8)}...</span>
             <Tooltip title={t('dashboard.copied')}>
               <button
                 type="button"
                 onClick={(e) => handleCopyId(record.id, e)}
-                className="hover:text-sushi-text transition-colors p-0.5 cursor-pointer"
+                className="hover:text-admin-text transition-colors p-0.5 cursor-pointer"
                 aria-label="Copy UUID"
               >
                 <Copy size={12} />
@@ -150,7 +150,7 @@ export function CategoryTable({
       key: 'status',
       width: 170,
       render: () => (
-        <SushiStatusBadge variant="success" label={t('common.active')} />
+        <AdminStatusBadge variant="success" label={t('common.active')} />
       ),
     },
     {
@@ -159,7 +159,7 @@ export function CategoryTable({
       width: 140,
       align: 'right' as const,
       render: (_: unknown, record: Category) => (
-        <SushiCardActions
+        <AdminCardActions
           size="md"
           showTooltip
           className="justify-end"
@@ -177,12 +177,12 @@ export function CategoryTable({
   return (
     <>
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={displayCategories}
         pageSize={20}
         loading={loading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<SquaresFour size={24} />}
             title={t('dashboard.noDataTitle')}
@@ -196,13 +196,13 @@ export function CategoryTable({
 
           return (
             <div data-category-dnd-index={index}>
-              <SushiCardItem
+              <AdminCardItem
                 className={`cursor-pointer transition-all select-none ${
                   isDragging
-                    ? 'opacity-45 scale-[0.98] border-dashed border-sushi-gold'
+                    ? 'opacity-45 scale-[0.98] border-dashed border-admin-gold'
                     : isDragOver
-                      ? 'border-sushi-gold ring-2 ring-sushi-gold/40 bg-sushi-gold/5'
-                      : 'hover:border-sushi-gold/50 active:scale-[0.99]'
+                      ? 'border-admin-gold ring-2 ring-admin-gold/40 bg-admin-gold/5'
+                      : 'hover:border-admin-gold/50 active:scale-[0.99]'
                 }`}
               >
                 <div onClick={() => setSelectedCategory(category)}>
@@ -213,27 +213,27 @@ export function CategoryTable({
                           onClick={(e) => e.stopPropagation()}
                           onPointerDown={(e) => handlePointerDragStart(e, index)}
                           style={{ touchAction: 'none' }}
-                          className="text-sushi-text-muted hover:text-sushi-gold transition-colors shrink-0 cursor-grab active:cursor-grabbing p-1.5 -ml-1.5 rounded-lg hover:bg-white/5"
+                          className="text-admin-text-muted hover:text-admin-gold transition-colors shrink-0 cursor-grab active:cursor-grabbing p-1.5 -ml-1.5 rounded-lg hover:bg-white/5"
                           title={t('dashboard.categoryDragHint')}
                         >
                           <DotsSixVertical size={18} weight="bold" />
                         </div>
                       )}
 
-                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-2xs font-mono font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
+                      <span className="inline-flex items-center justify-center px-2 py-0.5 rounded-md text-2xs font-mono font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30 shrink-0">
                         #{index + 1}
                       </span>
 
                       <div className="min-w-0">
-                        <h4 className="text-sm font-bold text-sushi-text truncate">
+                        <h4 className="text-sm font-bold text-admin-text truncate">
                           {category.name}
                         </h4>
-                        <div className="flex items-center space-x-1.5 text-2xs text-sushi-text-dim font-mono mt-0.5">
+                        <div className="flex items-center space-x-1.5 text-2xs text-admin-text-dim font-mono mt-0.5">
                           <span>ID: {category.id.slice(0, 8)}...</span>
                           <button
                             type="button"
                             onClick={(e) => handleCopyId(category.id, e)}
-                            className="hover:text-sushi-text transition-colors p-0.5 cursor-pointer"
+                            className="hover:text-admin-text transition-colors p-0.5 cursor-pointer"
                             aria-label="Copy UUID"
                           >
                             <Copy size={11} />
@@ -242,7 +242,7 @@ export function CategoryTable({
                       </div>
                     </div>
 
-                    <SushiCardActions
+                    <AdminCardActions
                       onView={() => setSelectedCategory(category)}
                       onEdit={onEdit ? () => onEdit(category) : undefined}
                       onDelete={onDelete ? () => onDelete(category) : undefined}
@@ -252,18 +252,18 @@ export function CategoryTable({
                     />
                   </div>
 
-                  <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
+                  <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs">
                     <span className="inline-flex items-center px-2 py-0.5 rounded-md font-semibold font-mono bg-blue-500/10 border border-blue-500/25 text-blue-400">
                       {count} {t('common.itemsCount')}
                     </span>
-                    <SushiStatusBadge
+                    <AdminStatusBadge
                       size="xs"
                       variant="success"
                       label={t('common.active')}
                     />
                   </div>
                 </div>
-              </SushiCardItem>
+              </AdminCardItem>
             </div>
           );
         }}
@@ -285,9 +285,9 @@ export function CategoryTable({
               onClick: () => setSelectedCategory(record),
               className: `cursor-pointer transition-colors ${
                 isDragging
-                  ? 'opacity-45 bg-sushi-gold/10'
+                  ? 'opacity-45 bg-admin-gold/10'
                   : isDragOver
-                    ? 'bg-sushi-gold/15 ring-1 ring-sushi-gold'
+                    ? 'bg-admin-gold/15 ring-1 ring-admin-gold'
                     : ''
               }`,
             } as React.HTMLAttributes<HTMLTableRowElement>;
@@ -302,7 +302,7 @@ export function CategoryTable({
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<SquaresFour size={24} />}
                 title={t('dashboard.noDataTitle')}
                 description={t('dashboard.noCategoriesDesc')}

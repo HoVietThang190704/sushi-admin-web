@@ -5,9 +5,9 @@ import Link from 'next/link';
 import dayjs from 'dayjs';
 import { useQuery } from '@tanstack/react-query';
 import {
-  SushiPageHeader,
-  SushiSaveBar,
-  SushiExportButton,
+  AdminPageHeader,
+  AdminSaveBar,
+  AdminExportButton,
   Select,
   Spin,
   ArrowsClockwise,
@@ -130,15 +130,15 @@ export function AccountingReportsView() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-sushi-border">
-        <SushiPageHeader
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-admin-border">
+        <AdminPageHeader
           bordered={false}
           title={t('accountingPage.title')}
           subtitle={t('accountingPage.subtitle')}
         />
 
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-2">
-          <div className="inline-flex items-center p-0.5 rounded-lg bg-sushi-surface border border-sushi-border">
+          <div className="inline-flex items-center p-0.5 rounded-lg bg-admin-surface border border-admin-border">
             {(
               [
                 { key: 'today', label: t('ordersPage.quickToday') },
@@ -155,8 +155,8 @@ export function AccountingReportsView() {
                   onClick={() => handleSelectPreset(item.key)}
                   className={`px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'bg-sushi-card text-white shadow-2xs border border-sushi-border'
-                      : 'text-sushi-text-dim hover:text-sushi-text border border-transparent'
+                      ? 'bg-admin-card text-white shadow-2xs border border-admin-border'
+                      : 'text-admin-text-dim hover:text-admin-text border border-transparent'
                   }`}
                 >
                   {item.label}
@@ -170,11 +170,11 @@ export function AccountingReportsView() {
             onClick={() => setIsDateDrawerOpen(true)}
             className={`h-8 px-2.5 rounded-lg border text-xs font-mono inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
               preset === 'custom'
-                ? 'border-sushi-text/40 bg-sushi-surface text-white'
-                : 'border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white'
+                ? 'border-admin-text/40 bg-admin-surface text-white'
+                : 'border-admin-border bg-admin-card text-admin-text-muted hover:text-white'
             }`}
           >
-            <CalendarBlank size={13} className="text-sushi-text-dim" />
+            <CalendarBlank size={13} className="text-admin-text-dim" />
             <span>
               {dayjs(startDate).format('DD/MM')} –{' '}
               {dayjs(endDate).format('DD/MM/YY')}
@@ -187,7 +187,7 @@ export function AccountingReportsView() {
               onClick={() => refetch()}
               disabled={isFetching}
               title={t('ordersPage.refresh')}
-              className="w-8 h-8 rounded-lg border border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
+              className="w-8 h-8 rounded-lg border border-admin-border bg-admin-card text-admin-text-muted hover:text-white hover:bg-admin-surface inline-flex items-center justify-center transition-colors cursor-pointer disabled:opacity-50"
             >
               <ArrowsClockwise
                 size={14}
@@ -196,7 +196,7 @@ export function AccountingReportsView() {
             </button>
 
             <div className="flex items-center gap-1.5 md:hidden">
-              <SushiExportButton
+              <AdminExportButton
                 size="sm"
                 onClick={handleExportExcel}
                 disabled={!report || !summary}
@@ -206,7 +206,7 @@ export function AccountingReportsView() {
                 type="button"
                 onClick={handleExportCsv}
                 disabled={!report || report.daily.length === 0}
-                className="h-8 px-2.5 rounded-lg border border-sushi-border bg-sushi-card text-sushi-text-muted hover:text-white hover:bg-sushi-surface disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
+                className="h-8 px-2.5 rounded-lg border border-admin-border bg-admin-card text-admin-text-muted hover:text-white hover:bg-admin-surface disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <DownloadSimple size={13} weight="bold" />
                 <span>CSV</span>
@@ -242,7 +242,7 @@ export function AccountingReportsView() {
           )}
 
           {missingBomOrdersCount > 0 && (
-            <div className="px-3 py-1.5 rounded-lg bg-sushi-card border border-sushi-border border-l-2 border-l-amber-500 flex items-center justify-between gap-3 text-2xs text-sushi-text-muted">
+            <div className="px-3 py-1.5 rounded-lg bg-admin-card border border-admin-border border-l-2 border-l-amber-500 flex items-center justify-between gap-3 text-2xs text-admin-text-muted">
               <span>
                 <strong className="text-amber-400 font-mono">
                   {summary?.completedOrdersWithCost ?? 0}/
@@ -252,7 +252,7 @@ export function AccountingReportsView() {
               </span>
               <Link
                 href="/dashboard/inventory"
-                className="text-sushi-text hover:underline font-medium inline-flex items-center gap-0.5 shrink-0"
+                className="text-admin-text hover:underline font-medium inline-flex items-center gap-0.5 shrink-0"
               >
                 <span>Cấu hình BOM</span>
                 <ArrowUpRight size={12} />
@@ -265,7 +265,7 @@ export function AccountingReportsView() {
       {isLoading ? (
         <div className="py-16 flex flex-col items-center justify-center gap-2.5">
           <Spin />
-          <span className="text-2xs text-sushi-text-dim font-mono">
+          <span className="text-2xs text-admin-text-dim font-mono">
             {t('common.loading')}
           </span>
         </div>
@@ -288,7 +288,7 @@ export function AccountingReportsView() {
         </>
       ) : null}
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleExportExcel}
@@ -300,7 +300,7 @@ export function AccountingReportsView() {
             type="button"
             onClick={handleExportCsv}
             disabled={!report}
-            className="h-9 rounded-xl px-3 bg-zinc-800/80 border border-zinc-700 text-sushi-text hover:text-white disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="h-9 rounded-xl px-3 bg-zinc-800/80 border border-zinc-700 text-admin-text hover:text-white disabled:opacity-40 text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <DownloadSimple size={15} />
             <span>Xuất CSV</span>
