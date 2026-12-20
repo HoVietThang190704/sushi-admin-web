@@ -125,6 +125,10 @@ export default function OrdersPage() {
       label: renderTabLabel(t('ordersPage.tabReady'), counts.READY_FOR_PICKUP),
     },
     {
+      key: 'DELIVERING',
+      label: renderTabLabel(t('ordersPage.statusDelivering'), counts.DELIVERING),
+    },
+    {
       key: 'COMPLETED',
       label: renderTabLabel(t('ordersPage.tabCompleted'), counts.COMPLETED),
     },

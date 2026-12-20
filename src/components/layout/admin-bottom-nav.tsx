@@ -24,6 +24,11 @@ export function AdminBottomNav() {
   const selectedKey = useMemo(() => getActiveNavKey(pathname), [pathname]);
   const isVisible = useScrollVisibility();
 
+  // Không hiển thị thanh điều hướng đáy nếu vai trò hiện tại chỉ có 1 màn hình (ví dụ: SHIPPER)
+  if (visibleItems.length <= 1) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Mobile navigation"

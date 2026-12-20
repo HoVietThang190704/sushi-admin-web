@@ -42,6 +42,7 @@ export interface Order {
   district?: string | null;
   ward?: string | null;
   branchId?: string | null;
+  shipperId?: string | null;
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   paymentMethod: string;

@@ -18,11 +18,12 @@ import { useAuth } from '../context/auth-context';
 import { useTranslation } from '@/lib/i18n';
 import { createLoginSchema } from '../schemas/auth.schema';
 import { createZodRule } from '@/lib/zod-validator';
+import { getDefaultDashboardPath } from '@/config/navigation.config';
 
 export function LoginForm() {
   const { t, locale } = useTranslation();
   const router = useRouter();
-  const { setUser, isAuthenticated, loading: authLoading } = useAuth();
+  const { user, setUser, isAuthenticated, loading: authLoading } = useAuth();
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [form] = Form.useForm();
@@ -30,12 +31,12 @@ export function LoginForm() {
 
   const schema = useMemo(() => createLoginSchema(t), [t]);
 
-  // Nếu đã đăng nhập thành công, tự động chuyển vào dashboard
+  // Nếu đã đăng nhập thành công, tự động chuyển vào trang mặc định theo vai trò
   useEffect(() => {
     if (!authLoading && isAuthenticated) {
-      router.replace('/dashboard');
+      router.replace(getDefaultDashboardPath(user?.role));
     }
-  }, [authLoading, isAuthenticated, router]);
+  }, [authLoading, isAuthenticated, user?.role, router]);
 
   // Cập nhật lại thông báo lỗi validation tức thì khi người dùng chuyển đổi ngôn ngữ (VI <-> EN)
   useEffect(() => {
@@ -59,7 +60,7 @@ export function LoginForm() {
       const response = await authApi.login(result.data);
       // Cập nhật trực tiếp phiên đăng nhập vào AuthContext/TanStack Query để tránh lag/race condition
       setUser(response.user);
-      router.push('/dashboard');
+      router.push(getDefaultDashboardPath(response.user?.role));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t('auth.loginError');
       messageApi.error(msg);

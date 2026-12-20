@@ -29,6 +29,7 @@ const ROLE_COLORS: Record<UserRole, string> = {
   BRANCH_MANAGER: 'gold',
   CASHIER: 'blue',
   KITCHEN_STAFF: 'cyan',
+  SHIPPER: 'green',
   CUSTOMER: 'default',
 };
 
@@ -249,6 +250,7 @@ export function StaffListPanel({
               { label: 'BRANCH_MANAGER', value: 'BRANCH_MANAGER' },
               { label: 'CASHIER', value: 'CASHIER' },
               { label: 'KITCHEN_STAFF', value: 'KITCHEN_STAFF' },
+              { label: 'SHIPPER', value: 'SHIPPER' },
             ]}
           />
 
