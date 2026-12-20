@@ -4,7 +4,7 @@ import { LanguageToggle } from '@/features/auth/components/language-toggle';
 
 export default function LoginPage() {
   return (
-    <main className="min-h-screen bg-admin-bg relative flex flex-col lg:grid lg:grid-cols-12 overflow-x-hidden selection:bg-red-500/20 selection:text-white">
+    <main className="min-h-dvh bg-admin-bg relative flex flex-col lg:grid lg:grid-cols-12 overflow-x-clip selection:bg-red-500/20 selection:text-white">
       {/* Floating Language Switcher in top right */}
       <div className="fixed top-4 right-4 sm:top-6 sm:right-6 z-50">
         <LanguageToggle />
@@ -34,7 +34,7 @@ export default function LoginPage() {
       </div>
 
       {/* Right side on desktop / Centered content on mobile */}
-      <div className="w-full lg:col-span-5 flex flex-col justify-center items-center px-4 sm:px-8 lg:px-10 xl:px-14 py-8 sm:py-12 relative z-20 min-h-screen lg:min-h-auto my-auto">
+      <div className="w-full lg:col-span-5 flex flex-col justify-center items-center px-4 sm:px-8 lg:px-10 xl:px-14 py-8 sm:py-12 relative z-20 min-h-dvh lg:min-h-auto my-auto">
         <MobileHeader />
         <LoginForm />
       </div>

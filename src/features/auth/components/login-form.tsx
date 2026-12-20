@@ -116,7 +116,7 @@ export function LoginForm() {
             <Input
               prefix={<EnvelopeSimple size={18} className="text-admin-text-dim mr-2 shrink-0" />}
               placeholder={t('auth.emailPlaceholder')}
-              className="h-12 rounded-xl text-sm"
+              className="h-12 rounded-xl text-base md:text-sm"
               autoComplete="email"
             />
           </Form.Item>
@@ -135,7 +135,7 @@ export function LoginForm() {
             <Input.Password
               prefix={<LockSimple size={18} className="text-admin-text-dim mr-2 shrink-0" />}
               placeholder={t('auth.passwordPlaceholder')}
-              className="h-12 rounded-xl text-sm"
+              className="h-12 rounded-xl text-base md:text-sm"
               autoComplete="current-password"
               visibilityToggle={{
                 visible: showPassword,
