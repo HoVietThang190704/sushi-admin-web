@@ -60,12 +60,13 @@ body {
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
 }
 
-/* Prevent iOS/mobile browsers from auto-zooming & stretching layout on input focus (requires >= 16px) */
-@media (max-width: 767px) {
+/* Prevent iOS/mobile/tablet browsers from auto-zooming & stretching layout on input focus (requires >= 16px) */
+@media (max-width: 1023px), (pointer: coarse) {
   input,
   textarea,
   select,
   .ant-input,
+  .ant-input-affix-wrapper,
   .ant-input-affix-wrapper > input.ant-input,
   .ant-input-password input,
   .ant-input-number-input,
