@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import {
   ResponsiveModalDrawer,
-  SushiButton,
+  AdminButton,
   Form,
   Input,
   Alert,
@@ -59,7 +59,7 @@ function ChangePasswordFormBody({
 
   return (
     <div className="py-1 space-y-4">
-      <p className="text-xs text-sushi-text-muted leading-relaxed">
+      <p className="text-xs text-admin-text-muted leading-relaxed">
         {t('changePasswordModal.subtitle')}
       </p>
 
@@ -82,7 +82,7 @@ function ChangePasswordFormBody({
         <Form.Item
           name="currentPassword"
           label={
-            <span className="text-xs font-semibold text-sushi-text">
+            <span className="text-xs font-semibold text-admin-text">
               {t('changePasswordModal.currentPassword')}
             </span>
           }
@@ -99,7 +99,7 @@ function ChangePasswordFormBody({
         <Form.Item
           name="newPassword"
           label={
-            <span className="text-xs font-semibold text-sushi-text">
+            <span className="text-xs font-semibold text-admin-text">
               {t('changePasswordModal.newPassword')}
             </span>
           }
@@ -121,7 +121,7 @@ function ChangePasswordFormBody({
           name="confirmPassword"
           className="mb-0"
           label={
-            <span className="text-xs font-semibold text-sushi-text">
+            <span className="text-xs font-semibold text-admin-text">
               {t('changePasswordModal.confirmPassword')}
             </span>
           }
@@ -168,15 +168,15 @@ export function MandatoryChangePasswordModal({
       destroyOnHidden
       width={460}
       title={
-        <div className="flex items-center space-x-2 text-sushi-primary">
+        <div className="flex items-center space-x-2 text-admin-primary">
           <Key size={20} weight="bold" />
-          <span className="font-bold text-base text-sushi-text">
+          <span className="font-bold text-base text-admin-text">
             {t('changePasswordModal.title')}
           </span>
         </div>
       }
       footer={
-        <SushiButton
+        <AdminButton
           type="primary"
           htmlType="submit"
           form={CHANGE_PASSWORD_FORM_ID}
@@ -185,7 +185,7 @@ export function MandatoryChangePasswordModal({
           className="h-10 rounded-xl"
         >
           {t('changePasswordModal.submitBtn')}
-        </SushiButton>
+        </AdminButton>
       }
     >
       <ChangePasswordFormBody onSubmittingChange={setLoading} />

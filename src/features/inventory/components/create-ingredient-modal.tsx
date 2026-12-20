@@ -3,11 +3,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   ResponsiveModalDrawer,
-  SushiModalFooter,
+  AdminModalFooter,
   Form,
   Input,
   InputNumber,
-  SushiCurrencyInput,
+  AdminCurrencyInput,
 } from '@/components/ui';
 import { CreateIngredientInput } from '../types';
 import { createIngredientSchemaFactory } from '../schemas/inventory.schema';
@@ -109,7 +109,7 @@ function IngredientFormBody({
           rules={[createZodRule(schema, 'costPrice')]}
           className="mb-0"
         >
-          <SushiCurrencyInput step={1000} placeholder="0" />
+          <AdminCurrencyInput step={1000} placeholder="0" />
         </Form.Item>
 
         <Form.Item
@@ -160,7 +160,7 @@ export function CreateIngredientModal({
       destroyOnHidden
       width={520}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={t('common.create')}

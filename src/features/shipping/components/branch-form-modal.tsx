@@ -7,7 +7,7 @@ import {
   Input,
   ResponsiveModalDrawer,
   Select,
-  SushiModalFooter,
+  AdminModalFooter,
   Switch,
 } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
@@ -128,11 +128,11 @@ function BranchFormBody({
         name="warehouseId"
         label={t('branchesPage.formWarehouseLabel')}
         extra={
-          <span className="text-2xs text-sushi-text-dim">
+          <span className="text-2xs text-admin-text-dim">
             {t('branchesPage.formWarehouseHint')}{' '}
             <Link
               href="/dashboard/warehouses"
-              className="text-sushi-gold hover:underline"
+              className="text-admin-gold hover:underline"
             >
               {t('warehousesPage.addBtn')}
             </Link>
@@ -183,7 +183,7 @@ export function BranchFormModal({
           : t('branchesPage.modalCreateTitle')
       }
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={

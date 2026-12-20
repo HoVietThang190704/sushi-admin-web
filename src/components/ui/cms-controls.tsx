@@ -15,10 +15,10 @@ import {
 } from '@phosphor-icons/react';
 
 // =============================================================================
-// 1. SushiSectionCard — Khung Card cấu hình chuẩn (Icon vàng + Title + Actions)
+// 1. AdminSectionCard — Khung Card cấu hình chuẩn (Icon vàng + Title + Actions)
 // =============================================================================
 
-export interface SushiSectionCardProps {
+export interface AdminSectionCardProps {
   icon: React.ReactNode;
   title: React.ReactNode;
   description?: React.ReactNode;
@@ -29,7 +29,7 @@ export interface SushiSectionCardProps {
   className?: string;
 }
 
-export function SushiSectionCard({
+export function AdminSectionCard({
   icon,
   title,
   description,
@@ -38,22 +38,22 @@ export function SushiSectionCard({
   headerRight,
   children,
   className = '',
-}: SushiSectionCardProps) {
+}: AdminSectionCardProps) {
   return (
     <div
-      className={`p-4 sm:p-5 rounded-2xl bg-sushi-card border border-sushi-border/80 shadow-sm space-y-4 ${className}`}
+      className={`p-4 sm:p-5 rounded-2xl bg-admin-card border border-admin-border/80 shadow-sm space-y-4 ${className}`}
     >
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-sushi-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-admin-border/60">
         <div className="flex items-start gap-2.5 min-w-0">
-          <span className="text-sushi-gold shrink-0 mt-0.5 flex items-center">
+          <span className="text-admin-gold shrink-0 mt-0.5 flex items-center">
             {icon}
           </span>
           <div className="min-w-0">
-            <span className="font-semibold text-sm text-sushi-text block">
+            <span className="font-semibold text-sm text-admin-text block">
               {title}
             </span>
             {description && (
-              <span className="text-2xs text-sushi-text-muted leading-relaxed block mt-0.5">
+              <span className="text-2xs text-admin-text-muted leading-relaxed block mt-0.5">
                 {description}
               </span>
             )}
@@ -66,7 +66,7 @@ export function SushiSectionCard({
               <Button
                 size="small"
                 onClick={onRestoreDefault}
-                className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-sushi-border text-sushi-text-muted hover:text-white text-2xs flex items-center gap-1"
+                className="flex-1 sm:flex-initial justify-center h-8 rounded-lg border-admin-border text-admin-text-muted hover:text-white text-2xs flex items-center gap-1"
               >
                 <ArrowCounterClockwise size={13} />
                 <span>{restoreLabel}</span>
@@ -83,10 +83,10 @@ export function SushiSectionCard({
 }
 
 // =============================================================================
-// 2. SushiCmsItemRow — Hàng danh sách mục CMS (Hỗ trợ Drag & Drop, Switch, Edit)
+// 2. AdminCmsItemRow — Hàng danh sách mục CMS (Hỗ trợ Drag & Drop, Switch, Edit)
 // =============================================================================
 
-export interface SushiCmsItemRowProps {
+export interface AdminCmsItemRowProps {
   badge: string;
   title: React.ReactNode;
   titleBadges?: React.ReactNode;
@@ -113,7 +113,7 @@ export interface SushiCmsItemRowProps {
   };
 }
 
-export function SushiCmsItemRow({
+export function AdminCmsItemRow({
   badge,
   title,
   titleBadges,
@@ -130,15 +130,15 @@ export function SushiCmsItemRow({
   deleteTitle = 'Xóa mục này',
   onPointerDragStart,
   dndItemProps,
-}: SushiCmsItemRowProps) {
+}: AdminCmsItemRowProps) {
   const stateClasses = isDragging
-    ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/60 scale-[1.01] z-10 relative'
+    ? 'border-admin-gold bg-admin-gold/10 shadow-lg ring-2 ring-admin-gold/60 scale-[1.01] z-10 relative'
     : isDragOver
-      ? 'border-sushi-gold bg-sushi-gold/10 shadow-lg ring-2 ring-sushi-gold/50'
+      ? 'border-admin-gold bg-admin-gold/10 shadow-lg ring-2 ring-admin-gold/50'
       : isEditing
-        ? 'bg-zinc-900/80 border-sushi-gold/50 shadow-md ring-1 ring-sushi-gold/30'
+        ? 'bg-zinc-900/80 border-admin-gold/50 shadow-md ring-1 ring-admin-gold/30'
         : isActive
-          ? 'bg-zinc-900/50 border-sushi-border/70 hover:border-zinc-700'
+          ? 'bg-zinc-900/50 border-admin-border/70 hover:border-zinc-700'
           : 'bg-zinc-950/40 border-zinc-800/60 opacity-65';
 
   return (
@@ -157,13 +157,13 @@ export function SushiCmsItemRow({
               onClick={(e) => e.stopPropagation()}
               onPointerDown={onPointerDragStart}
               style={{ touchAction: 'none' }}
-              className="p-2 -ml-1.5 rounded-lg cursor-grab active:cursor-grabbing text-zinc-400 hover:text-sushi-gold active:text-sushi-gold hover:bg-white/5 active:bg-sushi-gold/15 transition-colors shrink-0 touch-none select-none"
+              className="p-2 -ml-1.5 rounded-lg cursor-grab active:cursor-grabbing text-zinc-400 hover:text-admin-gold active:text-admin-gold hover:bg-white/5 active:bg-admin-gold/15 transition-colors shrink-0 touch-none select-none"
             >
               <DotsSixVertical size={20} weight="bold" />
             </div>
           )}
 
-          <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0">
+          <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-md text-2xs font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30 shrink-0">
             {badge}
           </span>
 
@@ -171,13 +171,13 @@ export function SushiCmsItemRow({
 
           <div className="min-w-0 flex-1">
             <div className="flex items-center flex-wrap gap-1.5">
-              <span className="text-xs sm:text-sm font-semibold text-sushi-text line-clamp-1">
+              <span className="text-xs sm:text-sm font-semibold text-admin-text line-clamp-1">
                 {title}
               </span>
               {titleBadges}
             </div>
             {subtitle && (
-              <span className="text-2xs text-sushi-text-muted line-clamp-1 block mt-0.5">
+              <span className="text-2xs text-admin-text-muted line-clamp-1 block mt-0.5">
                 {subtitle}
               </span>
             )}
@@ -206,7 +206,7 @@ export function SushiCmsItemRow({
             <Button
               size="small"
               onClick={onClick}
-              className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-sushi-text-muted hover:text-white hover:border-sushi-gold/60"
+              className="rounded-lg text-2xs flex items-center gap-1 px-2.5 border-zinc-700 text-admin-text-muted hover:text-white hover:border-admin-gold/60"
             >
               <PencilSimple size={13} />
               <span>{editLabel}</span>
@@ -287,8 +287,8 @@ export function CdnImageUploadCard({
         onClick={!valid && !isUploading ? onTriggerUpload : undefined}
         className={`relative w-full ${aspectClass} ${maxWidthClass} rounded-xl overflow-hidden border ${
           valid
-            ? 'border-sushi-border bg-zinc-950'
-            : 'border-dashed border-zinc-700/80 hover:border-sushi-primary/60 bg-zinc-950/70 cursor-pointer transition-colors'
+            ? 'border-admin-border bg-zinc-950'
+            : 'border-dashed border-zinc-700/80 hover:border-admin-primary/60 bg-zinc-950/70 cursor-pointer transition-colors'
         } flex items-center justify-center`}
       >
         {valid ? (
@@ -308,7 +308,7 @@ export function CdnImageUploadCard({
           </div>
         )}
         {isUploading && (
-          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-sushi-gold">
+          <div className="absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-1.5 text-admin-gold">
             <Spinner size={22} className="animate-spin" />
             <span className="text-2xs font-medium">Đang tải lên CDN...</span>
           </div>
@@ -319,7 +319,7 @@ export function CdnImageUploadCard({
         <Button
           onClick={onTriggerUpload}
           disabled={isUploading}
-          className="flex-1 h-9 rounded-xl border-sushi-border text-sushi-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
+          className="flex-1 h-9 rounded-xl border-admin-border text-admin-text hover:text-white flex items-center justify-center gap-1.5 text-xs font-medium"
         >
           <UploadSimple size={15} />
           <span>{uploadButtonText}</span>
@@ -340,7 +340,7 @@ export function CdnImageUploadCard({
 
       {!hideUrlInput && onUrlChange && (
         <div className="space-y-1">
-          <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
+          <span className="text-2xs text-admin-text-muted flex items-center gap-1">
             <LinkSimple size={12} />
             <span>{urlLabel}</span>
           </span>
@@ -350,7 +350,7 @@ export function CdnImageUploadCard({
             onChange={(e) => onUrlChange(e.target.value)}
             onPaste={onPaste}
             placeholder={placeholder}
-            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text font-mono"
+            className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text font-mono"
           />
         </div>
       )}
@@ -389,18 +389,18 @@ export function CdnUrlUploadBox({
     <div className="p-3.5 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3.5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div>
-          <span className="text-xs font-semibold text-sushi-gold block">
+          <span className="text-xs font-semibold text-admin-gold block">
             {title}
           </span>
           {hint && (
-            <span className="text-[11px] text-sushi-text-muted">{hint}</span>
+            <span className="text-[11px] text-admin-text-muted">{hint}</span>
           )}
         </div>
         <Button
           size="small"
           onClick={onTriggerUpload}
           disabled={isUploading}
-          className="h-8 rounded-lg border-sushi-border text-sushi-text hover:text-white flex items-center gap-1.5 text-2xs shrink-0"
+          className="h-8 rounded-lg border-admin-border text-admin-text hover:text-white flex items-center gap-1.5 text-2xs shrink-0"
         >
           {isUploading ? (
             <Spinner size={14} className="animate-spin" />
@@ -417,9 +417,9 @@ export function CdnUrlUploadBox({
         onPaste={onPaste}
         placeholder={placeholder}
         prefix={
-          <LinkSimple size={14} className="text-sushi-text-muted mr-1" />
+          <LinkSimple size={14} className="text-admin-text-muted mr-1" />
         }
-        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
+        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-admin-text"
       />
 
       {children}
@@ -455,10 +455,10 @@ export function SettingRangeSlider({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <label className="text-2xs font-medium text-sushi-text-muted">
+        <label className="text-2xs font-medium text-admin-text-muted">
           {label}
         </label>
-        <span className="text-xs font-bold text-sushi-gold">
+        <span className="text-xs font-bold text-admin-gold">
           {value}
           {unit}
         </span>
@@ -473,7 +473,7 @@ export function SettingRangeSlider({
         className="w-full accent-amber-500 cursor-pointer"
       />
       {marks && (
-        <div className="flex justify-between text-[10px] text-sushi-text-muted">
+        <div className="flex justify-between text-[10px] text-admin-text-muted">
           <span>{marks[0]}</span>
           <span>{marks[1]}</span>
           <span>{marks[2]}</span>

@@ -21,16 +21,16 @@ export default function DashboardError({
 
   return (
     <div className="min-h-[400px] flex items-center justify-center p-4">
-      <div className="max-w-md w-full bg-sushi-card border border-sushi-border rounded-2xl p-8 text-center shadow-xl">
-        <div className="w-14 h-14 rounded-2xl bg-sushi-surface border border-sushi-border text-sushi-primary flex items-center justify-center mx-auto mb-4">
+      <div className="max-w-md w-full bg-admin-card border border-admin-border rounded-2xl p-8 text-center shadow-xl">
+        <div className="w-14 h-14 rounded-2xl bg-admin-surface border border-admin-border text-admin-primary flex items-center justify-center mx-auto mb-4">
           <WarningCircle size={32} />
         </div>
         
-        <Title level={4} className="text-sushi-text mb-2 font-sans">
+        <Title level={4} className="text-admin-text mb-2 font-sans">
           {t('errors.title')}
         </Title>
         
-        <Text className="text-sushi-text-muted text-sm block mb-6 leading-relaxed font-sans">
+        <Text className="text-admin-text-muted text-sm block mb-6 leading-relaxed font-sans">
           {error?.message || t('errors.defaultMessage')}
         </Text>
 

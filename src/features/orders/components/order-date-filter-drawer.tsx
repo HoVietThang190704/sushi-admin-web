@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { SushiFilterDrawer, DatePicker } from '@/components/ui';
+import { AdminFilterDrawer, DatePicker } from '@/components/ui';
 import { CalendarBlank } from '@phosphor-icons/react';
 import dayjs, { Dayjs } from 'dayjs';
 import { useTranslation } from '@/lib/i18n';
@@ -72,7 +72,7 @@ export function OrderDateFilterDrawer({
   };
 
   return (
-    <SushiFilterDrawer
+    <AdminFilterDrawer
       open={open}
       onClose={onClose}
       width={480}
@@ -85,7 +85,7 @@ export function OrderDateFilterDrawer({
     >
       {/* Lựa chọn nhanh */}
       <div className="flex items-center gap-2 flex-wrap">
-        <span className="text-xs text-sushi-text-muted shrink-0">
+        <span className="text-xs text-admin-text-muted shrink-0">
           {t('ordersPage.quickFilterLabel')}:
         </span>
         <div className="flex items-center gap-1.5 flex-wrap">
@@ -100,7 +100,7 @@ export function OrderDateFilterDrawer({
               key={preset.key}
               type="button"
               onClick={() => handleQuickSelect(preset.key)}
-              className="text-xs px-2.5 py-1 rounded-lg bg-sushi-surface hover:bg-sushi-card-hover text-sushi-text border border-sushi-border transition-colors cursor-pointer"
+              className="text-xs px-2.5 py-1 rounded-lg bg-admin-surface hover:bg-admin-card-hover text-admin-text border border-admin-border transition-colors cursor-pointer"
             >
               {preset.label}
             </button>
@@ -110,7 +110,7 @@ export function OrderDateFilterDrawer({
 
       {/* Trường chọn Ngày bắt đầu */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-sushi-text block">
+        <label className="text-xs font-semibold text-admin-text block">
           {t('ordersPage.startDateLabel')}
         </label>
         <DatePicker
@@ -119,13 +119,13 @@ export function OrderDateFilterDrawer({
           format="DD/MM/YYYY"
           placeholder={t('ordersPage.startDatePlaceholder')}
           className="w-full h-10 rounded-xl"
-          suffixIcon={<CalendarBlank size={16} className="text-sushi-text-muted" />}
+          suffixIcon={<CalendarBlank size={16} className="text-admin-text-muted" />}
         />
       </div>
 
       {/* Trường chọn Ngày kết thúc */}
       <div className="space-y-1.5">
-        <label className="text-xs font-semibold text-sushi-text block">
+        <label className="text-xs font-semibold text-admin-text block">
           {t('ordersPage.endDateLabel')}
         </label>
         <DatePicker
@@ -137,9 +137,9 @@ export function OrderDateFilterDrawer({
             tempStart ? current && current.isBefore(tempStart, 'day') : false
           }
           className="w-full h-10 rounded-xl"
-          suffixIcon={<CalendarBlank size={16} className="text-sushi-text-muted" />}
+          suffixIcon={<CalendarBlank size={16} className="text-admin-text-muted" />}
         />
       </div>
-    </SushiFilterDrawer>
+    </AdminFilterDrawer>
   );
 }

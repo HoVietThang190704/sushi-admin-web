@@ -44,7 +44,7 @@ export function OrderCancelForm({
         <button
           type="button"
           onClick={onCancel}
-          className="h-9 px-3.5 rounded-xl border border-sushi-border bg-sushi-surface/80 hover:bg-zinc-800 text-sushi-text-muted hover:text-white text-xs font-semibold transition-colors cursor-pointer"
+          className="h-9 px-3.5 rounded-xl border border-admin-border bg-admin-surface/80 hover:bg-zinc-800 text-admin-text-muted hover:text-white text-xs font-semibold transition-colors cursor-pointer"
         >
           {t('common.cancel')}
         </button>

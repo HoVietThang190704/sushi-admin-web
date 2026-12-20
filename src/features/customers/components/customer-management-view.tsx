@@ -4,13 +4,13 @@ import React, { useState } from 'react';
 import {
   Table,
   Button,
-  SushiPageHeader,
-  SushiDataPanel,
-  SushiSearchInput,
-  SushiStatusBadge,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiEmptyState,
+  AdminPageHeader,
+  AdminDataPanel,
+  AdminSearchInput,
+  AdminStatusBadge,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminEmptyState,
   Select,
   Space,
   App,
@@ -109,15 +109,15 @@ export function CustomerManagementView() {
       key: 'fullName',
       render: (_: unknown, record: CustomerItem) => (
         <div className="flex items-center space-x-2.5">
-          <div className="w-8 h-8 rounded-lg bg-sushi-surface border border-sushi-border flex items-center justify-center text-sushi-gold shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-admin-surface border border-admin-border flex items-center justify-center text-admin-gold shrink-0">
             <User size={15} weight="duotone" />
           </div>
           <div className="min-w-0">
-            <div className="font-semibold text-sushi-text text-sm truncate">
+            <div className="font-semibold text-admin-text text-sm truncate">
               {record.fullName}
             </div>
             {record.lastLoginAt && (
-              <div className="text-3xs text-sushi-text-dim font-mono">
+              <div className="text-3xs text-admin-text-dim font-mono">
                 {t('customersPage.lastLoginLabel')}:{' '}
                 {new Date(record.lastLoginAt).toLocaleDateString('vi-VN')}
               </div>
@@ -131,7 +131,7 @@ export function CustomerManagementView() {
       dataIndex: 'email',
       key: 'email',
       render: (email: string) => (
-        <span className="text-xs text-sushi-text font-mono">{email}</span>
+        <span className="text-xs text-admin-text font-mono">{email}</span>
       ),
     },
     {
@@ -141,9 +141,9 @@ export function CustomerManagementView() {
       width: 150,
       render: (phone: string | null | undefined) =>
         phone ? (
-          <span className="text-xs text-sushi-text font-mono">{phone}</span>
+          <span className="text-xs text-admin-text font-mono">{phone}</span>
         ) : (
-          <span className="text-xs text-sushi-text-dim italic">
+          <span className="text-xs text-admin-text-dim italic">
             {t('customersPage.noPhone')}
           </span>
         ),
@@ -154,7 +154,7 @@ export function CustomerManagementView() {
       key: 'isActive',
       width: 140,
       render: (isActive: boolean) => (
-        <SushiStatusBadge
+        <AdminStatusBadge
           variant={isActive ? 'success' : 'danger'}
           label={
             isActive
@@ -170,7 +170,7 @@ export function CustomerManagementView() {
       key: 'createdAt',
       width: 160,
       render: (dateStr: string) => (
-        <span className="text-2xs text-sushi-text-dim font-mono">
+        <span className="text-2xs text-admin-text-dim font-mono">
           {dateStr ? new Date(dateStr).toLocaleString('vi-VN') : '—'}
         </span>
       ),
@@ -186,7 +186,7 @@ export function CustomerManagementView() {
             size="small"
             icon={<Eye size={15} />}
             onClick={() => handleOpenDetail(record)}
-            className="text-sushi-gold hover:text-amber-300 text-xs font-medium"
+            className="text-admin-gold hover:text-amber-300 text-xs font-medium"
           >
             {t('customersPage.viewDetailBtn')}
           </Button>
@@ -219,16 +219,16 @@ export function CustomerManagementView() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('customersPage.title')}
         subtitle={t('customersPage.subtitle')}
       />
 
       {/* Filter Bar + Customers Table / Mobile Card List */}
-      <SushiDataPanel
+      <AdminDataPanel
         toolbar={
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
-            <SushiSearchInput
+            <AdminSearchInput
               placeholder={t('customersPage.searchPlaceholder')}
               value={search}
               onChange={(val) => {
@@ -258,23 +258,23 @@ export function CustomerManagementView() {
 
         {/* Mobile View (< md) */}
         <div className="p-3 md:hidden">
-          <SushiMobileCardList
+          <AdminMobileCardList
             items={customersList}
             pageSize={10}
             loading={isLoading}
             emptyState={
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Users size={22} />}
                 title={t('customersPage.emptyTitle')}
                 description={t('customersPage.emptyDesc')}
               />
             }
             renderItem={(item: CustomerItem) => (
-              <SushiCardItem key={item.id}>
+              <AdminCardItem key={item.id}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5 flex-wrap">
-                      <SushiStatusBadge
+                      <AdminStatusBadge
                         size="xs"
                         variant={item.isActive ? 'success' : 'danger'}
                         label={
@@ -284,13 +284,13 @@ export function CustomerManagementView() {
                         }
                       />
                     </div>
-                    <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
+                    <h4 className="text-sm font-semibold text-admin-text mt-1.5 truncate">
                       {item.fullName}
                     </h4>
-                    <p className="text-xs text-sushi-text-muted mt-0.5 font-mono truncate">
+                    <p className="text-xs text-admin-text-muted mt-0.5 font-mono truncate">
                       {item.email}
                     </p>
-                    <p className="text-2xs text-sushi-text-dim mt-0.5 font-mono">
+                    <p className="text-2xs text-admin-text-dim mt-0.5 font-mono">
                       📞 {item.phone || t('customersPage.noPhone')}
                     </p>
                   </div>
@@ -301,7 +301,7 @@ export function CustomerManagementView() {
                       size="small"
                       icon={<Eye size={15} />}
                       onClick={() => handleOpenDetail(item)}
-                      className="text-sushi-gold"
+                      className="text-admin-gold"
                     >
                       {t('customersPage.viewDetailBtn')}
                     </Button>
@@ -323,17 +323,17 @@ export function CustomerManagementView() {
                   </div>
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
-                  <span className="text-sushi-text-muted">
+                <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs">
+                  <span className="text-admin-text-muted">
                     {t('customersPage.registeredAtLabel')}:
                   </span>
-                  <span className="text-sushi-text-dim font-mono">
+                  <span className="text-admin-text-dim font-mono">
                     {item.createdAt
                       ? new Date(item.createdAt).toLocaleDateString('vi-VN')
                       : '—'}
                   </span>
                 </div>
-              </SushiCardItem>
+              </AdminCardItem>
             )}
           />
         </div>
@@ -348,7 +348,7 @@ export function CustomerManagementView() {
             scroll={{ x: 'max-content' }}
             locale={{
               emptyText: (
-                <SushiEmptyState
+                <AdminEmptyState
                   icon={<Users size={22} />}
                   title={t('customersPage.emptyTitle')}
                   description={t('customersPage.emptyDesc')}
@@ -364,7 +364,7 @@ export function CustomerManagementView() {
             }}
           />
         </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       <CustomerDetailDrawer
         open={detailModalOpen}

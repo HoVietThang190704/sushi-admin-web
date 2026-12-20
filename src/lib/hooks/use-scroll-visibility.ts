@@ -13,7 +13,7 @@ export interface UseScrollVisibilityOptions {
 }
 
 /**
- * Hook quản lý trạng thái ẩn/hiện đồng bộ theo hướng cuộn trang (dùng cho AdminBottomNav & SushiFloatingButton).
+ * Hook quản lý trạng thái ẩn/hiện đồng bộ theo hướng cuộn trang (dùng cho AdminBottomNav & AdminFloatingButton).
  * Tự động reset về hiển thị khi chuyển route.
  */
 export function useScrollVisibility({

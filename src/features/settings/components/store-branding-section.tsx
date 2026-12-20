@@ -9,8 +9,8 @@ import {
   Input,
   isRenderableImageUrl,
   ResponsiveModalDrawer,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { X } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
@@ -55,20 +55,20 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
 
   return (
     <>
-      <SushiSectionCard
+      <AdminSectionCard
         icon={<Globe size={18} />}
         title="Biểu Tượng Tab & Tiêu Đề Trang (Favicon & SEO)"
         description="Tùy chỉnh biểu tượng nhỏ trên tab trình duyệt (Favicon), tên tab hiển thị và mô tả khi chia sẻ liên kết Storefront."
         onRestoreDefault={onRestoreDefault}
         restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
       >
-        <SushiCmsItemRow
+        <AdminCmsItemRow
           badge="Tab Web"
           isEditing={isEditing}
           onClick={() => onChangeEditing(true)}
           editLabel="Tùy chỉnh"
           thumbnail={
-            <div className="relative size-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center bg-zinc-950">
+            <div className="relative size-8 rounded-md overflow-hidden border border-admin-gold/40 shrink-0 flex items-center justify-center bg-zinc-950">
               {hasCustomFavicon ? (
                 <Image
                   src={brandingConfig.faviconUrl}
@@ -84,13 +84,13 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
           }
           title={brandingConfig.siteTitle}
           titleBadges={
-            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+            <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-admin-gold/10 text-admin-gold border border-admin-gold/25 shrink-0">
               {hasCustomFavicon ? 'Favicon tùy chỉnh' : 'Icon mặc định (和)'}
             </span>
           }
           subtitle={brandingConfig.siteDescription}
         />
-      </SushiSectionCard>
+      </AdminSectionCard>
 
       {isEditing && (
         <ResponsiveModalDrawer
@@ -99,7 +99,7 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
           width={680}
           title={
             <div className="flex items-center gap-2">
-              <Globe size={18} className="text-sushi-gold shrink-0" />
+              <Globe size={18} className="text-admin-gold shrink-0" />
               <span>Biểu Tượng Tab Trình Duyệt &amp; Tiêu Đề Trang</span>
             </div>
           }
@@ -107,7 +107,7 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
           <div className="space-y-4">
             {/* Live Browser Tab Preview */}
             <div className="space-y-1.5">
-              <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold block">
+              <label className="text-2xs font-semibold uppercase tracking-wider text-admin-gold block">
                 Xem trước trên thanh Tab trình duyệt
               </label>
               <div className="rounded-xl border border-zinc-800 bg-zinc-950 pt-2.5 px-3">
@@ -135,7 +135,7 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
 
             <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-start">
               <div className="md:col-span-5">
-                <label className="text-2xs font-medium text-sushi-text-muted block mb-2">
+                <label className="text-2xs font-medium text-admin-text-muted block mb-2">
                   Ảnh Favicon vuông (PNG, SVG, ICO — khuyên dùng 128×128px)
                 </label>
                 <CdnImageUploadCard
@@ -159,7 +159,7 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
 
               <div className="md:col-span-7 space-y-3">
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Tiêu đề tab trình duyệt (Site Title)
                   </label>
                   <Input
@@ -167,12 +167,12 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
                     value={brandingConfig.siteTitle}
                     onChange={(e) => onFieldChange('siteTitle', e.target.value)}
                     placeholder="Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Mô tả trang (Meta Description — hiện khi chia sẻ link)
                   </label>
                   <Input.TextArea
@@ -183,7 +183,7 @@ export const StoreBrandingSection = React.memo(function StoreBrandingSection({
                       onFieldChange('siteDescription', e.target.value)
                     }
                     placeholder="Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
               </div>

@@ -3,11 +3,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   ResponsiveModalDrawer,
-  SushiModalFooter,
+  AdminModalFooter,
   Form,
   Input,
   InputNumber,
-  SushiCurrencyInput,
+  AdminCurrencyInput,
   Select,
   Radio,
 } from '@/components/ui';
@@ -189,8 +189,8 @@ function TransactionFormBody({
       )}
 
       {transactionType === 'OUT' && currentIngredient && (
-        <div className="mb-4 p-3 rounded-xl bg-sushi-surface/80 border border-sushi-border flex items-center justify-between text-xs font-mono">
-          <span className="text-sushi-text-muted">
+        <div className="mb-4 p-3 rounded-xl bg-admin-surface/80 border border-admin-border flex items-center justify-between text-xs font-mono">
+          <span className="text-admin-text-muted">
             {t('warehouseView.currentStockLabel')}
           </span>
           <span
@@ -225,7 +225,7 @@ function TransactionFormBody({
             label={t('dashboard.unitPrice')}
             rules={[createZodRule(schema, 'unitPrice')]}
           >
-            <SushiCurrencyInput step={1000} placeholder="0" />
+            <AdminCurrencyInput step={1000} placeholder="0" />
           </Form.Item>
         ) : (
           <Form.Item
@@ -289,7 +289,7 @@ export function CreateTransactionModal({
       destroyOnHidden
       width={520}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={

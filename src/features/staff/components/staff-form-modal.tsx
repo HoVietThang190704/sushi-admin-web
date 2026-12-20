@@ -6,7 +6,7 @@ import {
   Input,
   ResponsiveModalDrawer,
   Select,
-  SushiModalFooter,
+  AdminModalFooter,
 } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import type { StaffItem } from '@/features/staff';
@@ -73,7 +73,7 @@ function StaffFormBody({
         <Form.Item
           name="email"
           label={
-            <span className="text-xs font-semibold text-sushi-text">
+            <span className="text-xs font-semibold text-admin-text">
               {t('staffPage.formEmail')}
             </span>
           }
@@ -92,7 +92,7 @@ function StaffFormBody({
       <Form.Item
         name="fullName"
         label={
-          <span className="text-xs font-semibold text-sushi-text">
+          <span className="text-xs font-semibold text-admin-text">
             {t('staffPage.formFullName')}
           </span>
         }
@@ -109,7 +109,7 @@ function StaffFormBody({
       <Form.Item
         name="phone"
         label={
-          <span className="text-xs font-semibold text-sushi-text">
+          <span className="text-xs font-semibold text-admin-text">
             {t('staffPage.formPhone')}
           </span>
         }
@@ -124,7 +124,7 @@ function StaffFormBody({
         name="role"
         className={isSelectedRoleSuperAdmin ? 'mb-0' : undefined}
         label={
-          <span className="text-xs font-semibold text-sushi-text">
+          <span className="text-xs font-semibold text-admin-text">
             {t('staffPage.formRole')}
           </span>
         }
@@ -144,7 +144,7 @@ function StaffFormBody({
           name="branchId"
           className="mb-0"
           label={
-            <span className="text-xs font-semibold text-sushi-text">
+            <span className="text-xs font-semibold text-admin-text">
               {t('staffPage.formBranch')}
             </span>
           }
@@ -193,7 +193,7 @@ export function StaffFormModal({
           : t('staffPage.modalCreateTitle')
       }
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={

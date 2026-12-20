@@ -6,8 +6,8 @@ import {
   CdnImageUploadCard,
   Input,
   ResponsiveModalDrawer,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { Plus, SquaresFour } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
@@ -69,7 +69,7 @@ export const CuratedCategoriesSection = React.memo(
 
     return (
       <>
-        <SushiSectionCard
+        <AdminSectionCard
           icon={<SquaresFour size={18} />}
           title={t('storeSettingsPage.curatedCategoriesTitle')}
           description="Tùy chỉnh hình ảnh CDN, tên danh mục, chữ Nhật trang trí và từ khóa lọc chuyển tới trang Thực đơn."
@@ -89,14 +89,14 @@ export const CuratedCategoriesSection = React.memo(
         >
           <div className="space-y-2.5">
             {categories.map((cat, index) => (
-              <SushiCmsItemRow
+              <AdminCmsItemRow
                 key={cat.id}
                 badge={`Mục #${index + 1}`}
                 title={cat.title || 'Chưa đặt tên danh mục'}
                 titleBadges={
                   <>
                     {cat.japanese && (
-                      <span className="text-2xs text-sushi-gold/80 font-serif shrink-0">
+                      <span className="text-2xs text-admin-gold/80 font-serif shrink-0">
                         ({cat.japanese})
                       </span>
                     )}
@@ -176,7 +176,7 @@ export const CuratedCategoriesSection = React.memo(
               />
             ))}
           </div>
-        </SushiSectionCard>
+        </AdminSectionCard>
 
         {activeCat && (
           <ResponsiveModalDrawer
@@ -185,9 +185,9 @@ export const CuratedCategoriesSection = React.memo(
             width={760}
             title={
               <div className="flex items-center gap-2">
-                <SquaresFour size={18} className="text-sushi-gold shrink-0" />
+                <SquaresFour size={18} className="text-admin-gold shrink-0" />
                 <span>Chi Tiết Thực Đơn Đặc Sắc</span>
-                <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 ml-1">
+                <span className="px-2 py-0.5 rounded-md text-2xs font-bold bg-admin-gold/15 text-admin-gold border border-admin-gold/30 ml-1">
                   Mục #{activeIndex + 1}
                 </span>
               </div>
@@ -211,7 +211,7 @@ export const CuratedCategoriesSection = React.memo(
                 <div className="md:col-span-7 space-y-2.5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="space-y-1">
-                      <label className="text-2xs font-medium text-sushi-text-muted block">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
                         Tên danh mục nổi bật *
                       </label>
                       <Input
@@ -224,12 +224,12 @@ export const CuratedCategoriesSection = React.memo(
                           )
                         }
                         placeholder="VD: SASHIMI"
-                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-2xs font-medium text-sushi-text-muted block">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
                         Tên tiếng Nhật (trang trí)
                       </label>
                       <Input
@@ -242,13 +242,13 @@ export const CuratedCategoriesSection = React.memo(
                           )
                         }
                         placeholder="VD: 刺身"
-                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Mô tả ngắn gọn
                     </label>
                     <Input.TextArea
@@ -258,12 +258,12 @@ export const CuratedCategoriesSection = React.memo(
                         onCategoryChange(activeCat.id, 'desc', e.target.value)
                       }
                       placeholder="VD: Cá hồi Na Uy, cá ngừ đại dương và sò điệp tươi ngon..."
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Từ khóa lọc khi khách bấm vào (chuyển sang
                       /menu?category=...)
                     </label>
@@ -277,7 +277,7 @@ export const CuratedCategoriesSection = React.memo(
                         )
                       }
                       placeholder="VD: sashimi, nigiri, roll, cơm, uống..."
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text sm:max-w-xs"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text sm:max-w-xs"
                     />
                   </div>
                 </div>

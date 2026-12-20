@@ -6,8 +6,8 @@ import {
   CdnImageUploadCard,
   Input,
   ResponsiveModalDrawer,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { BookOpenText } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
@@ -92,7 +92,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
 
   return (
     <>
-      <SushiSectionCard
+      <AdminSectionCard
         icon={<BookOpenText size={18} />}
         title={t('storeSettingsPage.brandStoryTitle')}
         description={t('storeSettingsPage.brandStoryDesc')}
@@ -101,7 +101,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
       >
         <div className="space-y-2.5">
           {storyBlocks.map((block) => (
-            <SushiCmsItemRow
+            <AdminCmsItemRow
               key={block.key}
               badge={block.badge}
               title={block.title}
@@ -112,7 +112,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
             />
           ))}
         </div>
-      </SushiSectionCard>
+      </AdminSectionCard>
 
       {editingStoryBlock && (
         <ResponsiveModalDrawer
@@ -121,7 +121,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
           width={740}
           title={
             <div className="flex items-center gap-2">
-              <BookOpenText size={18} className="text-sushi-gold shrink-0" />
+              <BookOpenText size={18} className="text-admin-gold shrink-0" />
               <span>{BLOCK_TITLES[editingStoryBlock]}</span>
             </div>
           }
@@ -131,7 +131,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
               <div className="space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2 space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Nhãn huy hiệu trên thẻ đỏ
                     </label>
                     <Input
@@ -140,11 +140,11 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                         onFieldChange('cardBadge', e.target.value)
                       }
                       placeholder="VD: TRIẾT LÝ ẨM THỰC • 料理哲学"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Chữ Kanji chìm góc phải
                     </label>
                     <Input
@@ -153,37 +153,37 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                         onFieldChange('cardKanji', e.target.value)
                       }
                       placeholder="VD: 匠"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Tiêu đề chính trên thẻ đỏ
                   </label>
                   <Input
                     value={brandStory.cardTitle || ''}
                     onChange={(e) => onFieldChange('cardTitle', e.target.value)}
                     placeholder="VD: Hương vị chuẩn Nhật từ nguyên liệu tươi sống chọn lọc"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Câu trích dẫn (Quote in nghiêng)
                   </label>
                   <Input
                     value={brandStory.cardQuote || ''}
                     onChange={(e) => onFieldChange('cardQuote', e.target.value)}
                     placeholder="VD: “Trải nghiệm trọn vẹn chất lượng Nhật Bản cùng Hanbi Sushi.”"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Chữ ký thương hiệu dưới đáy thẻ
                   </label>
                   <Input
@@ -192,7 +192,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                       onFieldChange('cardSignature', e.target.value)
                     }
                     placeholder="VD: HANBI SUSHI • ARTISAN CRAFT"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
               </div>
@@ -201,7 +201,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
             {editingStoryBlock === 'story' && (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Nhãn đề mục nhỏ
                   </label>
                   <Input
@@ -210,12 +210,12 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                       onFieldChange('storyLabel', e.target.value)
                     }
                     placeholder="VD: CHUYỆN NGHỀ & TÂM HUYẾT"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Tiêu đề câu chuyện thương hiệu
                   </label>
                   <Input
@@ -224,12 +224,12 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                       onFieldChange('storyHeading', e.target.value)
                     }
                     placeholder="VD: Gìn giữ trọn vẹn tinh hoa ẩm thực truyền thống Nhật Bản"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Đoạn giới thiệu 1 (đoạn chính)
                   </label>
                   <Input.TextArea
@@ -238,12 +238,12 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                     onChange={(e) =>
                       onFieldChange('storyParagraph1', e.target.value)
                     }
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Đoạn giới thiệu 2 (đoạn bổ trợ)
                   </label>
                   <Input.TextArea
@@ -252,7 +252,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                     onChange={(e) =>
                       onFieldChange('storyParagraph2', e.target.value)
                     }
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
               </div>
@@ -266,15 +266,15 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                     className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2.5"
                   >
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-sushi-gold/15 text-sushi-gold text-2xs font-bold">
+                      <span className="inline-flex size-5 items-center justify-center rounded-full bg-admin-gold/15 text-admin-gold text-2xs font-bold">
                         {idx + 1}
                       </span>
-                      <span className="text-xs font-semibold text-sushi-text">
+                      <span className="text-xs font-semibold text-admin-text">
                         Giá trị cốt lõi #{idx + 1}
                       </span>
                     </div>
                     <div className="space-y-1">
-                      <label className="text-2xs text-sushi-text-muted block">
+                      <label className="text-2xs text-admin-text-muted block">
                         Tiêu đề
                       </label>
                       <Input
@@ -282,11 +282,11 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                         onChange={(e) =>
                           onPillarChange(idx, 'title', e.target.value)
                         }
-                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
+                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-admin-text"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-2xs text-sushi-text-muted block">
+                      <label className="text-2xs text-admin-text-muted block">
                         Mô tả chi tiết
                       </label>
                       <Input.TextArea
@@ -295,7 +295,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                         onChange={(e) =>
                           onPillarChange(idx, 'description', e.target.value)
                         }
-                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
+                        className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-admin-text"
                       />
                     </div>
                   </div>
@@ -315,7 +315,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                       key={idx}
                       className="p-3.5 rounded-xl bg-zinc-900/70 border border-zinc-800 space-y-2.5"
                     >
-                      <span className="text-xs font-semibold text-sushi-gold block">
+                      <span className="text-xs font-semibold text-admin-gold block">
                         Ảnh nghệ thuật #{idx + 1}
                       </span>
 
@@ -333,7 +333,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                       />
 
                       <div className="space-y-1">
-                        <label className="text-2xs text-sushi-text-muted block">
+                        <label className="text-2xs text-admin-text-muted block">
                           Chú thích hiển thị trên góc ảnh
                         </label>
                         <Input
@@ -342,7 +342,7 @@ export const BrandStorySection = React.memo(function BrandStorySection({
                             onTileChange(idx, 'caption', e.target.value)
                           }
                           placeholder="VD: Khay Maki Roll tổng hợp"
-                          className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text"
+                          className="rounded-lg bg-zinc-950 border-zinc-700 text-xs text-admin-text"
                         />
                       </div>
                     </div>

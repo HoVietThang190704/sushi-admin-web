@@ -5,20 +5,20 @@ import { App, Button, Input, InputNumber } from 'antd';
 import type { ButtonProps, InputNumberProps, InputProps } from 'antd';
 import { Check, Copy, MagnifyingGlass } from '@phosphor-icons/react';
 
-export interface SushiSearchInputProps extends Omit<InputProps, 'onChange'> {
+export interface AdminSearchInputProps extends Omit<InputProps, 'onChange'> {
   value: string;
   onChange: (value: string) => void;
 }
 
-export function SushiSearchInput({
+export function AdminSearchInput({
   value,
   onChange,
   className,
   ...rest
-}: SushiSearchInputProps) {
+}: AdminSearchInputProps) {
   return (
     <Input
-      prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim" />}
+      prefix={<MagnifyingGlass size={15} className="text-admin-text-dim" />}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       allowClear
@@ -28,13 +28,13 @@ export function SushiSearchInput({
   );
 }
 
-export type SushiCurrencyInputProps = InputNumberProps<number>;
+export type AdminCurrencyInputProps = InputNumberProps<number>;
 
-export function SushiCurrencyInput({
+export function AdminCurrencyInput({
   min = 0,
   className,
   ...rest
-}: SushiCurrencyInputProps) {
+}: AdminCurrencyInputProps) {
   return (
     <InputNumber<number>
       min={min}
@@ -52,7 +52,7 @@ export function SushiCurrencyInput({
   );
 }
 
-export interface SushiCopyButtonProps
+export interface AdminCopyButtonProps
   extends Omit<ButtonProps, 'onClick' | 'icon'> {
   text: string;
   label?: string;
@@ -61,7 +61,7 @@ export interface SushiCopyButtonProps
   iconSize?: number;
 }
 
-export function SushiCopyButton({
+export function AdminCopyButton({
   text,
   label,
   copiedLabel,
@@ -69,7 +69,7 @@ export function SushiCopyButton({
   iconSize = 14,
   size = 'small',
   ...rest
-}: SushiCopyButtonProps) {
+}: AdminCopyButtonProps) {
   const { message } = App.useApp();
   const [copied, setCopied] = useState(false);
 

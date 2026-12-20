@@ -103,7 +103,7 @@ export function AdminSidebar({
                   />
                 ) : undefined,
                 label: (
-                  <span className={`text-xs ${isChildActive ? 'font-medium text-white' : 'font-normal text-sushi-text-muted'}`}>
+                  <span className={`text-xs ${isChildActive ? 'font-medium text-white' : 'font-normal text-admin-text-muted'}`}>
                     {t(child.labelKey)}
                   </span>
                 ),
@@ -185,9 +185,9 @@ export function AdminSidebar({
   const renderSidebarContent = (isDrawer = false) => (
     <div className="flex flex-col h-full bg-[#101114]">
       {/* Brand Header */}
-      <div className="h-14 flex items-center px-4 border-b border-sushi-border shrink-0">
+      <div className="h-14 flex items-center px-4 border-b border-admin-border shrink-0">
         <div className="flex items-center gap-2.5 w-full overflow-hidden">
-          <div className="relative w-7 h-7 rounded-md overflow-hidden border border-sushi-border flex items-center justify-center shrink-0 bg-sushi-surface">
+          <div className="relative w-7 h-7 rounded-md overflow-hidden border border-admin-border flex items-center justify-center shrink-0 bg-admin-surface">
             <Image
               src="/logo.png"
               alt="Sushi Platform Logo"
@@ -200,10 +200,10 @@ export function AdminSidebar({
 
           {(!collapsed || isDrawer) && (
             <div className="flex items-baseline gap-2 min-w-0">
-              <span className="font-semibold text-sushi-text tracking-tight text-sm truncate">
+              <span className="font-semibold text-admin-text tracking-tight text-sm truncate">
                 Hanbi
               </span>
-              <span className="text-3xs text-sushi-text-dim font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-sushi-surface border border-sushi-border">
+              <span className="text-3xs text-admin-text-dim font-mono uppercase tracking-widest px-1.5 py-0.5 rounded bg-admin-surface border border-admin-border">
                 POS
               </span>
             </div>
@@ -212,7 +212,7 @@ export function AdminSidebar({
       </div>
 
       {/* Main Navigation */}
-      <div className="flex-1 py-3 overflow-y-auto overflow-x-hidden sushi-no-scrollbar">
+      <div className="flex-1 py-3 overflow-y-auto overflow-x-hidden admin-no-scrollbar">
         <Menu
           theme="dark"
           selectedKeys={[selectedKey]}
@@ -221,12 +221,12 @@ export function AdminSidebar({
           mode="inline"
           onClick={handleMenuClick}
           items={menuItems}
-          className="sushi-admin-menu"
+          className="admin-sidebar-menu"
         />
       </div>
 
       {/* Footer Status & Collapse */}
-      <div className="p-2.5 border-t border-sushi-border bg-[#0d0e11] shrink-0">
+      <div className="p-2.5 border-t border-admin-border bg-[#0d0e11] shrink-0">
         {isDrawer ? (
           <div className="flex items-center justify-between px-2 gap-2">
             <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ export function AdminSidebar({
                   isConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              <span className="text-2xs text-sushi-text-dim font-mono">
+              <span className="text-2xs text-admin-text-dim font-mono">
                 {isConnected ? 'SYNC · LIVE' : 'SYNC · OFFLINE'}
               </span>
             </div>
@@ -249,7 +249,7 @@ export function AdminSidebar({
                   isConnected ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
-              <span className="text-2xs text-sushi-text-dim font-mono">
+              <span className="text-2xs text-admin-text-dim font-mono">
                 {isConnected ? 'SYNC · LIVE' : 'SYNC · OFFLINE'}
               </span>
             </div>
@@ -258,7 +258,7 @@ export function AdminSidebar({
               <button
                 type="button"
                 onClick={() => onCollapse(true)}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-sushi-text-dim hover:text-white hover:bg-sushi-surface transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-md flex items-center justify-center text-admin-text-dim hover:text-white hover:bg-admin-surface transition-colors cursor-pointer"
                 aria-label={t('dashboard.collapseSidebar')}
               >
                 <CaretLeft size={14} weight="bold" />
@@ -271,7 +271,7 @@ export function AdminSidebar({
               <button
                 type="button"
                 onClick={() => onCollapse(false)}
-                className="w-7 h-7 rounded-md flex items-center justify-center text-sushi-text-dim hover:text-white hover:bg-sushi-surface transition-colors cursor-pointer"
+                className="w-7 h-7 rounded-md flex items-center justify-center text-admin-text-dim hover:text-white hover:bg-admin-surface transition-colors cursor-pointer"
                 aria-label={t('dashboard.expandSidebar')}
               >
                 <CaretRight size={14} weight="bold" />
@@ -292,7 +292,7 @@ export function AdminSidebar({
         trigger={null}
         width={236}
         collapsedWidth={68}
-        className={`hidden md:block border-r border-sushi-border select-none transition-all duration-200 z-20 ${className || ''}`}
+        className={`hidden md:block border-r border-admin-border select-none transition-all duration-200 z-20 ${className || ''}`}
         style={{
           background: '#101114',
           position: 'sticky',
@@ -311,7 +311,7 @@ export function AdminSidebar({
         closable={false}
         classNames={{
           wrapper: 'md:hidden',
-          section: 'sushi-mobile-drawer',
+          section: 'admin-mobile-drawer',
         }}
         styles={{
           body: { padding: 0, backgroundColor: '#101114' },

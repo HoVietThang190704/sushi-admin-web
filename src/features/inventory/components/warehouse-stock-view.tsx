@@ -7,9 +7,9 @@ import {
   Table,
   Button,
   ResponsiveModalDrawer,
-  SushiModalFooter,
-  SushiExportButton,
-  SushiStatusBadge,
+  AdminModalFooter,
+  AdminExportButton,
+  AdminStatusBadge,
   Form,
   InputNumber,
   Input,
@@ -18,9 +18,9 @@ import {
   Package,
   Gear,
   MagnifyingGlass,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminEmptyState,
 } from '@/components/ui';
 import { X } from '@phosphor-icons/react';
 import {
@@ -68,7 +68,7 @@ function AdjustWarehouseStockFormBody({
         <span className="text-xs text-zinc-400">
           {t('warehouseView.currentStockLabel')}
         </span>
-        <span className="text-sm font-bold font-mono text-sushi-gold">
+        <span className="text-sm font-bold font-mono text-admin-gold">
           {adjustingStock.currentStock.toLocaleString()}{' '}
           {adjustingStock.ingredient?.unit}
         </span>
@@ -279,8 +279,8 @@ export function WarehouseStockView() {
       key: 'ingredient',
       render: (_: unknown, record: WarehouseStock) => (
         <div>
-          <div className="font-semibold text-sushi-text">{record.ingredient?.name}</div>
-          <div className="text-xs text-sushi-text-muted font-mono">{record.ingredient?.code}</div>
+          <div className="font-semibold text-admin-text">{record.ingredient?.name}</div>
+          <div className="text-xs text-admin-text-muted font-mono">{record.ingredient?.code}</div>
         </div>
       ),
     },
@@ -297,8 +297,8 @@ export function WarehouseStockView() {
       key: 'currentStock',
       width: 160,
       render: (stock: number, record: WarehouseStock) => (
-        <div className="font-mono font-bold text-base text-sushi-text">
-          {stock.toLocaleString()} <span className="text-xs text-sushi-text-muted">{record.ingredient?.unit}</span>
+        <div className="font-mono font-bold text-base text-admin-text">
+          {stock.toLocaleString()} <span className="text-xs text-admin-text-muted">{record.ingredient?.unit}</span>
         </div>
       ),
     },
@@ -308,7 +308,7 @@ export function WarehouseStockView() {
       key: 'minStock',
       width: 150,
       render: (min: number, record: WarehouseStock) => (
-        <span className="text-xs text-sushi-text-muted font-mono">
+        <span className="text-xs text-admin-text-muted font-mono">
           {min} {record.ingredient?.unit}
         </span>
       ),
@@ -320,7 +320,7 @@ export function WarehouseStockView() {
       render: (_: unknown, record: WarehouseStock) => {
         if (record.status === 'OUT_OF_STOCK') {
           return (
-            <SushiStatusBadge
+            <AdminStatusBadge
               variant="danger"
               pulse
               label={t('dashboard.alertOut')}
@@ -329,14 +329,14 @@ export function WarehouseStockView() {
         }
         if (record.status === 'LOW_STOCK') {
           return (
-            <SushiStatusBadge
+            <AdminStatusBadge
               variant="warning"
               label={t('dashboard.alertLow')}
             />
           );
         }
         return (
-          <SushiStatusBadge
+          <AdminStatusBadge
             variant="success"
             label={t('dashboard.alertSafe')}
           />
@@ -352,7 +352,7 @@ export function WarehouseStockView() {
           type="text"
           size="small"
           onClick={() => handleOpenAdjust(record)}
-          className="text-sushi-gold hover:bg-sushi-gold/10 font-medium"
+          className="text-admin-gold hover:bg-admin-gold/10 font-medium"
         >
           {t('warehouseView.adjustBtn')}
         </Button>
@@ -363,11 +363,11 @@ export function WarehouseStockView() {
   return (
     <div className="space-y-4">
       {/* Bộ chọn kho (Responsive) */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-sushi-card/60 border border-sushi-border/80 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 sm:gap-3 bg-admin-card/60 border border-admin-border/80 p-3 sm:p-3.5 rounded-xl sm:rounded-2xl">
         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3">
           <div className="flex items-center gap-2">
-            <Package size={18} className="text-sushi-gold shrink-0" />
-            <span className="text-xs sm:text-sm font-semibold text-sushi-text">{t('warehouseView.selectWarehouse')}</span>
+            <Package size={18} className="text-admin-gold shrink-0" />
+            <span className="text-xs sm:text-sm font-semibold text-admin-text">{t('warehouseView.selectWarehouse')}</span>
           </div>
           <Select
             value={activeWarehouseId}
@@ -383,7 +383,7 @@ export function WarehouseStockView() {
             <Button
               size="small"
               icon={<Gear size={14} />}
-              className="rounded-lg h-9 px-3 text-xs text-sushi-gold border-sushi-gold/30 hover:bg-sushi-gold/10 font-medium w-full sm:w-auto"
+              className="rounded-lg h-9 px-3 text-xs text-admin-gold border-admin-gold/30 hover:bg-admin-gold/10 font-medium w-full sm:w-auto"
             >
               {t('warehousesPage.manageBtn')}
             </Button>
@@ -391,7 +391,7 @@ export function WarehouseStockView() {
         </div>
 
         {selectedWarehouse && (
-          <div className="text-3xs sm:text-xs text-sushi-text-muted">
+          <div className="text-3xs sm:text-xs text-admin-text-muted">
             <span>{t('warehouseView.address')}: <strong>{selectedWarehouse.address || 'Trung tâm'}</strong></span>
             <span className="mx-1.5">•</span>
             <span>{t('warehouseView.linkedBranches')}: <strong>{selectedWarehouse._count?.branches ?? 0}</strong></span>
@@ -400,14 +400,14 @@ export function WarehouseStockView() {
       </div>
 
       {/* Thanh tìm kiếm, lọc trạng thái & Xuất Excel cho Tồn kho chi nhánh */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-admin-border">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
           <div className="flex-1 sm:max-w-xs min-w-0">
             <Input
               prefix={
                 <MagnifyingGlass
                   size={15}
-                  className="text-sushi-text-dim mr-1 shrink-0"
+                  className="text-admin-text-dim mr-1 shrink-0"
                 />
               }
               placeholder={t('dashboard.searchIngredientPlaceholder')}
@@ -437,16 +437,16 @@ export function WarehouseStockView() {
             <button
               type="button"
               onClick={handleResetFilters}
-              className="text-2xs text-sushi-text-muted hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-sans"
+              className="text-2xs text-admin-text-muted hover:text-white hover:underline inline-flex items-center gap-1 cursor-pointer font-sans"
             >
               <X size={12} />
               <span>{t('dashboard.clearFilter')}</span>
             </button>
           )}
-          <span className="text-2xs font-mono text-sushi-text-dim">
+          <span className="text-2xs font-mono text-admin-text-dim">
             {filteredStocks.length}/{stocks.length} {t('common.itemsCount')}
           </span>
-          <SushiExportButton
+          <AdminExportButton
             size="sm"
             onClick={handleExportWarehouseExcel}
             disabled={filteredStocks.length === 0}
@@ -455,12 +455,12 @@ export function WarehouseStockView() {
       </div>
 
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={filteredStocks}
         pageSize={8}
         loading={stocksLoading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<Package size={24} />}
             title={t('warehouseView.emptyTitle')}
@@ -473,16 +473,16 @@ export function WarehouseStockView() {
               ? 'text-red-400 font-bold'
               : item.status === 'LOW_STOCK'
                 ? 'text-amber-400 font-bold'
-                : 'text-sushi-text font-bold';
+                : 'text-admin-text font-bold';
 
           return (
-            <SushiCardItem>
+            <AdminCardItem>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-sushi-text truncate">
+                  <h4 className="text-sm font-bold text-admin-text truncate">
                     {item.ingredient?.name}
                   </h4>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-sushi-text-dim font-mono mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-admin-text-dim font-mono mt-0.5">
                     <span className="truncate">{item.ingredient?.code}</span>
                     <span className="shrink-0">· Min: {item.minStock} {item.ingredient?.unit}</span>
                   </div>
@@ -491,20 +491,20 @@ export function WarehouseStockView() {
                 <Button
                   size="small"
                   onClick={() => handleOpenAdjust(item)}
-                  className="rounded-lg h-8 px-2.5 text-xs text-sushi-gold border-sushi-gold/30 hover:bg-sushi-gold/10 shrink-0 font-medium"
+                  className="rounded-lg h-8 px-2.5 text-xs text-admin-gold border-admin-gold/30 hover:bg-admin-gold/10 shrink-0 font-medium"
                 >
                   {t('warehouseView.adjustBtn')}
                 </Button>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
+              <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs">
                 <div className="flex items-baseline space-x-1 font-mono">
-                  <span className="text-sushi-text-dim text-3xs uppercase mr-0.5">{t('warehouseView.colStock')}:</span>
+                  <span className="text-admin-text-dim text-3xs uppercase mr-0.5">{t('warehouseView.colStock')}:</span>
                   <span className={`text-sm ${colorClass}`}>{item.currentStock.toLocaleString()}</span>
-                  <span className="text-sushi-text-dim">{item.ingredient?.unit}</span>
+                  <span className="text-admin-text-dim">{item.ingredient?.unit}</span>
                 </div>
 
-                <SushiStatusBadge
+                <AdminStatusBadge
                   size="xs"
                   variant={
                     item.status === 'OUT_OF_STOCK'
@@ -522,7 +522,7 @@ export function WarehouseStockView() {
                   }
                 />
               </div>
-            </SushiCardItem>
+            </AdminCardItem>
           );
         }}
       />
@@ -538,7 +538,7 @@ export function WarehouseStockView() {
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Package size={24} />}
                 title={t('warehouseView.emptyTitle')}
                 description={t('warehouseView.emptyDesc')}
@@ -551,15 +551,15 @@ export function WarehouseStockView() {
       {/* Modal / Bottom Sheet Điều chỉnh tồn kho */}
       <ResponsiveModalDrawer
         title={
-          <div className="flex items-center gap-2 text-sushi-text font-bold">
-            <Package size={20} className="text-sushi-gold" />
+          <div className="flex items-center gap-2 text-admin-text font-bold">
+            <Package size={20} className="text-admin-gold" />
             <span>{t('warehouseView.modalTitle')}: {adjustingStock?.ingredient?.name}</span>
           </div>
         }
         open={isAdjustModalOpen}
         onClose={() => setIsAdjustModalOpen(false)}
         footer={
-          <SushiModalFooter
+          <AdminModalFooter
             onCancel={() => setIsAdjustModalOpen(false)}
             submitHtmlType="submit"
             submitForm={ADJUST_STOCK_FORM_ID}

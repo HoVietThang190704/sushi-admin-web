@@ -8,8 +8,8 @@ import {
   ResponsiveModalDrawer,
   Row,
   Select,
-  SushiCurrencyInput,
-  SushiModalFooter,
+  AdminCurrencyInput,
+  AdminModalFooter,
   Switch,
   Truck,
 } from '@/components/ui';
@@ -93,7 +93,7 @@ function ShippingRuleFormBody({
       <Form.Item
         name="branchId"
         label={
-          <span className="text-xs font-semibold text-sushi-text">
+          <span className="text-xs font-semibold text-admin-text">
             {t('shippingPage.formBranchLabel')}
           </span>
         }
@@ -116,7 +116,7 @@ function ShippingRuleFormBody({
           <Form.Item
             name="ward"
             label={
-              <span className="text-xs font-semibold text-sushi-text">
+              <span className="text-xs font-semibold text-admin-text">
                 {t('shippingPage.formWardLabel')}
               </span>
             }
@@ -147,7 +147,7 @@ function ShippingRuleFormBody({
           <Form.Item
             name="district"
             label={
-              <span className="text-xs font-semibold text-sushi-text">
+              <span className="text-xs font-semibold text-admin-text">
                 {t('shippingPage.formDistrictLabel')}
               </span>
             }
@@ -169,13 +169,13 @@ function ShippingRuleFormBody({
       <Form.Item
         name="fee"
         label={
-          <span className="text-xs font-semibold text-sushi-text">
+          <span className="text-xs font-semibold text-admin-text">
             {t('shippingPage.formFeeLabel')}
           </span>
         }
         rules={[{ required: true, message: t('shippingPage.formFeeLabel') }]}
       >
-        <SushiCurrencyInput step={1000} />
+        <AdminCurrencyInput step={1000} />
       </Form.Item>
 
       <Row gutter={16} className="pt-1">
@@ -183,7 +183,7 @@ function ShippingRuleFormBody({
           <Form.Item
             name="isDefault"
             label={
-              <span className="text-xs font-semibold text-sushi-text">
+              <span className="text-xs font-semibold text-admin-text">
                 {t('shippingPage.formDefaultLabel')}
               </span>
             }
@@ -197,7 +197,7 @@ function ShippingRuleFormBody({
           <Form.Item
             name="isActive"
             label={
-              <span className="text-xs font-semibold text-sushi-text">
+              <span className="text-xs font-semibold text-admin-text">
                 {t('shippingPage.formActiveLabel')}
               </span>
             }
@@ -228,8 +228,8 @@ export function ShippingRuleFormModal({
     <ResponsiveModalDrawer
       open={open}
       title={
-        <div className="font-bold text-base text-sushi-text flex items-center gap-2">
-          <Truck size={20} className="text-sushi-gold" />
+        <div className="font-bold text-base text-admin-text flex items-center gap-2">
+          <Truck size={20} className="text-admin-gold" />
           <span>
             {editingRule
               ? t('shippingPage.modalEditTitle')
@@ -239,7 +239,7 @@ export function ShippingRuleFormModal({
       }
       onClose={onClose}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           submitHtmlType="submit"
           submitForm={SHIPPING_RULE_FORM_ID}
@@ -248,7 +248,7 @@ export function ShippingRuleFormModal({
           loading={isSubmitting}
         />
       }
-      className="[&_.ant-modal-content]:bg-sushi-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-sushi-border/80"
+      className="[&_.ant-modal-content]:bg-admin-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-admin-border/80"
     >
       {open && (
         <ShippingRuleFormBody

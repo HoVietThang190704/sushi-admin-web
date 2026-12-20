@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { SushiFilterDrawer, SushiFilterOptionCards } from '@/components/ui';
+import { AdminFilterDrawer, AdminFilterOptionCards } from '@/components/ui';
 import { WarningCircle } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 
@@ -47,7 +47,7 @@ export function IngredientFilterDrawer({
   };
 
   return (
-    <SushiFilterDrawer
+    <AdminFilterDrawer
       open={open}
       onClose={onClose}
       title={t('dashboard.filterIngredientsTitle')}
@@ -57,7 +57,7 @@ export function IngredientFilterDrawer({
       resetLabel={t('dashboard.clearFilter')}
       applyLabel={`${t('dashboard.applyFilter')} (${totalFilteredCount})`}
     >
-      <SushiFilterOptionCards
+      <AdminFilterOptionCards
         sectionLabel={t('common.status')}
         value={tempFilter}
         onChange={setTempFilter}
@@ -83,6 +83,6 @@ export function IngredientFilterDrawer({
           },
         ]}
       />
-    </SushiFilterDrawer>
+    </AdminFilterDrawer>
   );
 }

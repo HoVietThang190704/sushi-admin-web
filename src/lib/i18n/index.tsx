@@ -28,15 +28,15 @@ interface I18nContextType {
 
 const I18nContext = createContext<I18nContextType | undefined>(undefined);
 
-const STORAGE_KEY = 'sushi_admin_locale';
+const STORAGE_KEY = 'admin_locale';
 
 function subscribeLocale(callback: () => void) {
   if (typeof window === 'undefined') return () => {};
   window.addEventListener('storage', callback);
-  window.addEventListener('sushi-locale-change', callback);
+  window.addEventListener('admin-locale-change', callback);
   return () => {
     window.removeEventListener('storage', callback);
-    window.removeEventListener('sushi-locale-change', callback);
+    window.removeEventListener('admin-locale-change', callback);
   };
 }
 
@@ -60,7 +60,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   const setLocale = useCallback((newLocale: Locale) => {
     try {
       localStorage.setItem(STORAGE_KEY, newLocale);
-      window.dispatchEvent(new Event('sushi-locale-change'));
+      window.dispatchEvent(new Event('admin-locale-change'));
     } catch {
       // Ignore storage write errors
     }
@@ -124,14 +124,14 @@ export function LanguageSwitcher({
       style={style}
       className={`inline-flex items-center p-1 ${
         isPill
-          ? 'rounded-full bg-sushi-surface/90 border border-sushi-border/80 backdrop-blur-md shadow-lg'
-          : 'rounded-xl bg-sushi-surface/90 border border-sushi-border/80 shadow-sm'
+          ? 'rounded-full bg-admin-surface/90 border border-admin-border/80 backdrop-blur-md shadow-lg'
+          : 'rounded-xl bg-admin-surface/90 border border-admin-border/80 shadow-sm'
       } ${className || ''}`}
       role="group"
       aria-label="Language selector"
     >
       {!isPill && (
-        <Globe size={14} className="text-sushi-text-dim ml-1.5 mr-1 hidden sm:inline" />
+        <Globe size={14} className="text-admin-text-dim ml-1.5 mr-1 hidden sm:inline" />
       )}
       <button
         type="button"
@@ -140,8 +140,8 @@ export function LanguageSwitcher({
           isPill ? 'px-3 py-1 rounded-full' : 'px-2.5 py-1 rounded-lg'
         } text-xs font-semibold transition-all duration-200 cursor-pointer ${
           locale === 'vi'
-            ? 'bg-gradient-to-r from-sushi-primary to-sushi-primary-dark text-white shadow-sm'
-            : 'text-sushi-text-muted hover:text-white hover:bg-white/5'
+            ? 'bg-gradient-to-r from-admin-primary to-admin-primary-dark text-white shadow-sm'
+            : 'text-admin-text-muted hover:text-white hover:bg-white/5'
         }`}
         aria-pressed={locale === 'vi'}
         title="Tiếng Việt"
@@ -155,8 +155,8 @@ export function LanguageSwitcher({
           isPill ? 'px-3 py-1 rounded-full' : 'px-2.5 py-1 rounded-lg'
         } text-xs font-semibold transition-all duration-200 cursor-pointer ${
           locale === 'en'
-            ? 'bg-gradient-to-r from-sushi-primary to-sushi-primary-dark text-white shadow-sm'
-            : 'text-sushi-text-muted hover:text-white hover:bg-white/5'
+            ? 'bg-gradient-to-r from-admin-primary to-admin-primary-dark text-white shadow-sm'
+            : 'text-admin-text-muted hover:text-white hover:bg-white/5'
         }`}
         aria-pressed={locale === 'en'}
         title="English"

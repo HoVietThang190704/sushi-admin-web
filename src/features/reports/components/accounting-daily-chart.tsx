@@ -2,7 +2,7 @@
 
 import React from 'react';
 import dayjs from 'dayjs';
-import { SushiDataPanel, Tooltip } from '@/components/ui';
+import { AdminDataPanel, Tooltip } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import type { AnalyticsDailyPoint } from '../types';
@@ -22,19 +22,19 @@ export function AccountingDailyChart({
   if (daily.length === 0) return null;
 
   return (
-    <SushiDataPanel
+    <AdminDataPanel
       toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2"
       toolbar={
         <>
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-sushi-text font-mono">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-admin-text font-mono">
               {t('accountingPage.dailyChartTitle')}
             </h3>
           </div>
 
-          <div className="flex items-center gap-4 text-2xs font-mono text-sushi-text-muted">
+          <div className="flex items-center gap-4 text-2xs font-mono text-admin-text-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-xs bg-sushi-text inline-block" />
+              <span className="w-2 h-2 rounded-xs bg-admin-text inline-block" />
               <span>{t('accountingPage.colNetRevenue')}</span>
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -82,17 +82,17 @@ export function AccountingDailyChart({
                 }
               >
                 <div className="flex-1 min-w-[34px] flex flex-col items-center group cursor-pointer">
-                  <div className="w-full flex items-end justify-center gap-1 h-29 border-b border-sushi-border px-1 group-hover:bg-sushi-surface/60 transition-colors">
+                  <div className="w-full flex items-end justify-center gap-1 h-29 border-b border-admin-border px-1 group-hover:bg-admin-surface/60 transition-colors">
                     <div
                       style={{ height: `${revHeight}px` }}
-                      className="w-2.5 sm:w-3 rounded-t-xs bg-sushi-text group-hover:bg-white transition-all"
+                      className="w-2.5 sm:w-3 rounded-t-xs bg-admin-text group-hover:bg-white transition-all"
                     />
                     <div
                       style={{ height: `${cogsHeight}px` }}
                       className="w-2.5 sm:w-3 rounded-t-xs bg-zinc-600 group-hover:bg-zinc-500 transition-all"
                     />
                   </div>
-                  <span className="mt-2 text-3xs font-mono text-sushi-text-dim group-hover:text-sushi-text">
+                  <span className="mt-2 text-3xs font-mono text-admin-text-dim group-hover:text-admin-text">
                     {dayjs(d.date).format('DD/MM')}
                   </span>
                 </div>
@@ -101,6 +101,6 @@ export function AccountingDailyChart({
           })}
         </div>
       </div>
-    </SushiDataPanel>
+    </AdminDataPanel>
   );
 }

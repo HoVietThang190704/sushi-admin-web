@@ -1,7 +1,7 @@
 'use client';
 
 import { StoreSettingsView } from '@/features/settings';
-import { SushiPageHeader } from '@/components/ui';
+import { AdminPageHeader } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 
 export default function StoreSettingsPage() {
@@ -9,7 +9,7 @@ export default function StoreSettingsPage() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('storeSettingsPage.title')}
         subtitle={t('storeSettingsPage.subtitle')}
       />

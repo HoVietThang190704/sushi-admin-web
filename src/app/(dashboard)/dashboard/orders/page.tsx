@@ -2,11 +2,11 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  SushiPageHeader,
-  SushiDataPanel,
-  SushiDateRangeChip,
-  SushiFloatingButton,
-  SushiSaveBar,
+  AdminPageHeader,
+  AdminDataPanel,
+  AdminDateRangeChip,
+  AdminFloatingButton,
+  AdminSaveBar,
   Input,
   Tabs,
 } from '@/components/ui';
@@ -96,7 +96,7 @@ export default function OrdersPage() {
       )}
       <span>{label}</span>
       {count > 0 && (
-        <span className="px-1.5 py-0.2 rounded bg-sushi-surface border border-sushi-border text-3xs font-mono text-sushi-text-muted">
+        <span className="px-1.5 py-0.2 rounded bg-admin-surface border border-admin-border text-3xs font-mono text-admin-text-muted">
           {count}
         </span>
       )}
@@ -136,13 +136,13 @@ export default function OrdersPage() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('ordersPage.title')}
         subtitle={t('ordersPage.subtitle')}
       />
 
       {hasDateFilter && (
-        <SushiDateRangeChip
+        <AdminDateRangeChip
           label={t('ordersPage.filterDate')}
           startText={
             filterDateRange.startDate
@@ -162,7 +162,7 @@ export default function OrdersPage() {
         />
       )}
 
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="pt-3 pb-0 space-y-2.5"
         toolbar={
           <>
@@ -174,7 +174,7 @@ export default function OrdersPage() {
                     prefix={
                       <MagnifyingGlass
                         size={15}
-                        className="text-sushi-text-dim mr-1 shrink-0"
+                        className="text-admin-text-dim mr-1 shrink-0"
                       />
                     }
                     value={searchKeyword}
@@ -192,8 +192,8 @@ export default function OrdersPage() {
                     aria-label={t('ordersPage.filterDate')}
                     className={`relative h-9 w-9 sm:w-auto sm:px-3 rounded-lg border text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer ${
                       hasDateFilter
-                        ? 'border-sushi-primary/60 bg-sushi-primary/10 text-white'
-                        : 'border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover'
+                        ? 'border-admin-primary/60 bg-admin-primary/10 text-white'
+                        : 'border-admin-border bg-admin-surface text-admin-text-muted hover:text-white hover:bg-admin-card-hover'
                     }`}
                   >
                     <Funnel
@@ -205,7 +205,7 @@ export default function OrdersPage() {
                       {t('ordersPage.filterDate')}
                     </span>
                     {hasDateFilter && (
-                      <span className="w-1.5 h-1.5 rounded-full bg-sushi-primary absolute top-1.5 right-1.5 sm:static" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-admin-primary absolute top-1.5 right-1.5 sm:static" />
                     )}
                   </button>
 
@@ -215,7 +215,7 @@ export default function OrdersPage() {
                     disabled={isFetching}
                     title={t('ordersPage.refresh')}
                     aria-label={t('ordersPage.refresh')}
-                    className="h-9 w-9 sm:w-auto sm:px-3 rounded-lg border border-sushi-border bg-sushi-surface text-sushi-text-muted hover:text-white hover:bg-sushi-card-hover text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:opacity-60"
+                    className="h-9 w-9 sm:w-auto sm:px-3 rounded-lg border border-admin-border bg-admin-surface text-admin-text-muted hover:text-white hover:bg-admin-card-hover text-xs font-medium inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer disabled:opacity-60"
                   >
                     <ArrowsClockwise
                       size={15}
@@ -228,7 +228,7 @@ export default function OrdersPage() {
                 </div>
               </div>
 
-              <div className="text-2xs font-mono text-sushi-text-dim hidden sm:block">
+              <div className="text-2xs font-mono text-admin-text-dim hidden sm:block">
                 {searchKeyword.trim()
                   ? `${filteredOrders.length}/${orders.length}`
                   : totalOrders}{' '}
@@ -258,7 +258,7 @@ export default function OrdersPage() {
             onPageChange={setPage}
           />
         </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       <OrderDateFilterDrawer
         open={isFilterDrawerOpen}
@@ -275,12 +275,12 @@ export default function OrdersPage() {
         }}
       />
 
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={() => setIsCreateStaffOrderModalOpen(true)}
         ariaLabel={t('ordersPage.createOrderBtn')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={() => setIsCreateStaffOrderModalOpen(true)}

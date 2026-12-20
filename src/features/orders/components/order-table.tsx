@@ -6,10 +6,10 @@ import {
   Button,
   Space,
   App,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminEmptyState,
 } from '@/components/ui';
 import {
   Eye,
@@ -106,7 +106,7 @@ export function OrderTable({
       render: (code: string, record: Order) => (
         <div className="flex flex-col gap-1 items-start">
           <span
-            className="font-mono font-bold text-sushi-gold cursor-pointer hover:underline"
+            className="font-mono font-bold text-admin-gold cursor-pointer hover:underline"
             onClick={() => setSelectedOrder(record)}
           >
             {code}
@@ -128,10 +128,10 @@ export function OrderTable({
       key: 'customer',
       render: (_: unknown, record: Order) => (
         <div>
-          <div className="font-semibold text-sushi-text">
+          <div className="font-semibold text-admin-text">
             {record.customerName}
           </div>
-          <div className="text-xs text-sushi-text-muted font-mono">
+          <div className="text-xs text-admin-text-muted font-mono">
             {record.customerPhone}
           </div>
         </div>
@@ -142,7 +142,7 @@ export function OrderTable({
       key: 'itemsCount',
       align: 'center' as const,
       render: (_: unknown, record: Order) => (
-        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-sushi-text-muted">
+        <span className="text-xs font-mono font-medium px-2 py-0.5 rounded bg-admin-surface border border-admin-border text-admin-text-muted">
           {record.items?.reduce((sum, item) => sum + item.quantity, 0) ||
             record.items?.length ||
             0}{' '}
@@ -156,7 +156,7 @@ export function OrderTable({
       key: 'totalAmount',
       align: 'right' as const,
       render: (amount: number) => (
-        <span className="font-bold font-mono text-sushi-text">
+        <span className="font-bold font-mono text-admin-text">
           {formatCurrency(amount)}
         </span>
       ),
@@ -179,7 +179,7 @@ export function OrderTable({
             <OrderPaymentBadge status={paymentStatus} />
             <span
               className={`px-1.5 py-0.5 rounded text-3xs font-semibold border ${isTransfer
-                ? 'bg-sushi-gold/15 text-sushi-gold border-sushi-gold/30'
+                ? 'bg-admin-gold/15 text-admin-gold border-admin-gold/30'
                 : 'bg-zinc-800 text-zinc-400 border-zinc-700/60'
                 }`}
             >
@@ -194,7 +194,7 @@ export function OrderTable({
       dataIndex: 'createdAt',
       key: 'createdAt',
       render: (date: string) => (
-        <span className="text-xs font-mono text-sushi-text-muted">
+        <span className="text-xs font-mono text-admin-text-muted">
           {new Date(date).toLocaleTimeString('vi-VN', {
             hour: '2-digit',
             minute: '2-digit',
@@ -219,7 +219,7 @@ export function OrderTable({
             onCompletePrompt={setCompletingOrder}
           />
 
-          <SushiCardActions
+          <AdminCardActions
             size="md"
             showTooltip
             onView={() => setSelectedOrder(record)}
@@ -233,12 +233,12 @@ export function OrderTable({
   return (
     <>
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={orders}
         pageSize={10}
         loading={isLoading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<Receipt size={26} />}
             title={t('ordersPage.emptyOrders')}
@@ -252,13 +252,13 @@ export function OrderTable({
             0;
 
           return (
-            <SushiCardItem className="cursor-pointer hover:border-sushi-gold/50 transition-all active:scale-[0.99] border-sushi-border/90">
+            <AdminCardItem className="cursor-pointer hover:border-admin-gold/50 transition-all active:scale-[0.99] border-admin-border/90">
               <div onClick={() => setSelectedOrder(order)} className="space-y-2.5">
                 {/* Hàng 1: Mã đơn, Nguồn & Trạng thái đơn hàng */}
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <Receipt size={15} className="text-sushi-gold shrink-0" />
-                    <span className="font-mono font-bold text-sushi-gold text-sm truncate">
+                    <Receipt size={15} className="text-admin-gold shrink-0" />
+                    <span className="font-mono font-bold text-admin-gold text-sm truncate">
                       {order.code || 'ORD'}
                     </span>
                     {order.source === 'STAFF' ? (
@@ -279,17 +279,17 @@ export function OrderTable({
                 {/* Hàng 2: Tên khách hàng & Số điện thoại */}
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <div className="flex items-center gap-1.5 min-w-0">
-                    <User size={15} className="text-sushi-text-muted shrink-0" />
-                    <span className="font-semibold text-sushi-text truncate">
+                    <User size={15} className="text-admin-text-muted shrink-0" />
+                    <span className="font-semibold text-admin-text truncate">
                       {order.customerName}
                     </span>
                   </div>
-                  <div className="flex items-center gap-1 shrink-0 text-sushi-text-muted font-mono">
-                    <Phone size={14} className="text-sushi-text-muted shrink-0" />
+                  <div className="flex items-center gap-1 shrink-0 text-admin-text-muted font-mono">
+                    <Phone size={14} className="text-admin-text-muted shrink-0" />
                     <a
                       href={`tel:${order.customerPhone}`}
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sushi-gold hover:underline"
+                      className="text-admin-gold hover:underline"
                     >
                       {order.customerPhone}
                     </a>
@@ -297,16 +297,16 @@ export function OrderTable({
                 </div>
 
                 {/* Hàng 3: Chi tiết món, Hình thức & Trạng thái thanh toán, Tổng tiền */}
-                <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-sushi-border/40">
+                <div className="flex items-center justify-between gap-2 text-xs pt-1.5 border-t border-admin-border/40">
                   <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                    <div className="flex items-center gap-1 text-sushi-text-muted shrink-0 mr-0.5">
+                    <div className="flex items-center gap-1 text-admin-text-muted shrink-0 mr-0.5">
                       <Package size={15} className="shrink-0" />
-                      <span className="font-medium text-sushi-text">
+                      <span className="font-medium text-admin-text">
                         {itemsCount} {t('common.itemsCount')}
                       </span>
                     </div>
                     {isBankTransferPayment(order.paymentMethod) ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-sushi-gold/15 text-sushi-gold border border-sushi-gold/30 shrink-0 leading-normal">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-admin-gold/15 text-admin-gold border border-admin-gold/30 shrink-0 leading-normal">
                         <QrCode size={12} className="shrink-0" />
                         <span>QR</span>
                       </span>
@@ -318,14 +318,14 @@ export function OrderTable({
                     <OrderPaymentBadge status={order.paymentStatus} />
                   </div>
                   <div className="text-right shrink-0">
-                    <span className="font-bold text-sm text-sushi-text font-mono">
+                    <span className="font-bold text-sm text-admin-text font-mono">
                       {formatCurrency(order.totalAmount)}
                     </span>
                   </div>
                 </div>
 
                 {/* Hàng 4: Thời gian tạo đơn */}
-                <div className="flex items-center gap-1.5 text-xs font-mono text-sushi-text-muted">
+                <div className="flex items-center gap-1.5 text-xs font-mono text-admin-text-muted">
                   <Clock size={15} className="shrink-0" />
                   <span>
                     {new Date(order.createdAt).toLocaleTimeString('vi-VN', {
@@ -338,7 +338,7 @@ export function OrderTable({
               </div>
 
               {/* Hàng 5: Nút thao tác nhanh */}
-              <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between gap-2">
+              <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between gap-2">
                 <Button
                   size="small"
                   icon={<Eye size={15} />}
@@ -364,7 +364,7 @@ export function OrderTable({
                   />
                 </div>
               </div>
-            </SushiCardItem>
+            </AdminCardItem>
           );
         }}
       />
@@ -383,7 +383,7 @@ export function OrderTable({
           })}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Receipt size={26} />}
                 title={t('ordersPage.emptyOrders')}
                 description={t('ordersPage.emptyOrdersDesc')}

@@ -3,9 +3,9 @@
 import React, { useEffect, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import { FloppyDisk } from '@phosphor-icons/react';
-import { SushiButton } from './index';
+import { AdminButton } from './index';
 
-export interface SushiSaveBarProps {
+export interface AdminSaveBarProps {
   /** Hàm gọi khi bấm nút chính hoặc nhấn Ctrl+S / Cmd+S (khi enableShortcut = true) */
   onSave: () => void;
   /** Nhãn nút chính */
@@ -20,7 +20,7 @@ export interface SushiSaveBarProps {
   extra?: React.ReactNode;
   /** Bật phím tắt Ctrl+S / Cmd+S để lưu nhanh (mặc định: true) */
   enableShortcut?: boolean;
-  /** Chỉ hiển thị thanh nổi trên Desktop (dùng cho các trang đã có SushiFloatingButton trên Mobile) */
+  /** Chỉ hiển thị thanh nổi trên Desktop (dùng cho các trang đã có AdminFloatingButton trên Mobile) */
   desktopOnly?: boolean;
 }
 
@@ -32,7 +32,7 @@ const emptySubscribe = () => () => {};
  *   container overflow và không chiếm chiều cao màn hình.
  * - Trên Mobile (< md): hiển thị nút full-width cuối form (trừ khi bật `desktopOnly`).
  */
-export function SushiSaveBar({
+export function AdminSaveBar({
   onSave,
   saveLabel,
   loading = false,
@@ -41,7 +41,7 @@ export function SushiSaveBar({
   extra,
   enableShortcut = true,
   desktopOnly = false,
-}: SushiSaveBarProps) {
+}: AdminSaveBarProps) {
   const isMounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -69,10 +69,10 @@ export function SushiSaveBar({
   const desktopBar =
     isMounted && typeof document !== 'undefined'
       ? createPortal(
-          <div className="hidden md:flex fixed bottom-5 right-6 z-40 items-center gap-2.5 p-2 rounded-2xl bg-[#141519]/92 backdrop-blur-xl border border-sushi-border/90 shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
+          <div className="hidden md:flex fixed bottom-5 right-6 z-40 items-center gap-2.5 p-2 rounded-2xl bg-[#141519]/92 backdrop-blur-xl border border-admin-border/90 shadow-[0_12px_36px_rgba(0,0,0,0.55)]">
             {extra}
 
-            <SushiButton
+            <AdminButton
               type="primary"
               htmlType="button"
               size="middle"
@@ -83,7 +83,7 @@ export function SushiSaveBar({
               className="h-9 px-4 rounded-xl text-xs sm:text-sm flex items-center justify-center gap-2"
             >
               {saveLabel}
-            </SushiButton>
+            </AdminButton>
           </div>,
           document.body,
         )
@@ -99,7 +99,7 @@ export function SushiSaveBar({
 
       {/* Mobile inline Save button */}
       <div className="md:hidden pt-3">
-        <SushiButton
+        <AdminButton
           type="primary"
           htmlType="submit"
           size="large"
@@ -109,7 +109,7 @@ export function SushiSaveBar({
           className="w-full h-12 rounded-xl text-sm flex items-center justify-center gap-2"
         >
           {saveLabel}
-        </SushiButton>
+        </AdminButton>
       </div>
     </>
   );

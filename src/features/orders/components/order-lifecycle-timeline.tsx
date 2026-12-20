@@ -21,12 +21,12 @@ export function OrderLifecycleTimeline({
   if (!histories || histories.length === 0) return null;
 
   return (
-    <div className="rounded-xl border border-sushi-border/70 bg-sushi-surface/30 overflow-hidden">
+    <div className="rounded-xl border border-admin-border/70 bg-admin-surface/30 overflow-hidden">
       {collapsible ? (
         <button
           type="button"
           onClick={() => setIsExpanded(!isExpanded)}
-          className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-sushi-text-muted hover:text-sushi-text transition-colors cursor-pointer"
+          className="w-full px-3.5 py-2.5 flex items-center justify-between text-xs font-semibold text-admin-text-muted hover:text-admin-text transition-colors cursor-pointer"
         >
           <span className="uppercase tracking-wider">
             {t('ordersPage.lifecycleTitle')} ({histories.length})
@@ -37,37 +37,37 @@ export function OrderLifecycleTimeline({
           />
         </button>
       ) : (
-        <div className="px-3.5 pt-3 pb-2 text-xs font-bold uppercase tracking-wider text-sushi-text-muted">
+        <div className="px-3.5 pt-3 pb-2 text-xs font-bold uppercase tracking-wider text-admin-text-muted">
           {t('ordersPage.lifecycleTitle')} ({histories.length})
         </div>
       )}
 
       {isExpanded && (
-        <div className="px-3.5 pb-3 pt-1 border-t border-sushi-border/40 space-y-1.5 text-xs">
+        <div className="px-3.5 pb-3 pt-1 border-t border-admin-border/40 space-y-1.5 text-xs">
           {histories.map((h) => (
             <div
               key={h.id}
-              className="flex items-center justify-between text-xs py-1 border-b border-sushi-border/30 last:border-b-0"
+              className="flex items-center justify-between text-xs py-1 border-b border-admin-border/30 last:border-b-0"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-1.5 h-1.5 rounded-full bg-sushi-gold shrink-0" />
-                <span className="font-mono text-sushi-text-muted text-2xs shrink-0">
+                <div className="w-1.5 h-1.5 rounded-full bg-admin-gold shrink-0" />
+                <span className="font-mono text-admin-text-muted text-2xs shrink-0">
                   {new Date(h.createdAt).toLocaleTimeString(locale === 'vi' ? 'vi-VN' : 'en-US', {
                     hour: '2-digit',
                     minute: '2-digit',
                     second: '2-digit',
                   })}
                 </span>
-                <span className="font-medium text-sushi-text truncate">
+                <span className="font-medium text-admin-text truncate">
                   {h.fromStatus ? (
                     <>
                       <span>{getOrderStatusLabel(h.fromStatus, t)}</span>
-                      <span className="text-sushi-text-muted mx-1">→</span>
+                      <span className="text-admin-text-muted mx-1">→</span>
                     </>
                   ) : (
-                    <span className="text-sushi-text-muted mr-1">{t('ordersPage.initializedLabel')}:</span>
+                    <span className="text-admin-text-muted mr-1">{t('ordersPage.initializedLabel')}:</span>
                   )}
-                  <span className="text-sushi-gold font-semibold">
+                  <span className="text-admin-gold font-semibold">
                     {getOrderStatusLabel(h.toStatus, t)}
                   </span>
                 </span>
@@ -77,7 +77,7 @@ export function OrderLifecycleTimeline({
                   </span>
                 )}
               </div>
-              <span className="text-sushi-text-muted text-2xs shrink-0 ml-2">
+              <span className="text-admin-text-muted text-2xs shrink-0 ml-2">
                 {t('ordersPage.byActor')} {formatOrderActor(h.changedBy, t)}
               </span>
             </div>

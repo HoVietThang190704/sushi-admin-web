@@ -5,8 +5,8 @@ import {
   Form,
   Input,
   Switch,
-  SushiSaveBar,
-  SushiSectionCard,
+  AdminSaveBar,
+  AdminSectionCard,
   CdnImageUploadCard,
   App,
   QrCode,
@@ -108,7 +108,7 @@ export function PaymentSettingsView() {
         <div className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5">
           {/* Khối Ảnh mã QR: Trên Mobile hiển thị ĐẦU TIÊN (order-1), Trên Desktop hiển thị CỘT PHẢI */}
           <div className="order-1 md:order-2 md:col-span-5 space-y-4">
-            <SushiSectionCard
+            <AdminSectionCard
               icon={<QrCode size={18} />}
               title={t('paymentSettingsPage.qrSectionTitle')}
               className="space-y-3.5"
@@ -140,20 +140,20 @@ export function PaymentSettingsView() {
                 removeLabel={t('paymentSettingsPage.removeQrBtn')}
               />
 
-              <p className="text-2xs text-sushi-text-dim leading-relaxed">
+              <p className="text-2xs text-admin-text-dim leading-relaxed">
                 {t('paymentSettingsPage.qrTip')}
               </p>
-            </SushiSectionCard>
+            </AdminSectionCard>
           </div>
 
           {/* Khối Thông tin ngân hàng */}
           <div className="order-2 md:order-1 md:col-span-7 space-y-4">
-            <SushiSectionCard
+            <AdminSectionCard
               icon={<Bank size={18} />}
               title={t('paymentSettingsPage.bankSectionTitle')}
               headerRight={
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-2xs text-sushi-text-muted hidden sm:inline">
+                  <span className="text-2xs text-admin-text-muted hidden sm:inline">
                     {t('paymentSettingsPage.enableTransferLabel')}
                   </span>
                   <Form.Item name="isActive" valuePropName="checked" noStyle>
@@ -168,7 +168,7 @@ export function PaymentSettingsView() {
               <Form.Item
                 name="bankName"
                 label={
-                  <span className="text-xs font-medium text-sushi-text-muted">
+                  <span className="text-xs font-medium text-admin-text-muted">
                     {t('paymentSettingsPage.bankNameLabel')}
                   </span>
                 }
@@ -184,7 +184,7 @@ export function PaymentSettingsView() {
                 <Form.Item
                   name="accountNumber"
                   label={
-                    <span className="text-xs font-medium text-sushi-text-muted">
+                    <span className="text-xs font-medium text-admin-text-muted">
                       {t('paymentSettingsPage.accountNumberLabel')}
                     </span>
                   }
@@ -199,7 +199,7 @@ export function PaymentSettingsView() {
                 <Form.Item
                   name="accountHolder"
                   label={
-                    <span className="text-xs font-medium text-sushi-text-muted">
+                    <span className="text-xs font-medium text-admin-text-muted">
                       {t('paymentSettingsPage.accountHolderLabel')}
                     </span>
                   }
@@ -216,10 +216,10 @@ export function PaymentSettingsView() {
                 name="transferSyntax"
                 label={
                   <div className="flex items-center justify-between w-full">
-                    <span className="text-xs font-medium text-sushi-text-muted">
+                    <span className="text-xs font-medium text-admin-text-muted">
                       {t('paymentSettingsPage.transferSyntaxLabel')}
                     </span>
-                    <span className="text-2xs text-sushi-gold">
+                    <span className="text-2xs text-admin-gold">
                       {t('paymentSettingsPage.transferSyntaxHint')}
                     </span>
                   </div>
@@ -236,7 +236,7 @@ export function PaymentSettingsView() {
                 name="note"
                 className="mb-0"
                 label={
-                  <span className="text-xs font-medium text-sushi-text-muted">
+                  <span className="text-xs font-medium text-admin-text-muted">
                     {t('paymentSettingsPage.noteLabel')}
                   </span>
                 }
@@ -247,12 +247,12 @@ export function PaymentSettingsView() {
                   className="rounded-xl"
                 />
               </Form.Item>
-            </SushiSectionCard>
+            </AdminSectionCard>
           </div>
         </div>
 
         {/* Thanh Save Bar nổi trên Desktop (kèm Ctrl+S) & nút Lưu trên Mobile */}
-        <SushiSaveBar
+        <AdminSaveBar
           onSave={() => form.submit()}
           saveLabel={t('paymentSettingsPage.saveBtn')}
           loading={updateMutation.isPending}

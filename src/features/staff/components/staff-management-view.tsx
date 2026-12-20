@@ -2,9 +2,9 @@
 
 import React, { useState, useMemo, useCallback } from 'react';
 import {
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiPageHeader,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminPageHeader,
   App,
   Plus,
 } from '@/components/ui';
@@ -225,7 +225,7 @@ export function StaffManagementView() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('staffPage.title')}
         subtitle={t('staffPage.subtitle')}
       />
@@ -266,13 +266,13 @@ export function StaffManagementView() {
         onToggleStatus={handleToggleStatus}
       />
 
-      <SushiFloatingButton
+      <AdminFloatingButton
         icon={<Plus size={22} weight="bold" />}
         onClick={handleOpenCreate}
         aria-label={t('staffPage.addStaffBtn')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}

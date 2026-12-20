@@ -5,17 +5,17 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiPageHeader,
-  SushiMetricGrid,
-  SushiDataPanel,
-  SushiModalFooter,
-  SushiStatusBadge,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiEmptyState,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminPageHeader,
+  AdminMetricGrid,
+  AdminDataPanel,
+  AdminModalFooter,
+  AdminStatusBadge,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminEmptyState,
   ResponsiveModalDrawer,
   Form,
   Input,
@@ -218,7 +218,7 @@ export function WarehouseManagementView() {
       key: 'code',
       width: 150,
       render: (code: string) => (
-        <span className="px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border font-mono font-semibold text-xs text-sushi-text">
+        <span className="px-2 py-0.5 rounded bg-admin-surface border border-admin-border font-mono font-semibold text-xs text-admin-text">
           {code}
         </span>
       ),
@@ -229,8 +229,8 @@ export function WarehouseManagementView() {
       key: 'name',
       render: (name: string, record: Warehouse) => (
         <div>
-          <div className="font-semibold text-sushi-text text-sm">{name}</div>
-          <div className="text-xs text-sushi-text-dim flex items-center gap-1 mt-0.5">
+          <div className="font-semibold text-admin-text text-sm">{name}</div>
+          <div className="text-xs text-admin-text-dim flex items-center gap-1 mt-0.5">
             <MapPin size={12} className="shrink-0" />
             <span>{record.address || t('warehousesPage.noAddress')}</span>
           </div>
@@ -246,7 +246,7 @@ export function WarehouseManagementView() {
         const count = record._count?.branches ?? list.length;
         if (count === 0) {
           return (
-            <span className="text-xs text-sushi-text-dim">
+            <span className="text-xs text-admin-text-dim">
               {t('warehousesPage.noLinkedBranches')}
             </span>
           );
@@ -257,13 +257,13 @@ export function WarehouseManagementView() {
               list.map((b) => (
                 <span
                   key={b.id}
-                  className="px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-2xs font-mono text-sushi-text-muted"
+                  className="px-2 py-0.5 rounded bg-admin-surface border border-admin-border text-2xs font-mono text-admin-text-muted"
                 >
                   {b.name} ({b.code})
                 </span>
               ))
             ) : (
-              <span className="px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-xs font-mono text-sushi-text-muted">
+              <span className="px-2 py-0.5 rounded bg-admin-surface border border-admin-border text-xs font-mono text-admin-text-muted">
                 {count} {t('warehousesPage.branchesUnit')}
               </span>
             )}
@@ -277,7 +277,7 @@ export function WarehouseManagementView() {
       width: 150,
       align: 'center' as const,
       render: (_: unknown, record: Warehouse) => (
-        <span className="font-mono font-medium text-xs text-sushi-text">
+        <span className="font-mono font-medium text-xs text-admin-text">
           {record._count?.stocks ?? 0} {t('warehousesPage.ingredientsUnit')}
         </span>
       ),
@@ -289,7 +289,7 @@ export function WarehouseManagementView() {
       width: 130,
       align: 'center' as const,
       render: (isActive: boolean) => (
-        <SushiStatusBadge
+        <AdminStatusBadge
           variant={isActive ? 'success' : 'neutral'}
           label={isActive ? t('common.active') : t('common.inactive')}
         />
@@ -301,7 +301,7 @@ export function WarehouseManagementView() {
       width: 110,
       align: 'right' as const,
       render: (_: unknown, record: Warehouse) => (
-        <SushiCardActions
+        <AdminCardActions
           size="md"
           showTooltip
           className="justify-end"
@@ -316,7 +316,7 @@ export function WarehouseManagementView() {
 
   return (
     <div className="space-y-4 pb-8">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('warehousesPage.title')}
         subtitle={t('warehousesPage.subtitle')}
         extra={
@@ -332,7 +332,7 @@ export function WarehouseManagementView() {
       />
 
       {/* Architectural Metric Ledger Grid */}
-      <SushiMetricGrid
+      <AdminMetricGrid
         items={[
           {
             key: 'total',
@@ -354,7 +354,7 @@ export function WarehouseManagementView() {
             subRight: (
               <Link
                 href="/dashboard/branches"
-                className="text-sushi-text-muted hover:text-white hover:underline"
+                className="text-admin-text-muted hover:text-white hover:underline"
               >
                 {t('warehousesPage.manageBranchesLink')} →
               </Link>
@@ -370,13 +370,13 @@ export function WarehouseManagementView() {
       />
 
       {/* Unified Panel: Search + List / Table */}
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         toolbar={
           <>
             <div className="w-full sm:w-80">
               <Input
-                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+                prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1" />}
                 placeholder={t('warehousesPage.searchPlaceholder')}
                 allowClear
                 value={search}
@@ -384,7 +384,7 @@ export function WarehouseManagementView() {
                 className="rounded-lg h-9 text-xs"
               />
             </div>
-            <div className="text-2xs font-mono text-sushi-text-dim">
+            <div className="text-2xs font-mono text-admin-text-dim">
               {filteredWarehouses.length}/{warehouses.length} {t('warehousesPage.warehousesUnit')}
             </div>
           </>
@@ -392,35 +392,35 @@ export function WarehouseManagementView() {
       >
 
         <div className="p-3 md:hidden">
-          <SushiMobileCardList
+          <AdminMobileCardList
             items={filteredWarehouses}
             pageSize={8}
             loading={isLoading}
             emptyState={
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<Database size={22} />}
                 title={t('warehousesPage.emptyTitle')}
                 description={t('warehousesPage.emptyDesc')}
               />
             }
             renderItem={(item) => (
-              <SushiCardItem>
+              <AdminCardItem>
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-1.5 py-0.5 rounded bg-sushi-surface border border-sushi-border font-mono font-semibold text-2xs text-sushi-text">
+                      <span className="px-1.5 py-0.5 rounded bg-admin-surface border border-admin-border font-mono font-semibold text-2xs text-admin-text">
                         {item.code}
                       </span>
-                      <SushiStatusBadge
+                      <AdminStatusBadge
                         size="xs"
                         variant={item.isActive ? 'success' : 'neutral'}
                         label={item.isActive ? t('common.active') : t('common.inactive')}
                       />
                     </div>
-                    <h4 className="text-sm font-semibold text-sushi-text mt-1.5 truncate">
+                    <h4 className="text-sm font-semibold text-admin-text mt-1.5 truncate">
                       {item.name}
                     </h4>
-                    <div className="text-xs text-sushi-text-dim flex items-center gap-1 mt-1">
+                    <div className="text-xs text-admin-text-dim flex items-center gap-1 mt-1">
                       <MapPin size={12} className="shrink-0" />
                       <span className="truncate">
                         {item.address || t('warehousesPage.noAddress')}
@@ -428,7 +428,7 @@ export function WarehouseManagementView() {
                     </div>
                   </div>
 
-                  <SushiCardActions
+                  <AdminCardActions
                     onEdit={() => handleOpenEdit(item)}
                     onDelete={() => handleDelete(item)}
                     editLabel={t('dashboard.edit')}
@@ -436,7 +436,7 @@ export function WarehouseManagementView() {
                   />
                 </div>
 
-                <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs font-mono text-sushi-text-dim">
+                <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs font-mono text-admin-text-dim">
                   <span className="flex items-center gap-1">
                     <Storefront size={13} />
                     <span>
@@ -444,11 +444,11 @@ export function WarehouseManagementView() {
                       {t('warehousesPage.branchesUnit')}
                     </span>
                   </span>
-                  <span className="text-sushi-text font-medium">
+                  <span className="text-admin-text font-medium">
                     {item._count?.stocks ?? 0} {t('warehousesPage.ingredientsUnit')}
                   </span>
                 </div>
-              </SushiCardItem>
+              </AdminCardItem>
             )}
           />
         </div>
@@ -463,7 +463,7 @@ export function WarehouseManagementView() {
             pagination={{ pageSize: 15, showSizeChanger: false }}
             locale={{
               emptyText: (
-                <SushiEmptyState
+                <AdminEmptyState
                   icon={<Database size={22} />}
                   title={t('warehousesPage.emptyTitle')}
                   description={t('warehousesPage.emptyDesc')}
@@ -472,14 +472,14 @@ export function WarehouseManagementView() {
             }}
           />
         </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('warehousesPage.addBtn')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}
@@ -499,7 +499,7 @@ export function WarehouseManagementView() {
           setEditingWarehouse(null);
         }}
         footer={
-          <SushiModalFooter
+          <AdminModalFooter
             onCancel={() => {
               setIsModalOpen(false);
               setEditingWarehouse(null);
