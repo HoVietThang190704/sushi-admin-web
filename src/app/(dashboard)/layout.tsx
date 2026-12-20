@@ -20,7 +20,7 @@ import {
   useDashboardSwipe,
 } from '@/components/layout';
 import { MandatoryChangePasswordModal } from '@/components/auth/mandatory-change-password-modal';
-import { NAV_ITEMS } from '@/config/navigation.config';
+import { NAV_ITEMS, getDefaultDashboardPath } from '@/config/navigation.config';
 
 const { Content } = Layout;
 const { Text } = Typography;
@@ -54,9 +54,14 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       let matchedRoles: readonly string[] | undefined;
 
       for (const item of NAV_ITEMS) {
-        if (item.path && (pathname === item.path || pathname.startsWith(`${item.path}/`))) {
-          matchedRoles = item.roles;
-          break;
+        if (item.path) {
+          const isMatch = item.exact
+            ? pathname === item.path
+            : pathname === item.path || pathname.startsWith(`${item.path}/`);
+          if (isMatch) {
+            matchedRoles = item.roles;
+            break;
+          }
         }
         if (item.children) {
           for (const child of item.children) {
@@ -70,7 +75,7 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
       }
 
       if (matchedRoles && matchedRoles.length > 0 && !matchedRoles.includes(userRole)) {
-        router.replace('/dashboard');
+        router.replace(getDefaultDashboardPath(userRole));
       }
     }
   }, [loading, isAuthenticated, user?.role, pathname, router]);

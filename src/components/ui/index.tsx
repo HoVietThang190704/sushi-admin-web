@@ -169,6 +169,10 @@ export {
   MapPin,
   QrCode,
   CreditCard,
+  Clock,
+  Coins,
+  NavigationArrow,
+  Phone,
 } from '@phosphor-icons/react';
 
 import React from 'react';

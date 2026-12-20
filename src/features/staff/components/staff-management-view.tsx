@@ -92,10 +92,16 @@ export function StaffManagementView() {
   // Danh sách các vai trò được phép gán
   const assignableRoles: UserRole[] = useMemo(() => {
     if (isSuperAdmin) {
-      return ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'];
+      return [
+        'SUPER_ADMIN',
+        'BRANCH_MANAGER',
+        'CASHIER',
+        'KITCHEN_STAFF',
+        'SHIPPER',
+      ];
     }
-    // BRANCH_MANAGER chỉ được tạo/quản lý CASHIER và KITCHEN_STAFF
-    return ['CASHIER', 'KITCHEN_STAFF'];
+    // BRANCH_MANAGER chỉ được tạo/quản lý CASHIER, KITCHEN_STAFF và SHIPPER
+    return ['CASHIER', 'KITCHEN_STAFF', 'SHIPPER'];
   }, [isSuperAdmin]);
 
   const handleOpenCreate = () => {
