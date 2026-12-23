@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { SushiFilterDrawer, Select } from '@/components/ui';
+import { AdminFilterDrawer, Select } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 
 export interface ProductFilterDrawerProps {
@@ -48,7 +48,7 @@ export function ProductFilterDrawer({
   };
 
   return (
-    <SushiFilterDrawer
+    <AdminFilterDrawer
       open={open}
       onClose={onClose}
       title={t('dashboard.filterProductsTitle')}
@@ -59,7 +59,7 @@ export function ProductFilterDrawer({
       applyLabel={`${t('dashboard.applyFilter')} (${totalFilteredCount})`}
     >
       <div className="space-y-2">
-        <label className="text-xs font-semibold uppercase tracking-wider text-sushi-text-muted block">
+        <label className="text-xs font-semibold uppercase tracking-wider text-admin-text-muted block">
           {t('dashboard.productCategoryLabel')}
         </label>
         <Select
@@ -74,6 +74,6 @@ export function ProductFilterDrawer({
           ]}
         />
       </div>
-    </SushiFilterDrawer>
+    </AdminFilterDrawer>
   );
 }

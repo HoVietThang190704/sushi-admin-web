@@ -3,11 +3,11 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import {
   ResponsiveModalDrawer,
-  SushiModalFooter,
+  AdminModalFooter,
   CdnImageUploadCard,
   Form,
   Input,
-  InputNumber,
+  AdminCurrencyInput,
   Select,
   Switch,
   message,
@@ -179,14 +179,9 @@ function ProductFormBody({
         label={t('dashboard.productPriceLabel')}
         rules={[createZodRule(schema, 'sellingPrice')]}
       >
-        <InputNumber<number>
-          style={{ width: '100%' }}
+        <AdminCurrencyInput
           min={1000}
           step={5000}
-          formatter={(value) =>
-            value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
-          }
-          parser={(value) => (value ? Number(value.replace(/,/g, '')) : 0)}
           placeholder="120,000"
         />
       </Form.Item>
@@ -201,7 +196,7 @@ function ProductFormBody({
         />
       </Form.Item>
       <div className="-mt-3 mb-4 space-y-1.5">
-        <span className="text-2xs text-sushi-text-dim block">
+        <span className="text-2xs text-admin-text-dim block">
           {t('dashboard.productAccompanimentsHint')}
         </span>
         <div className="flex flex-wrap gap-1.5">
@@ -224,7 +219,7 @@ function ProductFormBody({
               key={preset.label}
               type="button"
               onClick={() => form.setFieldValue('accompaniments', preset.value)}
-              className="px-2.5 py-1 rounded-lg text-2xs font-medium bg-sushi-surface hover:bg-sushi-card-hover text-sushi-text-muted hover:text-sushi-gold border border-sushi-border/80 transition-colors cursor-pointer"
+              className="px-2.5 py-1 rounded-lg text-2xs font-medium bg-admin-surface hover:bg-admin-card-hover text-admin-text-muted hover:text-admin-gold border border-admin-border/80 transition-colors cursor-pointer"
             >
               {preset.label}
             </button>
@@ -281,12 +276,12 @@ function ProductFormBody({
       </Form.Item>
 
       {isEditing && (
-        <div className="p-3 rounded-xl bg-sushi-surface/60 border border-sushi-border/80 flex items-center justify-between gap-3">
+        <div className="p-3 rounded-xl bg-admin-surface/60 border border-admin-border/80 flex items-center justify-between gap-3">
           <div>
-            <div className="text-xs font-semibold text-sushi-text">
+            <div className="text-xs font-semibold text-admin-text">
               {t('dashboard.productStatusLabel')}
             </div>
-            <div className="text-2xs text-sushi-text-dim mt-0.5">
+            <div className="text-2xs text-admin-text-dim mt-0.5">
               {t('common.active')} / {t('common.inactive')}
             </div>
           </div>
@@ -321,7 +316,7 @@ export function CreateProductModal({
       destroyOnHidden
       width={560}
       footer={
-        <SushiModalFooter
+        <AdminModalFooter
           onCancel={onClose}
           cancelText={t('common.cancel')}
           submitText={

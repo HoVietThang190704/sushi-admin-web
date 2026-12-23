@@ -10,3 +10,4 @@ export * from './components/order-date-filter-drawer';
 export * from './components/order-lifecycle-timeline';
 export * from './components/order-cancel-form';
 export * from './utils';
+export * from './utils/payment-method';

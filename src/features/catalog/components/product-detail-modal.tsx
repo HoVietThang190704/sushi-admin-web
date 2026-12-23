@@ -68,8 +68,8 @@ export function ProductDetailModal({
       destroyOnHidden
       width={600}
       title={
-        <div className="flex items-center gap-2 font-bold text-sushi-text text-sm sm:text-base">
-          <ForkKnife size={20} className="text-sushi-gold shrink-0" weight="fill" />
+        <div className="flex items-center gap-2 font-bold text-admin-text text-sm sm:text-base">
+          <ForkKnife size={20} className="text-admin-gold shrink-0" weight="fill" />
           <span className="truncate">{t('dashboard.productDetailTitle')}</span>
         </div>
       }
@@ -82,7 +82,7 @@ export function ProductDetailModal({
                 onClose();
                 onEdit(activeProduct);
               }}
-              className="rounded-xl h-11 sm:h-10 px-4 border-sushi-gold/40 text-sushi-gold hover:bg-sushi-gold/10 font-medium flex-1 sm:flex-none"
+              className="rounded-xl h-11 sm:h-10 px-4 border-admin-gold/40 text-admin-gold hover:bg-admin-gold/10 font-medium flex-1 sm:flex-none"
             >
               {t('dashboard.edit')}
             </Button>
@@ -99,8 +99,8 @@ export function ProductDetailModal({
     >
       <div className="space-y-4 py-1">
         {/* 1. Hero Card: Ảnh món ăn, Tên, Phân loại, Trạng thái & Giá bán */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-sushi-surface/60 border border-sushi-border/80 flex items-start gap-3.5">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-sushi-border bg-sushi-card flex items-center justify-center shrink-0 shadow-md">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-admin-surface/60 border border-admin-border/80 flex items-start gap-3.5">
+          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-admin-border bg-admin-card flex items-center justify-center shrink-0 shadow-md">
             {activeProduct.imageUrl ? (
               <Image
                 src={activeProduct.imageUrl}
@@ -111,16 +111,16 @@ export function ProductDetailModal({
                 unoptimized
               />
             ) : (
-              <ForkKnife size={32} className="text-sushi-text-dim" />
+              <ForkKnife size={32} className="text-admin-text-dim" />
             )}
           </div>
 
           <div className="min-w-0 flex-1 space-y-2">
             <div>
-              <h3 className="text-base sm:text-lg font-bold text-sushi-text leading-snug">
+              <h3 className="text-base sm:text-lg font-bold text-admin-text leading-snug">
                 {activeProduct.name}
               </h3>
-              <div className="text-xs text-sushi-text-muted mt-0.5">
+              <div className="text-xs text-admin-text-muted mt-0.5">
                 {activeProduct.category?.name || t('common.uncategorized')}
               </div>
             </div>
@@ -145,7 +145,7 @@ export function ProductDetailModal({
             </div>
 
             <div className="pt-0.5">
-              <span className="text-lg sm:text-xl font-extrabold text-sushi-gold font-mono">
+              <span className="text-lg sm:text-xl font-extrabold text-admin-gold font-mono">
                 {formatCurrency(activeProduct.sellingPrice)}
               </span>
             </div>
@@ -154,18 +154,18 @@ export function ProductDetailModal({
 
         {/* 2. Thông số định danh (Bento 2x2) */}
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="p-3 rounded-xl bg-sushi-surface/40 border border-sushi-border/70">
-            <div className="text-2xs text-sushi-text-dim uppercase font-mono">
+          <div className="p-3 rounded-xl bg-admin-surface/40 border border-admin-border/70">
+            <div className="text-2xs text-admin-text-dim uppercase font-mono">
               {t('dashboard.productSkuLabel')}
             </div>
             <div className="mt-1 flex items-center justify-between gap-1.5">
-              <span className="text-xs font-mono font-bold text-sushi-text truncate">
+              <span className="text-xs font-mono font-bold text-admin-text truncate">
                 {activeProduct.sku}
               </span>
               <button
                 type="button"
                 onClick={() => handleCopy(activeProduct.sku)}
-                className="text-sushi-text-muted hover:text-sushi-gold p-1 rounded cursor-pointer shrink-0 transition-colors"
+                className="text-admin-text-muted hover:text-admin-gold p-1 rounded cursor-pointer shrink-0 transition-colors"
                 aria-label="Copy SKU"
               >
                 <Copy size={13} />
@@ -173,31 +173,31 @@ export function ProductDetailModal({
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-sushi-surface/40 border border-sushi-border/70">
-            <div className="text-2xs text-sushi-text-dim uppercase font-mono">
+          <div className="p-3 rounded-xl bg-admin-surface/40 border border-admin-border/70">
+            <div className="text-2xs text-admin-text-dim uppercase font-mono">
               {t('dashboard.productBarcodeLabel')}
             </div>
-            <div className="mt-1 text-xs font-mono font-semibold text-sushi-text truncate">
+            <div className="mt-1 text-xs font-mono font-semibold text-admin-text truncate">
               {activeProduct.barcode || '—'}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-sushi-surface/40 border border-sushi-border/70">
-            <div className="text-2xs text-sushi-text-dim uppercase font-mono">
+          <div className="p-3 rounded-xl bg-admin-surface/40 border border-admin-border/70">
+            <div className="text-2xs text-admin-text-dim uppercase font-mono">
               {t('dashboard.productCreatedAtLabel')}
             </div>
-            <div className="mt-1 text-xs font-mono text-sushi-text-muted">
+            <div className="mt-1 text-xs font-mono text-admin-text-muted">
               {activeProduct.createdAt
                 ? new Date(activeProduct.createdAt).toLocaleDateString(dateLocale)
                 : '—'}
             </div>
           </div>
 
-          <div className="p-3 rounded-xl bg-sushi-surface/40 border border-sushi-border/70">
-            <div className="text-2xs text-sushi-text-dim uppercase font-mono">
+          <div className="p-3 rounded-xl bg-admin-surface/40 border border-admin-border/70">
+            <div className="text-2xs text-admin-text-dim uppercase font-mono">
               {t('dashboard.productUpdatedAtLabel')}
             </div>
-            <div className="mt-1 text-xs font-mono text-sushi-text-muted">
+            <div className="mt-1 text-xs font-mono text-admin-text-muted">
               {activeProduct.updatedAt
                 ? new Date(activeProduct.updatedAt).toLocaleDateString(dateLocale)
                 : '—'}
@@ -207,23 +207,23 @@ export function ProductDetailModal({
 
         {/* 2.5. Đồ ăn kèm & Mô tả món ăn (nếu có) */}
         {(activeProduct.accompaniments || activeProduct.description) && (
-          <div className="p-3.5 rounded-2xl bg-sushi-surface/40 border border-sushi-border/70 space-y-2 text-xs">
+          <div className="p-3.5 rounded-2xl bg-admin-surface/40 border border-admin-border/70 space-y-2 text-xs">
             {activeProduct.accompaniments && (
               <div>
-                <span className="text-2xs text-sushi-text-dim uppercase font-mono block">
+                <span className="text-2xs text-admin-text-dim uppercase font-mono block">
                   {t('dashboard.productAccompanimentsLabel')}
                 </span>
-                <span className="text-sushi-gold font-medium mt-0.5 block">
+                <span className="text-admin-gold font-medium mt-0.5 block">
                   {activeProduct.accompaniments}
                 </span>
               </div>
             )}
             {activeProduct.description && (
               <div>
-                <span className="text-2xs text-sushi-text-dim uppercase font-mono block">
+                <span className="text-2xs text-admin-text-dim uppercase font-mono block">
                   {t('dashboard.productDescriptionLabel')}
                 </span>
-                <span className="text-sushi-text-muted mt-0.5 block leading-relaxed">
+                <span className="text-admin-text-muted mt-0.5 block leading-relaxed">
                   {activeProduct.description}
                 </span>
               </div>
@@ -232,11 +232,11 @@ export function ProductDetailModal({
         )}
 
         {/* 3. Định mức nguyên liệu (Công thức BOM) */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-sushi-surface/40 border border-sushi-border/80 space-y-3">
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-admin-surface/40 border border-admin-border/80 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <CookingPot size={17} className="text-sushi-gold shrink-0" weight="fill" />
-              <span className="text-xs font-bold uppercase tracking-wider text-sushi-text">
+              <CookingPot size={17} className="text-admin-gold shrink-0" weight="fill" />
+              <span className="text-xs font-bold uppercase tracking-wider text-admin-text">
                 {t('dashboard.productRecipeBomTitle')}
               </span>
             </div>
@@ -265,24 +265,24 @@ export function ProductDetailModal({
             </div>
           ) : recipeItems.length > 0 ? (
             <div className="space-y-2.5">
-              <div className="divide-y divide-sushi-border/50 rounded-xl border border-sushi-border/60 bg-sushi-card/80 overflow-hidden">
+              <div className="divide-y divide-admin-border/50 rounded-xl border border-admin-border/60 bg-admin-card/80 overflow-hidden">
                 {recipeItems.map((item) => (
                   <div
                     key={item.id}
                     className="px-3 py-2.5 flex items-center justify-between gap-2 text-xs"
                   >
                     <div className="min-w-0">
-                      <div className="font-semibold text-sushi-text truncate">
+                      <div className="font-semibold text-admin-text truncate">
                         {item.ingredient?.name || item.ingredientId}
                       </div>
                       {item.ingredient?.code && (
-                        <div className="text-3xs text-sushi-text-dim font-mono">
+                        <div className="text-3xs text-admin-text-dim font-mono">
                           {item.ingredient.code}
                         </div>
                       )}
                     </div>
                     <div className="text-right shrink-0 font-mono">
-                      <span className="font-bold text-sushi-gold">
+                      <span className="font-bold text-admin-gold">
                         {Number(item.quantity)} {item.ingredient?.unit}
                       </span>
                     </div>
@@ -292,10 +292,10 @@ export function ProductDetailModal({
 
               {estimatedBomCost > 0 && (
                 <div className="flex items-center justify-between px-1 pt-1 text-xs">
-                  <span className="text-sushi-text-muted">
+                  <span className="text-admin-text-muted">
                     {t('dashboard.productEstCostLabel')}
                   </span>
-                  <span className="font-mono font-bold text-sushi-text">
+                  <span className="font-mono font-bold text-admin-text">
                     {formatCurrency(estimatedBomCost)}
                   </span>
                 </div>
@@ -311,7 +311,7 @@ export function ProductDetailModal({
               )}
             </div>
           ) : (
-            <div className="py-4 text-center text-xs text-sushi-text-dim italic">
+            <div className="py-4 text-center text-xs text-admin-text-dim italic">
               {t('recipeView.notDeclared')}
             </div>
           )}

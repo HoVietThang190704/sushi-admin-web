@@ -5,31 +5,23 @@ import Link from 'next/link';
 import {
   Table,
   Button,
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiPageHeader,
-  SushiDataPanel,
-  SushiStatusBadge,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiCardActions,
-  SushiEmptyState,
-  ResponsiveModalDrawer,
-  SushiModalFooter,
-  Form,
-  Input,
-  InputNumber,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminPageHeader,
+  AdminDataPanel,
+  AdminStatusBadge,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminCardActions,
+  AdminEmptyState,
+  AdminSearchInput,
   Select,
-  Switch,
   Tag,
   App,
-  Row,
-  Col,
   Truck,
   Plus,
   MapPin,
   Storefront,
-  MagnifyingGlass,
 } from '@/components/ui';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
@@ -42,202 +34,7 @@ import {
 import { ShippingRule } from '../types';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 import { useTranslation } from '@/lib/i18n';
-
-const SHIPPING_RULE_FORM_ID = 'shipping-rule-form';
-
-function ShippingRuleFormBody({
-  editingRule,
-  branches,
-  locations,
-  wardSelectOptions,
-  onSubmitValues,
-}: {
-  editingRule: ShippingRule | null;
-  branches: Array<{ id: string; name: string; code: string }>;
-  locations: Array<{ ward: string; district: string }>;
-  wardSelectOptions: Array<{
-    label: React.ReactNode;
-    value: string;
-    district: string;
-    searchKey: string;
-  }>;
-  onSubmitValues: (values: {
-    branchId: string;
-    district: string;
-    ward: string;
-    fee: number;
-    isDefault: boolean;
-    isActive: boolean;
-  }) => void;
-}) {
-  const { t } = useTranslation();
-  const [form] = Form.useForm();
-
-  const handleWardSelect = (selectedWardName: string) => {
-    const loc = locations.find((l) => l.ward === selectedWardName);
-    if (loc) {
-      form.setFieldsValue({
-        ward: loc.ward,
-        district: loc.district || '',
-      });
-    } else {
-      form.setFieldsValue({ ward: selectedWardName });
-    }
-  };
-
-  return (
-    <Form
-      id={SHIPPING_RULE_FORM_ID}
-      form={form}
-      layout="vertical"
-      className="pt-1 space-y-1"
-      onFinish={onSubmitValues}
-      initialValues={
-        editingRule
-          ? {
-              branchId: editingRule.branchId,
-              district: editingRule.district,
-              ward: editingRule.ward,
-              fee: Number(editingRule.fee),
-              isDefault: editingRule.isDefault,
-              isActive: editingRule.isActive,
-            }
-          : {
-              fee: undefined,
-              isDefault: true,
-              isActive: true,
-              branchId: branches[0]?.id,
-            }
-      }
-    >
-      <Form.Item
-        name="branchId"
-        label={
-          <span className="text-xs font-semibold text-sushi-text">
-            {t('shippingPage.formBranchLabel')}
-          </span>
-        }
-        rules={[
-          { required: true, message: t('shippingPage.formBranchPlaceholder') },
-        ]}
-      >
-        <Select
-          placeholder={t('shippingPage.formBranchPlaceholder')}
-          className="w-full"
-          options={branches.map((b) => ({
-            label: `${b.name} (${b.code})`,
-            value: b.id,
-          }))}
-        />
-      </Form.Item>
-
-      <Row gutter={[16, 0]}>
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="ward"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formWardLabel')}
-              </span>
-            }
-            rules={[
-              { required: true, message: t('shippingPage.formWardPlaceholder') },
-            ]}
-          >
-            <Select
-              showSearch
-              placeholder={t('shippingPage.formWardPlaceholder')}
-              className="w-full"
-              options={wardSelectOptions}
-              onChange={handleWardSelect}
-              filterOption={(input, option) => {
-                const searchStr =
-                  (option as { searchKey?: string })?.searchKey || '';
-                return searchStr.includes(input.trim().toLowerCase());
-              }}
-              notFoundContent="Không tìm thấy phường/xã phù hợp"
-            />
-          </Form.Item>
-        </Col>
-
-        <Col xs={24} sm={12}>
-          <Form.Item
-            name="district"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formDistrictLabel')}
-              </span>
-            }
-            rules={[
-              {
-                required: true,
-                message: t('shippingPage.formDistrictPlaceholder'),
-              },
-            ]}
-          >
-            <Input
-              placeholder={t('shippingPage.formDistrictPlaceholder')}
-              className="w-full"
-            />
-          </Form.Item>
-        </Col>
-      </Row>
-
-      <Form.Item
-        name="fee"
-        label={
-          <span className="text-xs font-semibold text-sushi-text">
-            {t('shippingPage.formFeeLabel')}
-          </span>
-        }
-        rules={[{ required: true, message: t('shippingPage.formFeeLabel') }]}
-      >
-        <InputNumber
-          min={0}
-          step={1000}
-          className="w-full"
-          formatter={(value) =>
-            value ? `${value}`.replace(/\B(?=(\d{3})+(?!\d))/g, ',') : ''
-          }
-          parser={(value) =>
-            (value ? Number(value.replace(/,/g, '')) : 0) as 0
-          }
-        />
-      </Form.Item>
-
-      <Row gutter={16} className="pt-1">
-        <Col span={12}>
-          <Form.Item
-            name="isDefault"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formDefaultLabel')}
-              </span>
-            }
-            valuePropName="checked"
-            className="mb-0"
-          >
-            <Switch />
-          </Form.Item>
-        </Col>
-        <Col span={12}>
-          <Form.Item
-            name="isActive"
-            label={
-              <span className="text-xs font-semibold text-sushi-text">
-                {t('shippingPage.formActiveLabel')}
-              </span>
-            }
-            valuePropName="checked"
-            className="mb-0"
-          >
-            <Switch />
-          </Form.Item>
-        </Col>
-      </Row>
-    </Form>
-  );
-}
+import { ShippingRuleFormModal } from './shipping-rule-form-modal';
 
 export function ShippingManagementView() {
   const { message, modal } = App.useApp();
@@ -350,7 +147,7 @@ export function ShippingManagementView() {
       dataIndex: 'district',
       key: 'district',
       render: (text: string) => (
-        <span className="font-semibold text-sushi-text">{text}</span>
+        <span className="font-semibold text-admin-text">{text}</span>
       ),
     },
     {
@@ -359,7 +156,7 @@ export function ShippingManagementView() {
       key: 'ward',
       render: (text: string, record: ShippingRule) => (
         <div>
-          <span className="font-medium text-sushi-text block">{text}</span>
+          <span className="font-medium text-admin-text block">{text}</span>
           {record.isDefault && (
             <Tag color="gold" className="text-2xs font-semibold mt-0.5">
               {t('shippingPage.defaultBranch')}
@@ -374,10 +171,10 @@ export function ShippingManagementView() {
       key: 'branch',
       render: (_: unknown, record: ShippingRule) => (
         <div className="text-xs">
-          <span className="font-semibold text-sushi-gold block">
+          <span className="font-semibold text-admin-gold block">
             {record.branch?.name || record.branchId}
           </span>
-          <span className="text-sushi-text-muted text-2xs truncate max-w-xs block">
+          <span className="text-admin-text-muted text-2xs truncate max-w-xs block">
             {record.branch?.address}
           </span>
         </div>
@@ -389,7 +186,7 @@ export function ShippingManagementView() {
       key: 'fee',
       align: 'right' as const,
       render: (fee: number) => (
-        <span className="font-mono font-bold text-sushi-text">
+        <span className="font-mono font-bold text-admin-text">
           {formatCurrency(fee)}
         </span>
       ),
@@ -400,7 +197,7 @@ export function ShippingManagementView() {
       key: 'isActive',
       align: 'center' as const,
       render: (isActive: boolean) => (
-        <SushiStatusBadge
+        <AdminStatusBadge
           variant={isActive ? 'success' : 'neutral'}
           label={isActive ? t('shippingPage.statusActive') : t('shippingPage.statusPaused')}
         />
@@ -412,7 +209,7 @@ export function ShippingManagementView() {
       width: 110,
       align: 'right' as const,
       render: (_: unknown, record: ShippingRule) => (
-        <SushiCardActions
+        <AdminCardActions
           size="md"
           showTooltip
           className="justify-end"
@@ -438,8 +235,8 @@ export function ShippingManagementView() {
       .map((l) => ({
         label: (
           <div className="flex items-center justify-between gap-2 py-0.5">
-            <span className="font-semibold text-sushi-text">{l.ward}</span>
-            <span className="text-2xs text-sushi-text-muted truncate max-w-[180px]">
+            <span className="font-semibold text-admin-text">{l.ward}</span>
+            <span className="text-2xs text-admin-text-muted truncate max-w-[180px]">
               {l.district}
               {l.formerWards ? ` • Cũ: ${l.formerWards}` : ''}
             </span>
@@ -453,7 +250,7 @@ export function ShippingManagementView() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('shippingPage.title')}
         subtitle={t('shippingPage.subtitle')}
         extra={
@@ -468,23 +265,16 @@ export function ShippingManagementView() {
         }
       />
 
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         toolbar={
           <>
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
               <div className="flex-1 sm:max-w-xs min-w-0">
-                <Input
-                  prefix={
-                    <MagnifyingGlass
-                      size={15}
-                      className="text-sushi-text-dim mr-1 shrink-0"
-                    />
-                  }
+                <AdminSearchInput
                   placeholder="Tìm phường/xã, quận/huyện, chi nhánh..."
-                  allowClear
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={setSearch}
                   className="rounded-lg h-9 text-xs w-full"
                 />
               </div>
@@ -502,7 +292,7 @@ export function ShippingManagementView() {
               />
             </div>
 
-            <div className="text-2xs font-mono text-sushi-text-dim shrink-0">
+            <div className="text-2xs font-mono text-admin-text-dim shrink-0">
               {filteredRules.length}/{rules.length} {t('common.itemsCount')}
             </div>
           </>
@@ -519,7 +309,7 @@ export function ShippingManagementView() {
             pagination={{ pageSize: 15, showSizeChanger: false }}
             locale={{
               emptyText: (
-                <SushiEmptyState
+                <AdminEmptyState
                   icon={<Truck size={20} />}
                   title={t('shippingPage.emptyTitle')}
                   description={t('shippingPage.emptyDescDesktop')}
@@ -529,14 +319,14 @@ export function ShippingManagementView() {
           />
         </div>
 
-        {/* Danh sách Dạng Card chuẩn dùng chung SushiMobileCardList (< md) */}
+        {/* Danh sách Dạng Card chuẩn dùng chung AdminMobileCardList (< md) */}
         <div className="p-3 md:hidden">
-          <SushiMobileCardList
+          <AdminMobileCardList
             items={filteredRules}
         pageSize={10}
         loading={loadingRules || loadingBranches}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<Truck size={24} />}
             title={t('shippingPage.emptyTitle')}
@@ -544,12 +334,12 @@ export function ShippingManagementView() {
           />
         }
         renderItem={(rule) => (
-          <SushiCardItem className="space-y-3 hover:border-sushi-gold/50 transition-colors">
+          <AdminCardItem className="space-y-3 hover:border-admin-gold/50 transition-colors">
             {/* Phường/Xã + Giá ship */}
-            <div className="flex items-start justify-between gap-2 border-b border-sushi-border/60 pb-2.5">
+            <div className="flex items-start justify-between gap-2 border-b border-admin-border/60 pb-2.5">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="font-bold text-sm text-sushi-text">
+                  <span className="font-bold text-sm text-admin-text">
                     {rule.ward}
                   </span>
                   {rule.isDefault && (
@@ -558,17 +348,17 @@ export function ShippingManagementView() {
                     </Tag>
                   )}
                 </div>
-                <span className="text-2xs text-sushi-text-muted flex items-center gap-1">
-                  <MapPin size={12} className="text-sushi-gold shrink-0" />
+                <span className="text-2xs text-admin-text-muted flex items-center gap-1">
+                  <MapPin size={12} className="text-admin-gold shrink-0" />
                   <span>{rule.district || 'TP.HCM'}</span>
                 </span>
               </div>
 
               <div className="text-right shrink-0">
-                <span className="font-mono font-extrabold text-base text-sushi-gold block">
+                <span className="font-mono font-extrabold text-base text-admin-gold block">
                   {formatCurrency(Number(rule.fee))}
                 </span>
-                <SushiStatusBadge
+                <AdminStatusBadge
                   size="xs"
                   variant={rule.isActive ? 'success' : 'neutral'}
                   label={
@@ -581,38 +371,38 @@ export function ShippingManagementView() {
               </div>
             </div>
 
-            {/* Chi nhánh phục vụ & Nút thao tác chuẩn SushiCardActions */}
+            {/* Chi nhánh phục vụ & Nút thao tác chuẩn AdminCardActions */}
             <div className="flex items-center justify-between gap-2">
-              <div className="rounded-xl bg-zinc-900/60 p-2.5 flex items-start gap-2 border border-sushi-border/40 flex-1 min-w-0">
-                <Storefront size={15} className="text-sushi-gold mt-0.5 shrink-0" />
+              <div className="rounded-xl bg-zinc-900/60 p-2.5 flex items-start gap-2 border border-admin-border/40 flex-1 min-w-0">
+                <Storefront size={15} className="text-admin-gold mt-0.5 shrink-0" />
                 <div className="min-w-0 text-xs">
-                  <span className="font-semibold text-sushi-text block truncate">
+                  <span className="font-semibold text-admin-text block truncate">
                     {rule.branch?.name || rule.branchId}
                   </span>
-                  <span className="text-2xs text-sushi-text-muted block truncate">
+                  <span className="text-2xs text-admin-text-muted block truncate">
                     {rule.branch?.address || t('shippingPage.noAddress')}
                   </span>
                 </div>
               </div>
 
-              <SushiCardActions
+              <AdminCardActions
                 onEdit={() => handleOpenEdit(rule)}
                 onDelete={() => handleDeleteRule(rule)}
               />
             </div>
-          </SushiCardItem>
+          </AdminCardItem>
         )}
       />
       </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
       {/* Nút Floating Action Button trên Mobile */}
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('shippingPage.addRuleButton')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}
@@ -620,43 +410,16 @@ export function ShippingManagementView() {
         icon={<Plus size={15} weight="bold" />}
       />
 
-      {/* Modal / Bottom Sheet Thêm / Sửa */}
-      <ResponsiveModalDrawer
+      <ShippingRuleFormModal
         open={isModalOpen}
-        title={
-          <div className="font-bold text-base text-sushi-text flex items-center gap-2">
-            <Truck size={20} className="text-sushi-gold" />
-            <span>
-              {editingRule
-                ? t('shippingPage.modalEditTitle')
-                : t('shippingPage.modalCreateTitle')}
-            </span>
-          </div>
-        }
         onClose={() => setIsModalOpen(false)}
-        footer={
-          <SushiModalFooter
-            onCancel={() => setIsModalOpen(false)}
-            submitHtmlType="submit"
-            submitForm={SHIPPING_RULE_FORM_ID}
-            cancelText={t('common.cancel')}
-            submitText={t('shippingPage.saveConfig')}
-            loading={upsertMutation.isPending}
-          />
-        }
-        className="[&_.ant-modal-content]:bg-sushi-card [&_.ant-modal-content]:border [&_.ant-modal-content]:border-sushi-border/80"
-      >
-        {isModalOpen && (
-          <ShippingRuleFormBody
-            key={editingRule?.id ?? 'new'}
-            editingRule={editingRule}
-            branches={branches}
-            locations={locations}
-            wardSelectOptions={wardSelectOptions}
-            onSubmitValues={handleSubmit}
-          />
-        )}
-      </ResponsiveModalDrawer>
+        editingRule={editingRule}
+        branches={branches}
+        locations={locations}
+        wardSelectOptions={wardSelectOptions}
+        isSubmitting={upsertMutation.isPending}
+        onSubmitValues={handleSubmit}
+      />
     </div>
   );
 }

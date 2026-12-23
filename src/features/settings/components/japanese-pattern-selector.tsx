@@ -37,7 +37,7 @@ export function JapanesePatternSelector({
   return (
     <div className="space-y-2">
       {label && (
-        <label className="text-2xs font-medium text-sushi-text-muted block">
+        <label className="text-2xs font-medium text-admin-text-muted block">
           {label}
         </label>
       )}
@@ -56,7 +56,7 @@ export function JapanesePatternSelector({
               onClick={() => onChange(pat.id)}
               className={`flex items-center gap-3 p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                 isSelected
-                  ? 'bg-sushi-gold/10 border-sushi-gold ring-1 ring-sushi-gold/40'
+                  ? 'bg-admin-gold/10 border-admin-gold ring-1 ring-admin-gold/40'
                   : 'bg-zinc-900/70 border-zinc-800 hover:border-zinc-700'
               }`}
             >
@@ -80,14 +80,14 @@ export function JapanesePatternSelector({
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-xs font-semibold text-sushi-text truncate">
+                  <span className="text-xs font-semibold text-admin-text truncate">
                     {pat.name}
                   </span>
-                  <span className="text-[10px] font-medium text-sushi-gold shrink-0">
+                  <span className="text-[10px] font-medium text-admin-gold shrink-0">
                     {pat.japanese}
                   </span>
                 </div>
-                <p className="text-[11px] text-sushi-text-muted line-clamp-2 mt-0.5 leading-snug">
+                <p className="text-[11px] text-admin-text-muted line-clamp-2 mt-0.5 leading-snug">
                   {pat.meaning}
                 </p>
               </div>

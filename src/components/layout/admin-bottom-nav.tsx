@@ -24,12 +24,17 @@ export function AdminBottomNav() {
   const selectedKey = useMemo(() => getActiveNavKey(pathname), [pathname]);
   const isVisible = useScrollVisibility();
 
+  // Không hiển thị thanh điều hướng đáy nếu vai trò hiện tại chỉ có 1 màn hình (ví dụ: SHIPPER)
+  if (visibleItems.length <= 1) {
+    return null;
+  }
+
   return (
     <nav
       aria-label="Mobile navigation"
       aria-hidden={!isVisible}
       inert={!isVisible}
-      className={`md:hidden fixed left-0 right-0 bottom-0 z-30 select-none bg-[#101114]/95 backdrop-blur-lg border-t border-sushi-border ${
+      className={`md:hidden fixed left-0 right-0 bottom-0 z-30 select-none bg-[#101114]/95 backdrop-blur-lg border-t border-admin-border ${
         isVisible
           ? 'opacity-100 pointer-events-auto'
           : 'opacity-0 pointer-events-none'
@@ -61,11 +66,11 @@ export function AdminBottomNav() {
               className={`relative flex flex-col items-center justify-center h-11 px-3 rounded-lg transition-colors cursor-pointer focus-visible:outline-none ${
                 isActive
                   ? 'text-white'
-                  : 'text-sushi-text-dim hover:text-sushi-text-muted'
+                  : 'text-admin-text-dim hover:text-admin-text-muted'
               }`}
             >
               {isActive && (
-                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-sushi-primary" />
+                <span className="absolute top-0 left-1/2 -translate-x-1/2 w-5 h-0.5 rounded-full bg-admin-primary" />
               )}
               <IconComponent
                 size={20}

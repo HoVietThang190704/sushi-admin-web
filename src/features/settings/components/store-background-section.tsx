@@ -7,8 +7,8 @@ import {
   isRenderableImageUrl,
   ResponsiveModalDrawer,
   SettingRangeSlider,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { Moon, Palette, Sun } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
@@ -84,21 +84,21 @@ export const StoreBackgroundSection = React.memo(
 
     return (
       <>
-        <SushiSectionCard
+        <AdminSectionCard
           icon={<Palette size={18} />}
           title="Ảnh Nền & Hoa Văn Toàn Cửa Hàng (Store Background)"
           description="Thêm ảnh nền không gian quán (Cloudinary CDN) hoặc hoa văn Nhật Bản chạy xuyên suốt cửa hàng, tự động phủ lớp bảo vệ chữ cho cả Chế độ Sáng & Tối."
           onRestoreDefault={onRestoreDefault}
           restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
         >
-          <SushiCmsItemRow
+          <AdminCmsItemRow
             badge="Nền Web"
             isEditing={isEditing}
             onClick={() => onChangeEditing(true)}
             editLabel="Tùy chỉnh nền"
             thumbnail={
               <div
-                className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center bg-zinc-950"
+                className="relative w-12 h-8 rounded-md overflow-hidden border border-admin-gold/40 shrink-0 flex items-center justify-center bg-zinc-950"
                 style={
                   previewStorePatternStyle.backgroundImage
                     ? {
@@ -121,7 +121,7 @@ export const StoreBackgroundSection = React.memo(
                       <div className="absolute inset-0 bg-black/45" />
                     </>
                   )}
-                <span className="relative z-10 text-[10px] font-bold text-sushi-gold drop-shadow">
+                <span className="relative z-10 text-[10px] font-bold text-admin-gold drop-shadow">
                   {activeBgPatternInfo.japanese.slice(0, 2)}
                 </span>
               </div>
@@ -129,7 +129,7 @@ export const StoreBackgroundSection = React.memo(
             title={activeBgPatternInfo.name}
             titleBadges={
               <>
-                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-admin-gold/10 text-admin-gold border border-admin-gold/25 shrink-0">
                   {activeBgPatternInfo.japanese}
                 </span>
                 {backgroundConfig.patternPreset !== 'none' && (
@@ -147,7 +147,7 @@ export const StoreBackgroundSection = React.memo(
                   : `Độ nét hoa văn vàng kim: ${backgroundConfig.patternOpacity}% • Hiển thị: ${activeScopeInfo.label}`
             }
           />
-        </SushiSectionCard>
+        </AdminSectionCard>
 
         {isEditing && (
           <ResponsiveModalDrawer
@@ -156,7 +156,7 @@ export const StoreBackgroundSection = React.memo(
             width={800}
             title={
               <div className="flex items-center gap-2">
-                <Palette size={18} className="text-sushi-gold shrink-0" />
+                <Palette size={18} className="text-admin-gold shrink-0" />
                 <span>Ảnh Nền &amp; Hoa Văn Toàn Cửa Hàng (Store Background)</span>
               </div>
             }
@@ -165,7 +165,7 @@ export const StoreBackgroundSection = React.memo(
               {/* Live Preview */}
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold">
+                  <label className="text-2xs font-semibold uppercase tracking-wider text-admin-gold">
                     Xem trước trực tiếp trên Storefront (Live Preview)
                   </label>
                   <div className="inline-flex items-center rounded-lg border border-zinc-700 bg-zinc-900 p-0.5">
@@ -319,7 +319,7 @@ export const StoreBackgroundSection = React.memo(
                   onPaste={onInputPaste}
                 >
                   <div className="space-y-1.5">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Kiểu hiển thị ảnh nền
                     </label>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -328,14 +328,14 @@ export const StoreBackgroundSection = React.memo(
                         onClick={() => onFieldChange('imageSizing', 'cover')}
                         className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                           backgroundConfig.imageSizing !== 'repeat'
-                            ? 'border-sushi-gold bg-sushi-gold/10 text-white'
-                            : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
+                            ? 'border-admin-gold bg-admin-gold/10 text-white'
+                            : 'border-zinc-800 bg-zinc-950/70 text-admin-text-muted hover:text-white'
                         }`}
                       >
                         <div className="text-xs font-semibold">
                           Phủ kín khung nhìn (Cover)
                         </div>
-                        <div className="text-[11px] text-sushi-text-muted mt-0.5">
+                        <div className="text-[11px] text-admin-text-muted mt-0.5">
                           Chuẩn cho ảnh chụp không gian nhà hàng, quầy gỗ, bàn
                           tiệc
                         </div>
@@ -345,14 +345,14 @@ export const StoreBackgroundSection = React.memo(
                         onClick={() => onFieldChange('imageSizing', 'repeat')}
                         className={`px-3 py-2 rounded-lg border text-left transition-all cursor-pointer ${
                           backgroundConfig.imageSizing === 'repeat'
-                            ? 'border-sushi-gold bg-sushi-gold/10 text-white'
-                            : 'border-zinc-800 bg-zinc-950/70 text-sushi-text-muted hover:text-white'
+                            ? 'border-admin-gold bg-admin-gold/10 text-white'
+                            : 'border-zinc-800 bg-zinc-950/70 text-admin-text-muted hover:text-white'
                         }`}
                       >
                         <div className="text-xs font-semibold">
                           Lặp vân liền mạch (Repeat Tile)
                         </div>
-                        <div className="text-[11px] text-sushi-text-muted mt-0.5">
+                        <div className="text-[11px] text-admin-text-muted mt-0.5">
                           Chuẩn cho ảnh vân giấy Washi Nhật, vân đá hoặc họa
                           tiết nhỏ
                         </div>
@@ -410,7 +410,7 @@ export const StoreBackgroundSection = React.memo(
 
               {backgroundConfig.patternPreset !== 'none' && (
                 <div className="space-y-2">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Phạm vi trang áp dụng nền cửa hàng
                   </label>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -423,14 +423,14 @@ export const StoreBackgroundSection = React.memo(
                           onClick={() => onFieldChange('scope', opt.id)}
                           className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                             isScopeActive
-                              ? 'border-sushi-gold bg-sushi-gold/10 ring-1 ring-sushi-gold/35'
+                              ? 'border-admin-gold bg-admin-gold/10 ring-1 ring-admin-gold/35'
                               : 'border-zinc-800 bg-zinc-900/70 hover:border-zinc-700'
                           }`}
                         >
-                          <div className="text-xs font-semibold text-sushi-text">
+                          <div className="text-xs font-semibold text-admin-text">
                             {opt.label}
                           </div>
-                          <p className="text-[11px] text-sushi-text-muted mt-1 leading-snug">
+                          <p className="text-[11px] text-admin-text-muted mt-1 leading-snug">
                             {opt.desc}
                           </p>
                         </button>

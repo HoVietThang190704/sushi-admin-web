@@ -6,9 +6,9 @@ import {
   Table,
   Button,
   ResponsiveModalDrawer,
-  SushiModalFooter,
-  SushiExportButton,
-  SushiStatusBadge,
+  AdminModalFooter,
+  AdminExportButton,
+  AdminStatusBadge,
   Form,
   Input,
   InputNumber,
@@ -21,9 +21,9 @@ import {
   PencilSimple,
   MagnifyingGlass,
   Funnel,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminEmptyState,
 } from '@/components/ui';
 import { X } from '@phosphor-icons/react';
 import { exportToExcelWorkbook } from '@/lib/excel-export';
@@ -100,7 +100,7 @@ function RecipeConfigFormBody({
         </Form.Item>
 
         <div className="space-y-2.5">
-          <span className="text-xs font-semibold uppercase tracking-wider text-sushi-text-muted block">
+          <span className="text-xs font-semibold uppercase tracking-wider text-admin-text-muted block">
             {t('recipeView.ingredientsListLabel')}
           </span>
 
@@ -116,14 +116,14 @@ function RecipeConfigFormBody({
                   return (
                     <div
                       key={key}
-                      className="p-3 sm:p-3.5 rounded-xl bg-sushi-surface/40 border border-sushi-border/80 space-y-2.5 transition-colors"
+                      className="p-3 sm:p-3.5 rounded-xl bg-admin-surface/40 border border-admin-border/80 space-y-2.5 transition-colors"
                     >
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
-                          <span className="w-5 h-5 rounded-full bg-sushi-gold/15 text-sushi-gold font-mono font-bold text-3xs flex items-center justify-center shrink-0">
+                          <span className="w-5 h-5 rounded-full bg-admin-gold/15 text-admin-gold font-mono font-bold text-3xs flex items-center justify-center shrink-0">
                             {index + 1}
                           </span>
-                          <span className="text-xs font-semibold text-sushi-text">
+                          <span className="text-xs font-semibold text-admin-text">
                             {t('recipeView.ingredientItem')} #{index + 1}
                           </span>
                         </div>
@@ -188,7 +188,7 @@ function RecipeConfigFormBody({
                               placeholder={t('recipeView.quantityPlaceholder')}
                               className="w-full h-10 rounded-xl"
                               suffix={
-                                <span className="text-xs font-semibold text-sushi-gold">
+                                <span className="text-xs font-semibold text-admin-gold">
                                   {selectedIng?.unit || 'ĐVT'}
                                 </span>
                               }
@@ -207,7 +207,7 @@ function RecipeConfigFormBody({
                   onClick={() => add()}
                   block
                   icon={<Plus size={16} />}
-                  className="border-dashed border-sushi-border hover:border-sushi-gold text-sushi-text hover:text-sushi-gold bg-sushi-surface/20 hover:bg-sushi-gold/5 h-11 rounded-xl flex items-center justify-center gap-1.5 font-medium transition-colors"
+                  className="border-dashed border-admin-border hover:border-admin-gold text-admin-text hover:text-admin-gold bg-admin-surface/20 hover:bg-admin-gold/5 h-11 rounded-xl flex items-center justify-center gap-1.5 font-medium transition-colors"
                 >
                   {t('recipeView.addIngredientBtn')}
                 </Button>
@@ -318,8 +318,8 @@ export function RecipeManagementView() {
       key: 'product',
       render: (_: unknown, record: { id: string; name: string; sku: string }) => (
         <div>
-          <div className="font-semibold text-sushi-text">{record.name}</div>
-          <div className="text-xs text-sushi-text-muted font-mono">{record.sku}</div>
+          <div className="font-semibold text-admin-text">{record.name}</div>
+          <div className="text-xs text-admin-text-muted font-mono">{record.sku}</div>
         </div>
       ),
     },
@@ -332,12 +332,12 @@ export function RecipeManagementView() {
         const hasRecipe = Boolean(recipe && recipe.items && recipe.items.length > 0);
 
         return hasRecipe ? (
-          <SushiStatusBadge
+          <AdminStatusBadge
             variant="success"
             label={`${t('recipeView.statusConfigured')} (${recipe?.items?.length} ${t('recipeView.ingredientsShort')})`}
           />
         ) : (
-          <SushiStatusBadge
+          <AdminStatusBadge
             variant="danger"
             label={t('recipeView.statusMissing')}
           />
@@ -358,10 +358,10 @@ export function RecipeManagementView() {
             {recipe.items.map((it) => (
               <span
                 key={it.id}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-xs text-sushi-text-muted"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-admin-surface border border-admin-border text-xs text-admin-text-muted"
               >
                 <span>{it.ingredient?.name || it.ingredientId}:</span>
-                <strong className="text-sushi-gold font-mono">
+                <strong className="text-admin-gold font-mono">
                   {Number(it.quantity)} {it.ingredient?.unit}
                 </strong>
               </span>
@@ -382,9 +382,9 @@ export function RecipeManagementView() {
             <Button
               type="text"
               size="small"
-              icon={<PencilSimple size={15} className="text-sushi-gold" />}
+              icon={<PencilSimple size={15} className="text-admin-gold" />}
               onClick={() => handleOpenConfig(record.id, record.name, record.sku)}
-              className="text-sushi-gold hover:bg-sushi-gold/10 font-medium text-xs"
+              className="text-admin-gold hover:bg-admin-gold/10 font-medium text-xs"
             >
               {t('recipeView.configBtn')}
             </Button>
@@ -414,13 +414,13 @@ export function RecipeManagementView() {
   return (
     <div className="space-y-3">
       {/* Thanh công cụ tìm kiếm, lọc trạng thái BOM & Xuất Excel chuẩn hóa */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-sushi-border">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-admin-border">
         <div className="flex items-center gap-2 flex-1 w-full">
           <div className="flex-1 sm:w-72 min-w-0">
             <Input
               id="recipe-search-input"
               name="recipeSearch"
-              prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1 shrink-0" />}
+              prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1 shrink-0" />}
               placeholder={t('dashboard.searchRecipePlaceholder')}
               allowClear
               value={search}
@@ -456,12 +456,12 @@ export function RecipeManagementView() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-sushi-text-dim shrink-0">
+        <div className="flex items-center justify-between sm:justify-end gap-2.5 text-2xs font-mono text-admin-text-dim shrink-0">
           {hasActiveFilters && (
             <button
               type="button"
               onClick={handleResetFilters}
-              className="sm:hidden text-2xs text-sushi-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
+              className="sm:hidden text-2xs text-admin-text hover:underline flex items-center gap-1 cursor-pointer font-sans"
             >
               <X size={12} />
               <span>{t('dashboard.clearFilter')}</span>
@@ -470,7 +470,7 @@ export function RecipeManagementView() {
           <span>
             {filteredProducts.length}/{products.length} {t('common.itemsCount')}
           </span>
-          <SushiExportButton
+          <AdminExportButton
             size="sm"
             onClick={handleExportBomExcel}
             disabled={filteredProducts.length === 0}
@@ -479,12 +479,12 @@ export function RecipeManagementView() {
       </div>
 
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={filteredProducts}
         pageSize={8}
         loading={productsLoading || recipesLoading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<CookingPot size={24} />}
             title={t('recipeView.emptyTitle')}
@@ -496,13 +496,13 @@ export function RecipeManagementView() {
           const hasRecipe = Boolean(recipe && recipe.items && recipe.items.length > 0);
 
           return (
-            <SushiCardItem>
+            <AdminCardItem>
               <div className="flex items-start justify-between gap-2.5">
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-sushi-text truncate">
+                  <h4 className="text-sm font-bold text-admin-text truncate">
                     {item.name}
                   </h4>
-                  <div className="text-2xs text-sushi-text-dim font-mono mt-0.5">
+                  <div className="text-2xs text-admin-text-dim font-mono mt-0.5">
                     SKU: {item.sku}
                   </div>
                 </div>
@@ -510,9 +510,9 @@ export function RecipeManagementView() {
                 <div className="flex items-center gap-1.5 shrink-0">
                   <Button
                     size="small"
-                    icon={<PencilSimple size={14} className="text-sushi-gold" />}
+                    icon={<PencilSimple size={14} className="text-admin-gold" />}
                     onClick={() => handleOpenConfig(item.id, item.name, item.sku)}
-                    className="h-8 px-2.5 rounded-lg text-xs text-sushi-gold border-sushi-gold/30 hover:bg-sushi-gold/10 font-medium"
+                    className="h-8 px-2.5 rounded-lg text-xs text-admin-gold border-admin-gold/30 hover:bg-admin-gold/10 font-medium"
                   >
                     {t('recipeView.configBtn')}
                   </Button>
@@ -540,13 +540,13 @@ export function RecipeManagementView() {
 
               <div className="mt-2.5 flex items-center">
                 {hasRecipe ? (
-                  <SushiStatusBadge
+                  <AdminStatusBadge
                     size="xs"
                     variant="success"
                     label={`${t('recipeView.statusConfigured')} (${recipe?.items?.length} ${t('recipeView.ingredientsShort')})`}
                   />
                 ) : (
-                  <SushiStatusBadge
+                  <AdminStatusBadge
                     size="xs"
                     variant="danger"
                     label={t('recipeView.statusMissing')}
@@ -554,8 +554,8 @@ export function RecipeManagementView() {
                 )}
               </div>
 
-              <div className="mt-2.5 pt-2 border-t border-sushi-border/60">
-                <div className="text-3xs text-sushi-text-dim uppercase tracking-wider font-mono mb-1.5">
+              <div className="mt-2.5 pt-2 border-t border-admin-border/60">
+                <div className="text-3xs text-admin-text-dim uppercase tracking-wider font-mono mb-1.5">
                   {t('recipeView.colItems')}:
                 </div>
                 {hasRecipe ? (
@@ -563,12 +563,12 @@ export function RecipeManagementView() {
                     {recipe?.items?.map((it) => (
                       <span
                         key={it.id}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-sushi-surface border border-sushi-border text-2xs text-sushi-text-muted"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-admin-surface border border-admin-border text-2xs text-admin-text-muted"
                       >
                         <span className="truncate max-w-[130px]">
                           {it.ingredient?.name || it.ingredientId}:
                         </span>
-                        <strong className="text-sushi-gold font-mono shrink-0">
+                        <strong className="text-admin-gold font-mono shrink-0">
                           {Number(it.quantity)} {it.ingredient?.unit}
                         </strong>
                       </span>
@@ -580,7 +580,7 @@ export function RecipeManagementView() {
                   </span>
                 )}
               </div>
-            </SushiCardItem>
+            </AdminCardItem>
           );
         }}
       />
@@ -596,7 +596,7 @@ export function RecipeManagementView() {
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<CookingPot size={20} />}
                 title={t('recipeView.emptyTitle')}
               />
@@ -613,7 +613,7 @@ export function RecipeManagementView() {
         title={`${t('recipeView.modalTitle')}: ${editingProduct?.name || ''}`}
         width={640}
         footer={
-          <SushiModalFooter
+          <AdminModalFooter
             onCancel={() => setIsModalOpen(false)}
             cancelText={t('common.cancel')}
             submitText={t('recipeView.saveRecipe')}

@@ -2,11 +2,11 @@
 
 import { useState, useMemo } from 'react';
 import {
-  SushiFloatingButton,
-  SushiSaveBar,
-  SushiDataPanel,
+  AdminFloatingButton,
+  AdminSaveBar,
+  AdminDataPanel,
   Plus,
-  SushiPageHeader,
+  AdminPageHeader,
   Input,
   MagnifyingGlass,
   App,
@@ -77,18 +77,18 @@ export default function CategoriesPage() {
 
   return (
     <div className="space-y-4">
-      <SushiPageHeader
+      <AdminPageHeader
         title={t('dashboard.categoriesTitle')}
         subtitle={t('dashboard.categoriesSubtitle')}
       />
 
-      <SushiDataPanel
+      <AdminDataPanel
         toolbarClassName="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
         toolbar={
           <>
             <div className="w-full sm:w-72">
               <Input
-                prefix={<MagnifyingGlass size={15} className="text-sushi-text-dim mr-1" />}
+                prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1" />}
                 placeholder={t('dashboard.searchCategoryPlaceholder')}
                 allowClear
                 value={search}
@@ -97,7 +97,7 @@ export default function CategoriesPage() {
               />
             </div>
 
-            <div className="text-2xs font-mono text-sushi-text-dim">
+            <div className="text-2xs font-mono text-admin-text-dim">
               {filteredCategories.length}/{categories.length} {t('common.itemsCount')}
             </div>
           </>
@@ -112,14 +112,14 @@ export default function CategoriesPage() {
             onReorder={!search.trim() ? handleReorder : undefined}
           />
         </div>
-      </SushiDataPanel>
+      </AdminDataPanel>
 
-      <SushiFloatingButton
+      <AdminFloatingButton
         onClick={handleOpenCreate}
         ariaLabel={t('dashboard.addCategory')}
       />
 
-      <SushiSaveBar
+      <AdminSaveBar
         desktopOnly
         enableShortcut={false}
         onSave={handleOpenCreate}

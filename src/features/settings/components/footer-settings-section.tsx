@@ -8,8 +8,8 @@ import {
   isRenderableImageUrl,
   ResponsiveModalDrawer,
   SettingRangeSlider,
-  SushiCmsItemRow,
-  SushiSectionCard,
+  AdminCmsItemRow,
+  AdminSectionCard,
 } from '@/components/ui';
 import { Palette } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
@@ -77,7 +77,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
 
   return (
     <>
-      <SushiSectionCard
+      <AdminSectionCard
         icon={<Palette size={18} />}
         title="Chân Trang & Hoa Văn Nhật Bản (Footer Background & Content)"
         description={t('storeSettingsPage.footerSettingsDesc')}
@@ -85,14 +85,14 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
         restoreLabel={t('storeSettingsPage.restoreDefaultBtn')}
       >
         <div className="space-y-2.5">
-          <SushiCmsItemRow
+          <AdminCmsItemRow
             badge="Nền #1"
             isEditing={editingFooterBlock === 'background'}
             onClick={() => onChangeEditingFooterBlock('background')}
             editLabel="Chọn hoa văn"
             thumbnail={
               <div
-                className="relative w-12 h-8 rounded-md overflow-hidden border border-sushi-gold/40 shrink-0 flex items-center justify-center"
+                className="relative w-12 h-8 rounded-md overflow-hidden border border-admin-gold/40 shrink-0 flex items-center justify-center"
                 style={{
                   backgroundColor: footerConfig.bgColor,
                   ...(previewPatternStyle.backgroundImage
@@ -103,21 +103,21 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                     : {}),
                 }}
               >
-                <span className="text-[10px] font-bold text-sushi-gold drop-shadow">
+                <span className="text-[10px] font-bold text-admin-gold drop-shadow">
                   {activePatternInfo.japanese.slice(0, 2)}
                 </span>
               </div>
             }
             title={`Hoa Văn & Màu Nền Chân Trang (${activePatternInfo.name})`}
             titleBadges={
-              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-sushi-gold/10 text-sushi-gold border border-sushi-gold/25 shrink-0">
+              <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-admin-gold/10 text-admin-gold border border-admin-gold/25 shrink-0">
                 {activePatternInfo.japanese}
               </span>
             }
             subtitle={`Màu nền: ${footerConfig.bgColor} • Độ nét hoa văn: ${footerConfig.patternOpacity}%`}
           />
 
-          <SushiCmsItemRow
+          <AdminCmsItemRow
             badge="Nội dung #2"
             isEditing={editingFooterBlock === 'content'}
             onClick={() => onChangeEditingFooterBlock('content')}
@@ -126,7 +126,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
             subtitle={`${footerConfig.openingDays} (${footerConfig.openingHours}) • ${footerConfig.addressNote}`}
           />
         </div>
-      </SushiSectionCard>
+      </AdminSectionCard>
 
       {editingFooterBlock && (
         <ResponsiveModalDrawer
@@ -135,7 +135,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
           width={780}
           title={
             <div className="flex items-center gap-2">
-              <Palette size={18} className="text-sushi-gold shrink-0" />
+              <Palette size={18} className="text-admin-gold shrink-0" />
               <span>
                 {editingFooterBlock === 'background'
                   ? 'Hoa Văn Truyền Thống Nhật Bản & Màu Nền Footer'
@@ -148,7 +148,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
             {editingFooterBlock === 'background' && (
               <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-2xs font-semibold uppercase tracking-wider text-sushi-gold block">
+                  <label className="text-2xs font-semibold uppercase tracking-wider text-admin-gold block">
                     Xem trước trực tiếp nền Footer (Live Preview)
                   </label>
                   <div
@@ -213,7 +213,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
                   <div className="space-y-2">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Tông màu nền chủ đạo (Japanese Dark Lacquer)
                     </label>
                     <div className="flex flex-wrap gap-2">
@@ -228,8 +228,8 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                             onClick={() => onFieldChange('bgColor', preset.hex)}
                             className={`flex items-center gap-2 px-2.5 py-1.5 rounded-lg border text-2xs transition-all cursor-pointer ${
                               isColorActive
-                                ? 'border-sushi-gold bg-sushi-gold/15 text-white font-semibold'
-                                : 'border-zinc-800 bg-zinc-900/80 text-sushi-text-muted hover:text-white'
+                                ? 'border-admin-gold bg-admin-gold/15 text-white font-semibold'
+                                : 'border-zinc-800 bg-zinc-900/80 text-admin-text-muted hover:text-white'
                             }`}
                           >
                             <span
@@ -242,7 +242,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                       })}
                     </div>
                     <div className="flex items-center gap-2 pt-1">
-                      <span className="text-2xs text-sushi-text-muted">
+                      <span className="text-2xs text-admin-text-muted">
                         Hoặc chọn màu / mã Hex:
                       </span>
                       <input
@@ -264,7 +264,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                           onFieldChange('bgColor', e.target.value)
                         }
                         placeholder="#0b0e14"
-                        className="w-28 h-8 rounded-lg bg-zinc-950 border-zinc-700 text-xs text-sushi-text font-mono"
+                        className="w-28 h-8 rounded-lg bg-zinc-950 border-zinc-700 text-xs text-admin-text font-mono"
                       />
                     </div>
                   </div>
@@ -312,7 +312,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
             {editingFooterBlock === 'content' && (
               <div className="space-y-3">
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Đoạn giới thiệu thương hiệu (dưới Logo Hanbi Sushi)
                   </label>
                   <Input.TextArea
@@ -322,13 +322,13 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                       onFieldChange('brandDescription', e.target.value)
                     }
                     placeholder="Nhập mô tả ngắn dưới logo ở chân trang..."
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Ngày mở cửa
                     </label>
                     <Input
@@ -337,12 +337,12 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                         onFieldChange('openingDays', e.target.value)
                       }
                       placeholder="VD: Thứ Hai - Chủ Nhật"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Khung giờ phục vụ
                     </label>
                     <Input
@@ -351,12 +351,12 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                         onFieldChange('openingHours', e.target.value)
                       }
                       placeholder="VD: 10:00 - 22:00 hàng ngày"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <label className="text-2xs font-medium text-sushi-text-muted block">
+                    <label className="text-2xs font-medium text-admin-text-muted block">
                       Ghi chú nhận đơn cuối ngày
                     </label>
                     <Input
@@ -365,13 +365,13 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                         onFieldChange('closingNote', e.target.value)
                       }
                       placeholder="VD: (Nhận đơn giao hàng đến 21:30)"
-                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                      className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Thông tin khu vực / Chi nhánh giao hàng
                   </label>
                   <Input
@@ -380,12 +380,12 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                       onFieldChange('addressNote', e.target.value)
                     }
                     placeholder="VD: Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh"
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
 
                 <div className="space-y-1">
-                  <label className="text-2xs font-medium text-sushi-text-muted block">
+                  <label className="text-2xs font-medium text-admin-text-muted block">
                     Dòng bản quyền (Copyright dưới đáy trang)
                   </label>
                   <Input
@@ -394,7 +394,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                       onFieldChange('copyrightText', e.target.value)
                     }
                     placeholder="VD: © 2026 HANBI SUSHI Platform. All rights reserved."
-                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-sushi-text"
+                    className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
               </div>

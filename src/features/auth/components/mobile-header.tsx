@@ -14,7 +14,7 @@ export function MobileHeader() {
           aria-hidden="true" 
           className="absolute -inset-1.5 bg-gradient-to-r from-red-600/30 to-amber-600/30 rounded-2xl blur-md opacity-80 pointer-events-none" 
         />
-        <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-red-500/40 flex items-center justify-center bg-sushi-surface shadow-2xl">
+        <div className="relative w-14 h-14 rounded-2xl overflow-hidden border border-red-500/40 flex items-center justify-center bg-admin-surface shadow-2xl">
           <Image
             src="/logo.png"
             alt="Sushi Platform Logo"
@@ -28,12 +28,12 @@ export function MobileHeader() {
       </div>
 
       {/* Brand Title */}
-      <h1 className="text-sushi-text font-black text-xl tracking-wider font-sans">
+      <h1 className="text-admin-text font-black text-xl tracking-wider font-sans">
         SUSHI PLATFORM
       </h1>
 
       {/* Subtle Station Status Badge */}
-      <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-sushi-surface/90 border border-sushi-border text-sushi-text-muted text-2xs font-sans shadow-xs">
+      <div className="mt-2 inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-admin-surface/90 border border-admin-border text-admin-text-muted text-2xs font-sans shadow-xs">
         <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
         <span>{t('brandShowcase.badge')}</span>
       </div>

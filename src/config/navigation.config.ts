@@ -60,6 +60,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     groupKey: 'dashboard.navGroupSales',
     icon: ChartBar,
     exact: true,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'],
   },
   {
     key: 'orders',
@@ -68,6 +69,14 @@ export const NAV_ITEMS: readonly NavItem[] = [
     groupKey: 'dashboard.navGroupSales',
     icon: Package,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'],
+  },
+  {
+    key: 'deliveries',
+    path: '/dashboard/deliveries',
+    labelKey: 'dashboard.deliveries',
+    groupKey: 'dashboard.navGroupSales',
+    icon: Truck,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'SHIPPER'],
   },
   {
     key: 'customers',
@@ -239,4 +248,14 @@ export function getNavIndex(pathname: string): number {
   const activeKey = getActiveNavKey(pathname);
   const idx = BOTTOM_NAV_ITEMS.findIndex((item) => item.key === activeKey);
   return idx >= 0 ? idx : 0;
+}
+
+/**
+ * Đường dẫn mặc định sau đăng nhập hoặc khi chuyển hướng phân quyền theo vai trò
+ */
+export function getDefaultDashboardPath(role?: UserRole | string): string {
+  if (role === 'SHIPPER') {
+    return '/dashboard/deliveries';
+  }
+  return '/dashboard';
 }

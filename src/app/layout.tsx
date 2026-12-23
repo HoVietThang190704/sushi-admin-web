@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Geist_Mono } from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider, App } from 'antd';
@@ -19,6 +19,13 @@ const geistMono = Geist_Mono({
   subsets: ['latin'],
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
   title: 'Sushi Platform - Quản Trị Hệ Thống',
   description: 'Trang quản trị chuỗi nhà hàng Sushi & Bếp trung tâm',
@@ -35,7 +42,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="vi" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen bg-sushi-bg text-sushi-text antialiased font-sans">
+      <body className="min-h-screen bg-admin-bg text-admin-text antialiased font-sans overflow-x-clip">
         <AntdRegistry>
           <ConfigProvider theme={antdThemeConfig}>
             <App>

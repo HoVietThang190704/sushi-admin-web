@@ -123,9 +123,9 @@ export function OrderDetailModal({
       key: 'productName',
       render: (name: string, item: OrderItem) => (
         <div>
-          <div className="font-semibold text-sushi-text">{name}</div>
+          <div className="font-semibold text-admin-text">{name}</div>
           {item.note && (
-            <div className="text-xs text-sushi-text-muted italic mt-0.5">
+            <div className="text-xs text-admin-text-muted italic mt-0.5">
               Ghi chú: {item.note}
             </div>
           )}
@@ -139,7 +139,7 @@ export function OrderDetailModal({
       align: 'right' as const,
       width: 135,
       render: (price: number) => (
-        <span className="font-mono text-sushi-text-muted">
+        <span className="font-mono text-admin-text-muted">
           {formatCurrency(price)}
         </span>
       ),
@@ -151,7 +151,7 @@ export function OrderDetailModal({
       align: 'center' as const,
       width: 95,
       render: (qty: number) => (
-        <span className="inline-block px-2.5 py-0.5 rounded-md bg-sushi-gold/15 text-sushi-gold font-bold font-mono text-xs">
+        <span className="inline-block px-2.5 py-0.5 rounded-md bg-admin-gold/15 text-admin-gold font-bold font-mono text-xs">
           x{qty}
         </span>
       ),
@@ -163,7 +163,7 @@ export function OrderDetailModal({
       align: 'right' as const,
       width: 145,
       render: (subtotal: number) => (
-        <span className="font-semibold font-mono text-sushi-text">
+        <span className="font-semibold font-mono text-admin-text">
           {formatCurrency(subtotal)}
         </span>
       ),
@@ -218,7 +218,7 @@ export function OrderDetailModal({
               className={`flex-1 sm:flex-none h-10 px-4 sm:px-5 rounded-xl font-semibold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all ${
                 isTransferUnpaid
                   ? 'bg-zinc-800 text-zinc-500 border border-zinc-700 cursor-not-allowed'
-                  : 'bg-sushi-primary hover:bg-sushi-primary-hover text-white cursor-pointer disabled:opacity-60'
+                  : 'bg-admin-primary hover:bg-admin-primary-hover text-white cursor-pointer disabled:opacity-60'
               }`}
               title={
                 isTransferUnpaid
@@ -335,17 +335,17 @@ export function OrderDetailModal({
       destroyOnHidden
       title={
         <div className="flex items-start sm:items-center gap-2.5 sm:pr-6">
-          <div className="hidden sm:flex w-9 h-9 rounded-xl bg-sushi-gold/15 text-sushi-gold items-center justify-center border border-sushi-gold/30 shrink-0">
+          <div className="hidden sm:flex w-9 h-9 rounded-xl bg-admin-gold/15 text-admin-gold items-center justify-center border border-admin-gold/30 shrink-0">
             <Receipt size={20} weight="fill" />
           </div>
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2 flex-wrap">
               <Receipt
                 size={18}
-                className="text-sushi-gold shrink-0 sm:hidden"
+                className="text-admin-gold shrink-0 sm:hidden"
                 weight="fill"
               />
-              <span className="font-mono font-bold text-base sm:text-lg text-sushi-text tracking-wide">
+              <span className="font-mono font-bold text-base sm:text-lg text-admin-text tracking-wide">
                 {order.code}
               </span>
               <OrderStatusBadge status={order.status} />
@@ -359,7 +359,7 @@ export function OrderDetailModal({
                 </span>
               )}
             </div>
-            <div className="text-2xs sm:text-xs text-sushi-text-muted mt-0.5 font-mono">
+            <div className="text-2xs sm:text-xs text-admin-text-muted mt-0.5 font-mono">
               {new Date(order.createdAt).toLocaleString('vi-VN')}
             </div>
           </div>
@@ -382,19 +382,19 @@ export function OrderDetailModal({
 
         {/* 1. Thông tin Khách hàng & Thanh toán (Responsive 1 -> 2 cột) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="p-3.5 rounded-xl bg-sushi-surface/80 border border-sushi-border/80 flex items-start justify-between gap-2">
+          <div className="p-3.5 rounded-xl bg-admin-surface/80 border border-admin-border/80 flex items-start justify-between gap-2">
             <div className="space-y-1 min-w-0">
-              <span className="text-2xs uppercase tracking-wider font-semibold text-sushi-text-muted flex items-center gap-1.5">
-                <User size={14} className="text-sushi-gold" />{' '}
+              <span className="text-2xs uppercase tracking-wider font-semibold text-admin-text-muted flex items-center gap-1.5">
+                <User size={14} className="text-admin-gold" />{' '}
                 {t('ordersPage.modalCustomer')}
               </span>
-              <div className="font-bold text-sm text-sushi-text truncate">
+              <div className="font-bold text-sm text-admin-text truncate">
                 {order.customerName}
               </div>
               <div className="pt-0.5">
                 <a
                   href={`tel:${order.customerPhone}`}
-                  className="inline-flex items-center gap-1.5 text-xs text-sushi-gold font-mono font-semibold hover:underline"
+                  className="inline-flex items-center gap-1.5 text-xs text-admin-gold font-mono font-semibold hover:underline"
                 >
                   <Phone size={13} weight="fill" />
                   <span>{order.customerPhone}</span>
@@ -402,7 +402,7 @@ export function OrderDetailModal({
               </div>
             </div>
             <div className="text-right shrink-0">
-              <span className="text-2xs text-sushi-text-muted block mb-1">
+              <span className="text-2xs text-admin-text-muted block mb-1">
                 Loại hình
               </span>
               <span className="text-2xs font-semibold px-2 py-0.5 rounded bg-cyan-950/60 text-cyan-400 border border-cyan-800/60 inline-flex items-center gap-1">
@@ -412,15 +412,15 @@ export function OrderDetailModal({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-sushi-surface/80 border border-sushi-border/80 flex items-start justify-between gap-2">
+          <div className="p-3.5 rounded-xl bg-admin-surface/80 border border-admin-border/80 flex items-start justify-between gap-2">
             <div className="space-y-1.5 min-w-0">
-              <span className="text-2xs uppercase tracking-wider font-semibold text-sushi-text-muted flex items-center gap-1.5">
-                <CreditCard size={14} className="text-sushi-gold" />{' '}
+              <span className="text-2xs uppercase tracking-wider font-semibold text-admin-text-muted flex items-center gap-1.5">
+                <CreditCard size={14} className="text-admin-gold" />{' '}
                 {t('ordersPage.modalPayment')}
               </span>
               <div className="flex items-center gap-2 flex-wrap">
                 <OrderPaymentBadge status={order.paymentStatus} />
-                <span className="text-2xs font-mono text-sushi-text-muted">
+                <span className="text-2xs font-mono text-admin-text-muted">
                   ({order.paymentMethod})
                 </span>
               </div>
@@ -429,7 +429,7 @@ export function OrderDetailModal({
               type="button"
               onClick={handleTogglePayment}
               disabled={updatePaymentMutation.isPending}
-              className="h-8 px-3 rounded-lg border border-sushi-gold/35 bg-sushi-gold/10 hover:bg-sushi-gold/20 text-sushi-gold font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 mt-0.5 disabled:opacity-50"
+              className="h-8 px-3 rounded-lg border border-admin-gold/35 bg-admin-gold/10 hover:bg-admin-gold/20 text-admin-gold font-semibold text-xs inline-flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 mt-0.5 disabled:opacity-50"
             >
               {updatePaymentMutation.isPending && (
                 <CircleNotch size={13} className="animate-spin" />
@@ -462,20 +462,20 @@ export function OrderDetailModal({
         )}
 
         {order.paymentQrUrl && (
-          <div className="p-3 rounded-xl bg-sushi-surface/60 border border-sushi-border/80 flex items-center gap-3 text-xs">
+          <div className="p-3 rounded-xl bg-admin-surface/60 border border-admin-border/80 flex items-center gap-3 text-xs">
             <Image
               src={order.paymentQrUrl}
               alt="Mã QR thanh toán của đơn"
               width={52}
               height={52}
               unoptimized
-              className="w-13 h-13 object-contain rounded-lg border border-sushi-border bg-zinc-950 p-1 shrink-0"
+              className="w-13 h-13 object-contain rounded-lg border border-admin-border bg-zinc-950 p-1 shrink-0"
             />
             <div className="min-w-0 flex-1">
-              <span className="text-2xs text-sushi-text-muted block">
+              <span className="text-2xs text-admin-text-muted block">
                 Mã QR đính kèm đơn:
               </span>
-              <span className="font-semibold text-sushi-gold text-xs">
+              <span className="font-semibold text-admin-gold text-xs">
                 Ảnh mã QR được lưu tại thời điểm đặt hàng
               </span>
             </div>
@@ -484,17 +484,17 @@ export function OrderDetailModal({
 
         {/* Địa chỉ giao hàng tận nơi */}
         {order.address && (
-          <div className="p-3.5 rounded-xl bg-sushi-surface/80 border border-sushi-border/80 flex items-start gap-2.5 text-xs">
+          <div className="p-3.5 rounded-xl bg-admin-surface/80 border border-admin-border/80 flex items-start gap-2.5 text-xs">
             <MapPin
               size={17}
-              className="text-sushi-gold shrink-0 mt-0.5"
+              className="text-admin-gold shrink-0 mt-0.5"
               weight="fill"
             />
             <div className="min-w-0 flex-1">
-              <span className="font-semibold text-sushi-text-muted block text-2xs uppercase tracking-wider mb-0.5">
+              <span className="font-semibold text-admin-text-muted block text-2xs uppercase tracking-wider mb-0.5">
                 {t('ordersPage.modalAddress')}:
               </span>
-              <span className="text-sushi-text font-medium leading-relaxed block text-xs sm:text-sm">
+              <span className="text-admin-text font-medium leading-relaxed block text-xs sm:text-sm">
                 {order.address}
               </span>
             </div>
@@ -517,44 +517,44 @@ export function OrderDetailModal({
         )}
 
         {/* Danh sách món ăn & Hóa đơn tổng tiền (Mobile List / Desktop Table) */}
-        <div className="rounded-xl border border-sushi-border/80 overflow-hidden bg-sushi-surface/40">
-          <div className="px-3.5 sm:px-4 py-2.5 bg-zinc-900/70 border-b border-sushi-border/80 flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-sushi-text">
+        <div className="rounded-xl border border-admin-border/80 overflow-hidden bg-admin-surface/40">
+          <div className="px-3.5 sm:px-4 py-2.5 bg-zinc-900/70 border-b border-admin-border/80 flex items-center justify-between">
+            <span className="text-xs font-bold uppercase tracking-wider text-admin-text">
               {t('ordersPage.modalItemsList')} ({order.items?.length || 0})
             </span>
-            <span className="text-xs text-sushi-gold font-mono font-semibold">
+            <span className="text-xs text-admin-gold font-mono font-semibold">
               {totalItemsCount} {t('common.itemsCount')}
             </span>
           </div>
 
           {/* Mobile compact item rows */}
-          <div className="sm:hidden divide-y divide-sushi-border/50 px-3.5">
+          <div className="sm:hidden divide-y divide-admin-border/50 px-3.5">
             {order.items?.map((item) => (
               <div
                 key={item.id}
                 className="py-2.5 flex items-start justify-between gap-3"
               >
                 <div className="min-w-0 flex-1">
-                  <div className="font-semibold text-xs text-sushi-text leading-snug">
+                  <div className="font-semibold text-xs text-admin-text leading-snug">
                     {item.productName}
                   </div>
                   {item.note && (
-                    <div className="text-2xs text-sushi-text-muted italic mt-0.5">
+                    <div className="text-2xs text-admin-text-muted italic mt-0.5">
                       Ghi chú: {item.note}
                     </div>
                   )}
-                  <div className="text-2xs text-sushi-text-muted mt-0.5 font-mono">
+                  <div className="text-2xs text-admin-text-muted mt-0.5 font-mono">
                     {item.quantity > 1
                       ? `${item.quantity} × ${formatCurrency(item.unitPrice)}`
                       : formatCurrency(item.unitPrice)}
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-bold text-xs text-sushi-text font-mono">
+                  <div className="font-bold text-xs text-admin-text font-mono">
                     {formatCurrency(item.subtotal)}
                   </div>
                   {item.quantity > 1 && (
-                    <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-sushi-gold/15 text-sushi-gold text-3xs font-bold font-mono">
+                    <span className="inline-block mt-0.5 px-1.5 py-0.2 rounded bg-admin-gold/15 text-admin-gold text-3xs font-bold font-mono">
                       x{item.quantity}
                     </span>
                   )}
@@ -574,11 +574,11 @@ export function OrderDetailModal({
             />
           </div>
 
-          <div className="px-3.5 sm:px-4 py-3 bg-zinc-900/60 border-t border-sushi-border/80 flex items-center justify-between">
-            <span className="text-xs sm:text-sm font-semibold text-sushi-text-muted">
+          <div className="px-3.5 sm:px-4 py-3 bg-zinc-900/60 border-t border-admin-border/80 flex items-center justify-between">
+            <span className="text-xs sm:text-sm font-semibold text-admin-text-muted">
               {t('ordersPage.modalTotalPayment')}:
             </span>
-            <span className="text-lg sm:text-xl font-bold font-mono text-sushi-gold">
+            <span className="text-lg sm:text-xl font-bold font-mono text-admin-gold">
               {formatCurrency(order.totalAmount)}
             </span>
           </div>

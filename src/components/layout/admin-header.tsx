@@ -63,17 +63,17 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
         disabled: true,
         label: (
           <div className="py-1 px-0.5 cursor-default select-text">
-            <div className="font-semibold text-sushi-text text-xs truncate">
+            <div className="font-semibold text-admin-text text-xs truncate">
               {displayName}
             </div>
             {user?.email && (
-              <div className="text-2xs text-sushi-text-dim truncate mt-0.5 font-mono">
+              <div className="text-2xs text-admin-text-dim truncate mt-0.5 font-mono">
                 {user.email}
               </div>
             )}
             {user?.role && (
               <div className="mt-1.5">
-                <span className="inline-block px-1.5 py-0.5 rounded text-3xs font-mono uppercase tracking-wider bg-sushi-surface border border-sushi-border text-sushi-text-muted">
+                <span className="inline-block px-1.5 py-0.5 rounded text-3xs font-mono uppercase tracking-wider bg-admin-surface border border-admin-border text-admin-text-muted">
                   {user.role}
                 </span>
               </div>
@@ -94,7 +94,7 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
 
   return (
     <Header
-      className={`border-b border-sushi-border !px-3.5 sm:!px-6 flex items-center justify-between sticky top-0 z-10 select-none !h-12 md:!h-14 bg-[#0c0d0f]/95 backdrop-blur-md ${className || ''}`}
+      className={`border-b border-admin-border !px-3.5 sm:!px-6 flex items-center justify-between sticky top-0 z-10 select-none !h-12 md:!h-14 bg-[#0c0d0f]/95 backdrop-blur-md ${className || ''}`}
       style={{
         lineHeight: 'normal',
       }}
@@ -104,7 +104,7 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="md:hidden w-8 h-8 -ml-1 rounded-md flex items-center justify-center text-sushi-text-muted hover:text-white hover:bg-sushi-surface active:scale-95 shrink-0 cursor-pointer transition-colors focus:outline-none"
+          className="md:hidden w-8 h-8 -ml-1 rounded-md flex items-center justify-center text-admin-text-muted hover:text-white hover:bg-admin-surface active:scale-95 shrink-0 cursor-pointer transition-colors focus:outline-none"
           aria-label="Open mobile menu"
         >
           <ListIcon size={18} />
@@ -112,11 +112,11 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
 
         {/* Mobile Section Label: Minimalist breadcrumb style */}
         <div className="flex md:hidden items-center gap-1.5 min-w-0">
-          <span className="text-2xs font-mono uppercase tracking-wider text-sushi-text-dim">
+          <span className="text-2xs font-mono uppercase tracking-wider text-admin-text-dim">
             HANBI
           </span>
-          <span className="text-sushi-border text-xs">/</span>
-          <span className="font-medium text-sushi-text text-xs truncate">
+          <span className="text-admin-border text-xs">/</span>
+          <span className="font-medium text-admin-text text-xs truncate">
             {currentNav ? t(currentNav.labelKey) : t('dashboard.overview')}
           </span>
         </div>
@@ -125,16 +125,16 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
         <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-2 text-xs truncate">
           <Link
             href="/dashboard"
-            className="flex items-center gap-1.5 text-sushi-text-dim hover:text-sushi-text transition-colors font-mono uppercase tracking-wider text-2xs"
+            className="flex items-center gap-1.5 text-admin-text-dim hover:text-admin-text transition-colors font-mono uppercase tracking-wider text-2xs"
             title={t('dashboard.breadcrumbHome')}
           >
             <House size={14} />
             <span>HANBI POS</span>
           </Link>
 
-          <span className="text-sushi-border">/</span>
+          <span className="text-admin-border">/</span>
 
-          <span className="font-medium text-sushi-text truncate">
+          <span className="font-medium text-admin-text truncate">
             {currentNav && currentNav.path !== '/dashboard'
               ? t(currentNav.labelKey)
               : t('dashboard.overview')}
@@ -148,34 +148,34 @@ export function AdminHeader({ onOpenMobileMenu, className }: AdminHeaderProps) {
           <LanguageSwitcher />
         </div>
 
-        <div className="hidden md:block h-4 w-px bg-sushi-border" />
+        <div className="hidden md:block h-4 w-px bg-admin-border" />
 
         <Dropdown
           menu={{ items: dropdownMenuItems }}
           trigger={['click']}
           placement="bottomRight"
-          classNames={{ root: 'sushi-dropdown' }}
+          classNames={{ root: 'admin-dropdown' }}
         >
           <button
             type="button"
-            className="flex items-center gap-2 px-1.5 py-1 md:px-2.5 md:py-1 rounded-lg bg-sushi-card border border-sushi-border hover:border-zinc-700 transition-colors cursor-pointer group focus:outline-none"
+            className="flex items-center gap-2 px-1.5 py-1 md:px-2.5 md:py-1 rounded-lg bg-admin-card border border-admin-border hover:border-zinc-700 transition-colors cursor-pointer group focus:outline-none"
             aria-label="User menu"
           >
-            <div className="w-6 h-6 rounded bg-sushi-surface border border-sushi-border flex items-center justify-center text-2xs font-mono font-semibold text-sushi-text shrink-0">
+            <div className="w-6 h-6 rounded bg-admin-surface border border-admin-border flex items-center justify-center text-2xs font-mono font-semibold text-admin-text shrink-0">
               {userInitial}
             </div>
 
-            <span className="text-xs font-medium text-sushi-text max-w-[120px] truncate hidden md:inline">
+            <span className="text-xs font-medium text-admin-text max-w-[120px] truncate hidden md:inline">
               {displayName}
             </span>
 
             {user?.role && (
-              <span className="px-1.5 py-0.5 rounded text-3xs font-mono uppercase tracking-wider bg-sushi-surface text-sushi-text-muted hidden lg:inline">
+              <span className="px-1.5 py-0.5 rounded text-3xs font-mono uppercase tracking-wider bg-admin-surface text-admin-text-muted hidden lg:inline">
                 {user.role}
               </span>
             )}
 
-            <CaretDown size={11} className="text-sushi-text-dim group-hover:text-sushi-text transition-colors" />
+            <CaretDown size={11} className="text-admin-text-dim group-hover:text-admin-text transition-colors" />
           </button>
         </Dropdown>
       </div>

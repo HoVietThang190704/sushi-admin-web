@@ -3,6 +3,7 @@ export type UserRole =
   | 'BRANCH_MANAGER'
   | 'CASHIER'
   | 'KITCHEN_STAFF'
+  | 'SHIPPER'
   | 'CUSTOMER';
 
 export interface UserProfile {

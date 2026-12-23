@@ -8,10 +8,10 @@ import {
   Plus,
   ArrowRight,
   Tooltip,
-  SushiMobileCardList,
-  SushiCardItem,
-  SushiStatusBadge,
-  SushiEmptyState,
+  AdminMobileCardList,
+  AdminCardItem,
+  AdminStatusBadge,
+  AdminEmptyState,
 } from '@/components/ui';
 import { Ingredient } from '../types';
 import { useTranslation } from '@/lib/i18n';
@@ -36,7 +36,7 @@ export function StockBalanceTable({
   const renderStockStatus = (status: Ingredient['status'], size: 'xs' | 'sm' = 'sm') => {
     if (status === 'OUT_OF_STOCK') {
       return (
-        <SushiStatusBadge
+        <AdminStatusBadge
           size={size}
           variant="danger"
           pulse={size === 'sm'}
@@ -46,7 +46,7 @@ export function StockBalanceTable({
     }
     if (status === 'LOW_STOCK') {
       return (
-        <SushiStatusBadge
+        <AdminStatusBadge
           size={size}
           variant="warning"
           label={t('dashboard.alertLow')}
@@ -54,7 +54,7 @@ export function StockBalanceTable({
       );
     }
     return (
-      <SushiStatusBadge
+      <AdminStatusBadge
         size={size}
         variant="success"
         label={t('dashboard.alertSafe')}
@@ -69,7 +69,7 @@ export function StockBalanceTable({
       key: 'code',
       width: 130,
       render: (code: string) => (
-        <span className="px-2.5 py-1 rounded-md bg-sushi-surface border border-sushi-border text-sushi-text-muted text-xs font-mono font-semibold">
+        <span className="px-2.5 py-1 rounded-md bg-admin-surface border border-admin-border text-admin-text-muted text-xs font-mono font-semibold">
           {code}
         </span>
       ),
@@ -79,7 +79,7 @@ export function StockBalanceTable({
       dataIndex: 'name',
       key: 'name',
       render: (name: string) => (
-        <Text strong className="text-sushi-text block text-sm font-sans truncate py-1">
+        <Text strong className="text-admin-text block text-sm font-sans truncate py-1">
           {name}
         </Text>
       ),
@@ -90,7 +90,7 @@ export function StockBalanceTable({
       key: 'unit',
       width: 100,
       render: (unit: string) => (
-        <span className="text-xs text-sushi-text-muted font-medium px-2 py-0.5 rounded bg-sushi-surface/80 border border-sushi-border/60">
+        <span className="text-xs text-admin-text-muted font-medium px-2 py-0.5 rounded bg-admin-surface/80 border border-admin-border/60">
           {unit}
         </span>
       ),
@@ -108,7 +108,7 @@ export function StockBalanceTable({
         return (
           <div className="flex items-baseline space-x-1.5 font-mono">
             <span className={`text-base ${colorClass}`}>{stock}</span>
-            <span className="text-2xs text-sushi-text-dim">{record.unit}</span>
+            <span className="text-2xs text-admin-text-dim">{record.unit}</span>
           </div>
         );
       },
@@ -119,7 +119,7 @@ export function StockBalanceTable({
       key: 'minStock',
       width: 140,
       render: (min: number, record: Ingredient) => (
-        <span className="text-xs text-sushi-text-dim font-mono">
+        <span className="text-xs text-admin-text-dim font-mono">
           {min} {record.unit}
         </span>
       ),
@@ -171,12 +171,12 @@ export function StockBalanceTable({
   return (
     <>
       {/* 1. Giao diện Mobile Card List (< md) */}
-      <SushiMobileCardList
+      <AdminMobileCardList
         items={ingredients}
         pageSize={8}
         loading={loading}
         emptyState={
-          <SushiEmptyState
+          <AdminEmptyState
             isCard
             icon={<CookingPot size={24} />}
             title={t('dashboard.noDataTitle')}
@@ -189,16 +189,16 @@ export function StockBalanceTable({
               ? 'text-red-400 font-bold'
               : item.isAlert
               ? 'text-amber-400 font-bold'
-              : 'text-sushi-text font-bold';
+              : 'text-admin-text font-bold';
 
           return (
-            <SushiCardItem>
+            <AdminCardItem>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
-                  <h4 className="text-sm font-bold text-sushi-text truncate">
+                  <h4 className="text-sm font-bold text-admin-text truncate">
                     {item.name}
                   </h4>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-sushi-text-dim font-mono mt-0.5">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs text-admin-text-dim font-mono mt-0.5">
                     <span className="truncate">{t('dashboard.codeShort')}: {item.code}</span>
                     <span className="shrink-0">· Min: {item.minStock} {item.unit}</span>
                   </div>
@@ -233,16 +233,16 @@ export function StockBalanceTable({
                 </div>
               </div>
 
-              <div className="mt-3 pt-2.5 border-t border-sushi-border/60 flex items-center justify-between text-2xs">
+              <div className="mt-3 pt-2.5 border-t border-admin-border/60 flex items-center justify-between text-2xs">
                 <div className="flex items-baseline space-x-1 font-mono">
-                  <span className="text-sushi-text-dim text-3xs uppercase mr-0.5">{t('dashboard.currentStock')}:</span>
+                  <span className="text-admin-text-dim text-3xs uppercase mr-0.5">{t('dashboard.currentStock')}:</span>
                   <span className={`text-sm ${colorClass}`}>{item.currentStock}</span>
-                  <span className="text-sushi-text-dim">{item.unit}</span>
+                  <span className="text-admin-text-dim">{item.unit}</span>
                 </div>
 
                 {renderStockStatus(item.status, 'xs')}
               </div>
-            </SushiCardItem>
+            </AdminCardItem>
           );
         }}
       />
@@ -261,7 +261,7 @@ export function StockBalanceTable({
           scroll={{ x: 'max-content' }}
           locale={{
             emptyText: (
-              <SushiEmptyState
+              <AdminEmptyState
                 icon={<CookingPot size={26} />}
                 title={t('dashboard.noDataTitle')}
                 description={t('dashboard.noIngredientsDesc')}
