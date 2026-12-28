@@ -5,6 +5,7 @@ import {
   ResponsiveModalDrawer,
   AdminModalFooter,
   CdnImageUploadCard,
+  ImageCropModal,
   Form,
   Input,
   AdminCurrencyInput,
@@ -42,6 +43,7 @@ function ProductFormBody({
   const { t, locale } = useTranslation();
   const [form] = Form.useForm();
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState<string>(initialData?.imageUrl || '');
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { options: categoryOptions } = useCategoryOptions();
@@ -58,7 +60,7 @@ function ProductFormBody({
     }
   }, [locale, form]);
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -67,25 +69,34 @@ function ProductFormBody({
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      message.error('Kích thước ảnh tối đa là 5MB');
+    if (file.size > 15 * 1024 * 1024) {
+      message.error('Kích thước ảnh gốc tối đa là 15MB');
       return;
     }
 
+    setPendingCropFile(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleConfirmCroppedImage = async (croppedFile: File) => {
+    if (croppedFile.size > 5 * 1024 * 1024) {
+      message.error('Kích thước ảnh sau khi cắt tối đa là 5MB');
+      return;
+    }
     try {
       setUploading(true);
-      const result = await catalogApi.uploadImage(file);
+      const result = await catalogApi.uploadImage(croppedFile);
       setImageUrl(result.url);
       form.setFieldValue('imageUrl', result.url);
+      setPendingCropFile(null);
       message.success(t('dashboard.uploadSuccess'));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải ảnh lên thất bại';
       message.error(msg);
     } finally {
       setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
@@ -290,6 +301,13 @@ function ProductFormBody({
           </Form.Item>
         </div>
       )}
+      <ImageCropModal
+        file={pendingCropFile}
+        defaultAspect={4 / 3}
+        previewTitle={form.getFieldValue('name') || 'Món ăn — Hanbi Sushi'}
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={handleConfirmCroppedImage}
+      />
     </Form>
   );
 }

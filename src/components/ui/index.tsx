@@ -552,3 +552,5 @@ export type {
   AdminCurrencyInputProps,
   AdminCopyButtonProps,
 } from './admin-form-controls';
+export { ImageCropModal, IMAGE_CROP_PRESETS } from './image-crop-modal';
+export type { ImageCropModalProps, ImageCropPreset } from './image-crop-modal';

@@ -8,6 +8,7 @@ import {
   AdminSaveBar,
   AdminSectionCard,
   CdnImageUploadCard,
+  ImageCropModal,
   App,
   QrCode,
 } from '@/components/ui';
@@ -22,6 +23,7 @@ export function PaymentSettingsView() {
   const [form] = Form.useForm();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
+  const [pendingCropFile, setPendingCropFile] = useState<File | null>(null);
   const [customQrUrl, setCustomQrUrl] = useState<string | null | undefined>(undefined);
 
   const { data: config, isLoading } = usePaymentConfig();
@@ -43,7 +45,7 @@ export function PaymentSettingsView() {
     }
   }, [config, form]);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -52,24 +54,33 @@ export function PaymentSettingsView() {
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      message.error('Dung lượng ảnh tối đa 5MB!');
+    if (file.size > 15 * 1024 * 1024) {
+      message.error('Dung lượng ảnh gốc tối đa 15MB!');
       return;
     }
 
+    setPendingCropFile(file);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const handleConfirmCroppedQr = async (croppedFile: File) => {
+    if (croppedFile.size > 5 * 1024 * 1024) {
+      message.error('Dung lượng ảnh sau khi cắt tối đa 5MB!');
+      return;
+    }
     try {
       setUploading(true);
-      const res = await catalogApi.uploadImage(file);
+      const res = await catalogApi.uploadImage(croppedFile);
       setCustomQrUrl(res.url);
+      setPendingCropFile(null);
       message.success('Tải ảnh mã QR thành công!');
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Tải ảnh thất bại';
       message.error(msg);
     } finally {
       setUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
@@ -259,6 +270,14 @@ export function PaymentSettingsView() {
           icon={<Check size={17} weight="bold" />}
         />
       </Form>
+
+      <ImageCropModal
+        file={pendingCropFile}
+        defaultAspect={1}
+        previewTitle="Mã QR Thanh Toán — Hanbi Sushi"
+        onCancel={() => setPendingCropFile(null)}
+        onConfirm={handleConfirmCroppedQr}
+      />
     </div>
   );
 }

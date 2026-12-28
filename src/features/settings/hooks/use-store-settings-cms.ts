@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { App } from '@/components/ui';
 import { catalogApi } from '@/features/catalog/api/catalog.api';
 import { useUpdateStoreConfig } from './use-settings';
@@ -77,6 +77,10 @@ export function useStoreSettingsCms(
   const [uploadingTarget, setUploadingTarget] = useState<UploadTarget | null>(
     null,
   );
+  const [pendingCrop, setPendingCrop] = useState<{
+    file: File;
+    target: UploadTarget;
+  } | null>(null);
 
   const banners: HeroBannerItem[] =
     customBanners !== null
@@ -459,7 +463,7 @@ export function useStoreSettingsCms(
     [fileInputRef],
   );
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     const target = targetUploadRef.current;
     if (!file || !target) return;
@@ -469,14 +473,38 @@ export function useStoreSettingsCms(
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      message.error('Dung lượng ảnh tối đa cho phép là 5MB!');
+    if (file.size > 15 * 1024 * 1024) {
+      message.error('Dung lượng ảnh gốc tối đa cho phép là 15MB!');
+      return;
+    }
+
+    setPendingCrop({ file, target });
+    targetUploadRef.current = null;
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
+
+  const cancelCrop = () => setPendingCrop(null);
+
+  const defaultCropAspect = useMemo(() => {
+    const section = pendingCrop?.target.section;
+    if (section === 'branding') return 1;
+    if (section === 'category' || section === 'storyTile') return 4 / 3;
+    return 16 / 9;
+  }, [pendingCrop]);
+
+  const confirmCropUpload = async (croppedFile: File) => {
+    const target = pendingCrop?.target;
+    if (!target) return;
+    if (croppedFile.size > 5 * 1024 * 1024) {
+      message.error('Dung lượng ảnh sau khi cắt tối đa 5MB!');
       return;
     }
 
     try {
       setUploadingTarget(target);
-      const res = await catalogApi.uploadImage(file);
+      const res = await catalogApi.uploadImage(croppedFile);
       if (target.section === 'banner') {
         handleBannerChange(target.id, 'imageUrl', res.url);
       } else if (target.section === 'category') {
@@ -506,6 +534,7 @@ export function useStoreSettingsCms(
           faviconUrl: res.url,
         });
       }
+      setPendingCrop(null);
       message.success('Đã tải ảnh lên Cloudinary CDN thành công!');
     } catch (err: unknown) {
       const msg =
@@ -513,10 +542,6 @@ export function useStoreSettingsCms(
       message.error(msg);
     } finally {
       setUploadingTarget(null);
-      targetUploadRef.current = null;
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
     }
   };
 
@@ -788,6 +813,10 @@ export function useStoreSettingsCms(
     handleBgInputPaste,
     triggerUpload,
     handleFileUpload,
+    pendingCrop,
+    defaultCropAspect,
+    cancelCrop,
+    confirmCropUpload,
     handleSave,
   };
 }
