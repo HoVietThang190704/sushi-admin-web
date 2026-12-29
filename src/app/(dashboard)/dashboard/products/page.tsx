@@ -14,12 +14,15 @@ import {
   MagnifyingGlass,
   Button,
   Funnel,
+  ListIcon,
+  Storefront,
   App,
 } from '@/components/ui';
 import { X } from '@phosphor-icons/react';
 import { exportToExcelWorkbook } from '@/lib/excel-export';
 import {
   Product,
+  ProductViewMode,
   ProductTable,
   CreateProductModal,
   ProductFilterDrawer,
@@ -36,6 +39,7 @@ export default function ProductsPage() {
   const { modal } = App.useApp();
   const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
   const [search, setSearch] = useState('');
+  const [viewMode, setViewMode] = useState<ProductViewMode>('table');
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [isFilterDrawerOpen, setIsFilterDrawerOpen] = useState(false);
@@ -142,7 +146,7 @@ export default function ProductsPage() {
         }
       />
 
-      {/* Unified Toolbar & Table Panel */}
+      {/* Unified Toolbar & Table / Storefront Card Grid Panel */}
       <AdminDataPanel
         toolbarClassName="flex flex-col md:flex-row md:items-center justify-between gap-2.5"
         toolbar={
@@ -150,7 +154,12 @@ export default function ProductsPage() {
             <div className="flex items-center gap-2 flex-1 w-full">
               <div className="flex-1 sm:w-72 min-w-0">
                 <Input
-                  prefix={<MagnifyingGlass size={15} className="text-admin-text-dim mr-1 shrink-0" />}
+                  prefix={
+                    <MagnifyingGlass
+                      size={15}
+                      className="text-admin-text-dim mr-1 shrink-0"
+                    />
+                  }
                   placeholder={t('dashboard.searchProductPlaceholder')}
                   allowClear
                   value={search}
@@ -169,7 +178,8 @@ export default function ProductsPage() {
                   }
                   onClick={() => setIsFilterDrawerOpen(true)}
                   className="h-9 rounded-lg px-2.5 flex items-center justify-center"
-                  title="Mở bộ lọc danh mục"
+                  title={t('productPreview.openFilterDrawerTitle')}
+                  aria-label={t('productPreview.openFilterDrawerTitle')}
                 />
               </div>
 
@@ -177,9 +187,9 @@ export default function ProductsPage() {
                 <Select
                   className="w-full h-9"
                   placeholder={t('dashboard.allCategoriesFilter')}
-                  allowClear
-                  value={selectedCategoryId || undefined}
-                  onChange={(val) => setSelectedCategoryId(val)}
+                  allowClear={Boolean(selectedCategoryId)}
+                  value={selectedCategoryId}
+                  onChange={(val) => setSelectedCategoryId(val || undefined)}
                   options={[
                     { value: '', label: t('dashboard.allCategoriesFilter') },
                     ...categoryOptions,
@@ -188,8 +198,8 @@ export default function ProductsPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between sm:justify-end gap-2 text-2xs font-mono text-admin-text-dim shrink-0">
-              {hasActiveFilters && (
+            <div className="flex items-center justify-between sm:justify-end gap-2.5 shrink-0">
+              {hasActiveFilters ? (
                 <button
                   type="button"
                   onClick={handleResetFilters}
@@ -198,18 +208,66 @@ export default function ProductsPage() {
                   <X size={12} />
                   <span>{t('dashboard.clearFilter')}</span>
                 </button>
+              ) : (
+                <span className="sm:hidden text-2xs font-mono text-admin-text-dim">
+                  {filteredProducts.length}/{products.length} {t('common.itemsCount')}
+                </span>
               )}
-              <span>
+
+              <span className="hidden sm:inline text-2xs font-mono text-admin-text-dim">
                 {filteredProducts.length}/{products.length} {t('common.itemsCount')}
               </span>
+
+              {/* Segmented View Switcher: Admin Table <-> Storefront Menu Cards */}
+              <div
+                role="group"
+                aria-label="Product view mode"
+                className="inline-flex items-center h-9 rounded-lg border border-admin-border bg-admin-surface p-0.5 shrink-0"
+              >
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  title={t('productPreview.viewModeTable')}
+                  className={`inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    viewMode === 'table'
+                      ? 'bg-admin-card text-white border border-admin-border shadow-xs'
+                      : 'text-admin-text-muted hover:text-white border border-transparent'
+                  }`}
+                >
+                  <ListIcon size={14} />
+                  <span className="hidden lg:inline">
+                    {t('productPreview.viewModeTable')}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('storefront')}
+                  title={t('productPreview.viewModeStorefront')}
+                  className={`inline-flex items-center gap-1.5 h-full px-2.5 rounded-md text-xs font-medium transition-colors cursor-pointer ${
+                    viewMode === 'storefront'
+                      ? 'bg-admin-card text-admin-gold border border-admin-gold/35 shadow-xs'
+                      : 'text-admin-text-muted hover:text-white border border-transparent'
+                  }`}
+                >
+                  <Storefront
+                    size={14}
+                    weight={viewMode === 'storefront' ? 'fill' : 'regular'}
+                  />
+                  <span className="hidden lg:inline">
+                    {t('productPreview.viewModeStorefront')}
+                  </span>
+                </button>
+              </div>
             </div>
           </>
         }
       >
-        <div className="p-3 md:p-0">
+        <div className={viewMode === 'storefront' ? 'p-3 sm:p-4' : 'p-3 md:p-0'}>
           <ProductTable
             products={filteredProducts}
             loading={isLoading}
+            viewMode={viewMode}
+            resetKey={`${selectedCategoryId ?? ''}:${search.trim().toLowerCase()}`}
             onEdit={handleOpenEdit}
             onDelete={handleDelete}
           />

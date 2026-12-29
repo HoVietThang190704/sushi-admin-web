@@ -494,6 +494,30 @@ export function useStoreSettingsCms(
     return 16 / 9;
   }, [pendingCrop]);
 
+  const cropPreviewMode = useMemo(() => {
+    return pendingCrop?.target.section === 'branding'
+      ? ('favicon' as const)
+      : ('cms' as const);
+  }, [pendingCrop]);
+
+  const cropPreviewTitle = useMemo(() => {
+    const target = pendingCrop?.target;
+    if (!target) return brandingConfig.siteTitle;
+    if (target.section === 'banner') {
+      const found = banners.find((b) => b.id === target.id);
+      return found?.highlightTitle || brandingConfig.siteTitle;
+    }
+    if (target.section === 'category') {
+      const found = categories.find((c) => c.id === target.id);
+      return found?.title || brandingConfig.siteTitle;
+    }
+    if (target.section === 'news') {
+      const found = newsList.find((n) => n.id === target.id);
+      return found?.title || brandingConfig.siteTitle;
+    }
+    return brandingConfig.siteTitle;
+  }, [pendingCrop, banners, categories, newsList, brandingConfig.siteTitle]);
+
   const confirmCropUpload = async (croppedFile: File) => {
     const target = pendingCrop?.target;
     if (!target) return;
@@ -815,6 +839,8 @@ export function useStoreSettingsCms(
     handleFileUpload,
     pendingCrop,
     defaultCropAspect,
+    cropPreviewMode,
+    cropPreviewTitle,
     cancelCrop,
     confirmCropUpload,
     handleSave,

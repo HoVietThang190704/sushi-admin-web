@@ -218,7 +218,8 @@ export function StoreSettingsView() {
       <ImageCropModal
         file={cms.pendingCrop?.file ?? null}
         defaultAspect={cms.defaultCropAspect}
-        previewTitle="Hanbi Sushi — Tinh hoa ẩm thực Nhật"
+        previewMode={cms.cropPreviewMode}
+        previewTitle={cms.cropPreviewTitle}
         onCancel={cms.cancelCrop}
         onConfirm={cms.confirmCropUpload}
       />

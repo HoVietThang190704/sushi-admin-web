@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Form,
   Input,
@@ -88,6 +88,10 @@ export function PaymentSettingsView() {
     setCustomQrUrl(null);
   };
 
+  const handleCancelQrCrop = useCallback(() => {
+    setPendingCropFile(null);
+  }, []);
+
   const handleSave = async (values: {
     bankName: string;
     accountNumber: string;
@@ -129,7 +133,10 @@ export function PaymentSettingsView() {
                 ref={fileInputRef}
                 onChange={handleImageUpload}
                 accept="image/*"
-                className="hidden"
+                hidden
+                aria-hidden="true"
+                tabIndex={-1}
+                style={{ display: 'none' }}
               />
 
               <CdnImageUploadCard
@@ -274,8 +281,9 @@ export function PaymentSettingsView() {
       <ImageCropModal
         file={pendingCropFile}
         defaultAspect={1}
+        previewMode="qr"
         previewTitle="Mã QR Thanh Toán — Hanbi Sushi"
-        onCancel={() => setPendingCropFile(null)}
+        onCancel={handleCancelQrCrop}
         onConfirm={handleConfirmCroppedQr}
       />
     </div>

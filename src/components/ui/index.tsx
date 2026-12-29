@@ -381,6 +381,7 @@ export interface AdminMobileCardListProps<T> {
   keyExtractor?: (item: T, index: number) => string | number;
   className?: string;
   pageSize?: number;
+  resetKey?: string;
 }
 
 export function AdminMobileCardList<T>({
@@ -391,12 +392,19 @@ export function AdminMobileCardList<T>({
   keyExtractor,
   className = '',
   pageSize = 8,
+  resetKey,
 }: AdminMobileCardListProps<T>) {
   const { t } = useTranslation();
-  const [currentPage, setCurrentPage] = React.useState(1);
+  const scopeKey = resetKey ?? String(items.length);
+  const [paginationState, setPaginationState] = React.useState({
+    scopeKey,
+    page: 1,
+  });
 
   const totalPages = pageSize ? Math.max(1, Math.ceil(items.length / pageSize)) : 1;
-  const activePage = Math.min(Math.max(1, currentPage), totalPages);
+  const rawPage =
+    paginationState.scopeKey === scopeKey ? paginationState.page : 1;
+  const activePage = Math.min(Math.max(1, rawPage), totalPages);
 
   const displayItems = React.useMemo(() => {
     if (!pageSize || items.length <= pageSize) return items;
@@ -437,7 +445,9 @@ export function AdminMobileCardList<T>({
                 current={activePage}
                 total={items.length}
                 pageSize={pageSize}
-                onChange={setCurrentPage}
+                onChange={(nextPage) =>
+                  setPaginationState({ scopeKey, page: nextPage })
+                }
                 size="small"
               />
             </div>
@@ -553,4 +563,18 @@ export type {
   AdminCopyButtonProps,
 } from './admin-form-controls';
 export { ImageCropModal, IMAGE_CROP_PRESETS } from './image-crop-modal';
-export type { ImageCropModalProps, ImageCropPreset } from './image-crop-modal';
+export type {
+  ImageCropModalProps,
+  ImageCropPreset,
+  ImageCropPreviewMode,
+  ImageCropProductMeta,
+} from './image-crop-modal';
+export {
+  StorefrontProductCard,
+  StorefrontProductPreviewPanel,
+} from './storefront-product-card';
+export type {
+  StorefrontCardViewport,
+  StorefrontProductCardProps,
+  StorefrontProductPreviewPanelProps,
+} from './storefront-product-card';

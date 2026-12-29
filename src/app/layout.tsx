@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Geist, Geist_Mono, Lora } from 'next/font/google';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
 import { ConfigProvider, App } from 'antd';
 import { antdThemeConfig } from '@/lib/theme';
@@ -17,6 +17,14 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+});
+
+const loraSerif = Lora({
+  weight: ['500', '600'],
+  subsets: ['latin', 'vietnamese'],
+  variable: '--font-lora',
+  display: 'swap',
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -41,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`${geistSans.variable} ${geistMono.variable}`} suppressHydrationWarning>
+    <html lang="vi" className={`${geistSans.variable} ${geistMono.variable} ${loraSerif.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-admin-bg text-admin-text antialiased font-sans overflow-x-clip">
         <AntdRegistry>
           <ConfigProvider theme={antdThemeConfig}>
