@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Form, Storefront, AdminSaveBar, Tabs } from '@/components/ui';
+import { Form, Storefront, AdminSaveBar, Tabs, ImageCropModal } from '@/components/ui';
 import { FloppyDisk, Images } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig } from '../hooks/use-settings';
@@ -214,6 +214,15 @@ export function StoreSettingsView() {
           />
         </div>
       </Form>
+
+      <ImageCropModal
+        file={cms.pendingCrop?.file ?? null}
+        defaultAspect={cms.defaultCropAspect}
+        previewMode={cms.cropPreviewMode}
+        previewTitle={cms.cropPreviewTitle}
+        onCancel={cms.cancelCrop}
+        onConfirm={cms.confirmCropUpload}
+      />
     </div>
   );
 }

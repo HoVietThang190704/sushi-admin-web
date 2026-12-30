@@ -33,11 +33,13 @@ export type AdminCurrencyInputProps = InputNumberProps<number>;
 export function AdminCurrencyInput({
   min = 0,
   className,
+  style,
   ...rest
 }: AdminCurrencyInputProps) {
   return (
     <InputNumber<number>
       min={min}
+      style={{ width: '100%', ...style }}
       className={className || 'w-full'}
       formatter={(value) =>
         value !== undefined && value !== null
@@ -75,11 +77,17 @@ export function AdminCopyButton({
 
   const handleCopy = (e: React.MouseEvent<HTMLElement>) => {
     e.stopPropagation();
-    if (!text) return;
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    message.success(successMessage);
-    setTimeout(() => setCopied(false), 2000);
+    if (!text || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard.writeText(text).then(
+      () => {
+        setCopied(true);
+        message.success(successMessage);
+        setTimeout(() => setCopied(false), 2000);
+      },
+      () => {
+        // Ignore clipboard errors on insecure HTTP contexts
+      },
+    );
   };
 
   return (
