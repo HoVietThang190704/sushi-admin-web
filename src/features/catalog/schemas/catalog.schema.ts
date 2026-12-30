@@ -46,7 +46,13 @@ export const createProductSchemaFactory = (t: (key: TranslationKey) => string) =
     sellingPrice: z.coerce
       .number({ error: t('validation.productPriceRequired') })
       .positive(t('validation.productPricePositive')),
-    imageUrl: z.string().url(t('validation.productImageInvalid')).optional().or(z.literal('')),
+    imageUrl: z
+      .string()
+      .trim()
+      .pipe(
+        z.string().url(t('validation.productImageInvalid')).or(z.literal('')),
+      )
+      .optional(),
     description: z.string().max(2000).optional(),
     accompaniments: z.string().max(500).optional(),
     isActive: z.boolean().optional(),
@@ -69,7 +75,11 @@ export const createProductSchema = z.object({
   sellingPrice: z.coerce
     .number({ error: 'Vui lòng nhập giá bán' })
     .positive('Giá bán phải lớn hơn 0'),
-  imageUrl: z.string().url('Đường dẫn ảnh không hợp lệ').optional().or(z.literal('')),
+  imageUrl: z
+    .string()
+    .trim()
+    .pipe(z.string().url('Đường dẫn ảnh không hợp lệ').or(z.literal('')))
+    .optional(),
   description: z.string().max(2000).optional(),
   accompaniments: z.string().max(500).optional(),
   isActive: z.boolean().optional(),

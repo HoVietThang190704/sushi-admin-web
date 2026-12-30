@@ -4,6 +4,7 @@
   /* Fonts */
   --font-sans: var(--font-geist-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-serif: var(--font-lora), Georgia, "Times New Roman", serif;
 
   /* Typography Scale Tokens */
   --text-3xs: 0.625rem;  /* 10px */
@@ -417,4 +418,50 @@ input:-webkit-autofill:active {
 
 .admin-no-scrollbar::-webkit-scrollbar {
   display: none;
+}
+
+input[type="file"][hidden] {
+  display: none !important;
+}
+
+/* Khóa chặt cuộn trang nền phía sau (cả thẻ html & body) khi bất kỳ Modal / Drawer / Confirm nào đang mở */
+html[data-admin-scroll-locked="true"],
+html:has(body.ant-scrolling-effect),
+html:has(.ant-drawer-open) {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+html[data-admin-scroll-locked="true"] body,
+html:has(body.ant-scrolling-effect) body,
+html:has(.ant-drawer-open) body {
+  overscroll-behavior: none !important;
+}
+
+.ant-modal-wrap {
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+
+.ant-modal-body,
+.ant-drawer-body {
+  overscroll-behavior: contain;
+}
+
+.admin-thin-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #2e313a transparent;
+}
+
+.admin-thin-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.admin-thin-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.admin-thin-scrollbar::-webkit-scrollbar-thumb {
+  background-color: #2e313a;
+  border-radius: 9999px;
 }

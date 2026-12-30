@@ -1,10 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useId } from 'react';
 import { Modal, Drawer } from 'antd';
 import { X } from '@phosphor-icons/react';
 import { useIsMobile } from '@/lib/hooks/use-is-mobile';
+import { useTranslation } from '@/lib/i18n';
 import { ADMIN_COLORS } from '@/lib/theme';
+
+const activeScrollLockIds = new Set<string>();
+
+function acquireViewportScrollLock(lockId: string): void {
+  if (typeof document === 'undefined') return;
+  activeScrollLockIds.add(lockId);
+  document.documentElement.setAttribute('data-admin-scroll-locked', 'true');
+}
+
+function releaseViewportScrollLock(lockId: string): void {
+  if (typeof document === 'undefined') return;
+  activeScrollLockIds.delete(lockId);
+
+  if (activeScrollLockIds.size === 0) {
+    document.documentElement.removeAttribute('data-admin-scroll-locked');
+  }
+}
 
 export interface ResponsiveModalDrawerProps {
   open: boolean;
@@ -32,17 +50,31 @@ export function ResponsiveModalDrawer({
   destroyOnHidden,
   destroyOnClose,
   className,
-  maxHeight = '90vh',
+  maxHeight,
   footer,
   closable = true,
   maskClosable = true,
   keyboard = true,
-  centered = false,
+  centered = true,
 }: ResponsiveModalDrawerProps) {
+  const { t } = useTranslation();
   const isMobile = useIsMobile();
+  const lockId = useId();
   const shouldDestroy = destroyOnHidden ?? destroyOnClose ?? true;
+  const drawerMaxHeight = maxHeight ?? '90vh';
+  const desktopBodyMaxHeight = maxHeight
+    ? `calc(${maxHeight} - 124px)`
+    : 'calc(92vh - 124px)';
 
-  // Desktop (>= 768px): Căn giữa dạng Modal chuẩn
+  useEffect(() => {
+    if (!open) return;
+    acquireViewportScrollLock(lockId);
+    return () => {
+      releaseViewportScrollLock(lockId);
+    };
+  }, [open, lockId]);
+
+  // Desktop (>= 768px): Căn giữa màn hình, ghim Header/Footer và chỉ cuộn gọn phần thân bên trong khi màn hình thấp
   if (!isMobile) {
     return (
       <Modal
@@ -56,7 +88,14 @@ export function ResponsiveModalDrawer({
         footer={footer ?? null}
         destroyOnHidden={shouldDestroy}
         width={width}
-        className={className}
+        styles={{
+          body: {
+            maxHeight: desktopBodyMaxHeight,
+            overflowY: 'auto',
+            overflowX: 'hidden',
+          },
+        }}
+        className={`[&_.ant-modal-body]:admin-thin-scrollbar ${className || ''}`}
       >
         {children}
       </Modal>
@@ -75,19 +114,19 @@ export function ResponsiveModalDrawer({
       size="auto"
       destroyOnHidden={shouldDestroy}
       styles={{
-        wrapper: { maxHeight },
+        wrapper: { maxHeight: drawerMaxHeight },
         section: {
           borderTopLeftRadius: '24px',
           borderTopRightRadius: '24px',
           overflow: 'hidden',
-          maxHeight,
+          maxHeight: drawerMaxHeight,
           backgroundColor: ADMIN_COLORS.card,
         },
         body: {
           padding: 0,
           display: 'flex',
           flexDirection: 'column',
-          maxHeight,
+          maxHeight: drawerMaxHeight,
           backgroundColor: ADMIN_COLORS.card,
         },
       }}
@@ -104,7 +143,7 @@ export function ResponsiveModalDrawer({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Đóng"
+              aria-label={t('dashboard.closeBtn')}
               className="w-8 h-8 rounded-full flex items-center justify-center text-admin-text-muted hover:text-white hover:bg-admin-surface transition-colors shrink-0 cursor-pointer"
             >
               <X size={18} />

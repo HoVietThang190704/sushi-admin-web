@@ -252,12 +252,14 @@ export interface CdnImageUploadCardProps {
 }
 
 export function isRenderableImageUrl(url?: string | null): boolean {
-  if (!url) return false;
+  const clean = url?.trim();
+  if (!clean) return false;
   return (
-    url.startsWith('/') ||
-    url.startsWith('http://') ||
-    url.startsWith('https://') ||
-    url.startsWith('data:image/')
+    clean.startsWith('/') ||
+    clean.startsWith('http://') ||
+    clean.startsWith('https://') ||
+    clean.startsWith('data:image/') ||
+    clean.startsWith('blob:')
   );
 }
 

@@ -1,11 +1,16 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import {
   ResponsiveModalDrawer,
+  StorefrontProductPreviewPanel,
+  isRenderableImageUrl,
   Button,
   Spin,
+  CaretDown,
+  CaretUp,
+  Storefront,
   ForkKnife,
   CookingPot,
   Copy,
@@ -35,6 +40,7 @@ export function ProductDetailModal({
 }: ProductDetailModalProps) {
   const { t, locale } = useTranslation();
   const { formatCurrency } = useFormatCurrency();
+  const [showStorefrontPreview, setShowStorefrontPreview] = useState(true);
 
   const { data: detailProduct } = useProductDetail(
     open && product ? product.id : undefined,
@@ -55,9 +61,18 @@ export function ProductDetailModal({
   }, 0);
 
   const handleCopy = (text: string) => {
-    navigator.clipboard.writeText(text);
-    message.success(`${t('dashboard.copied')}: ${text}`);
+    if (!text || !navigator.clipboard?.writeText) return;
+    void navigator.clipboard.writeText(text).then(
+      () => {
+        message.success(`${t('dashboard.copied')}: ${text}`);
+      },
+      () => {
+        // Ignore clipboard errors on insecure HTTP contexts
+      },
+    );
   };
+
+  const hasValidHeroImage = isRenderableImageUrl(activeProduct.imageUrl);
 
   const dateLocale = locale === 'en' ? 'en-US' : 'vi-VN';
 
@@ -66,7 +81,7 @@ export function ProductDetailModal({
       open={open}
       onClose={onClose}
       destroyOnHidden
-      width={600}
+      width={620}
       title={
         <div className="flex items-center gap-2 font-bold text-admin-text text-sm sm:text-base">
           <ForkKnife size={20} className="text-admin-gold shrink-0" weight="fill" />
@@ -99,58 +114,93 @@ export function ProductDetailModal({
     >
       <div className="space-y-4 py-1">
         {/* 1. Hero Card: Ảnh món ăn, Tên, Phân loại, Trạng thái & Giá bán */}
-        <div className="p-3.5 sm:p-4 rounded-2xl bg-admin-surface/60 border border-admin-border/80 flex items-start gap-3.5">
-          <div className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden border border-admin-border bg-admin-card flex items-center justify-center shrink-0 shadow-md">
-            {activeProduct.imageUrl ? (
-              <Image
-                src={activeProduct.imageUrl}
-                alt={activeProduct.name}
-                width={96}
-                height={96}
-                className="object-cover w-full h-full"
-                unoptimized
-              />
-            ) : (
-              <ForkKnife size={32} className="text-admin-text-dim" />
-            )}
-          </div>
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-admin-surface/60 border border-admin-border/80 space-y-3">
+          <div className="flex items-start gap-3.5">
+            <div className="w-20 h-24 sm:w-22 sm:h-27 rounded-xl overflow-hidden border border-admin-border bg-admin-card flex items-center justify-center shrink-0 shadow-md">
+              {hasValidHeroImage ? (
+                <Image
+                  src={activeProduct.imageUrl!.trim()}
+                  alt={activeProduct.name}
+                  width={96}
+                  height={120}
+                  className="object-cover w-full h-full"
+                  unoptimized
+                />
+              ) : (
+                <ForkKnife size={32} className="text-admin-text-dim" />
+              )}
+            </div>
 
-          <div className="min-w-0 flex-1 space-y-2">
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-admin-text leading-snug">
-                {activeProduct.name}
-              </h3>
-              <div className="text-xs text-admin-text-muted mt-0.5">
-                {activeProduct.category?.name || t('common.uncategorized')}
+            <div className="min-w-0 flex-1 space-y-2">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold text-admin-text leading-snug">
+                  {activeProduct.name}
+                </h3>
+                <div className="text-xs text-admin-text-muted mt-0.5">
+                  {activeProduct.category?.name || t('common.uncategorized')}
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 flex-wrap">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-medium border ${
+                    activeProduct.isActive
+                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
+                      : 'bg-zinc-500/10 border-zinc-500/25 text-zinc-400'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
+                      activeProduct.isActive ? 'bg-emerald-500' : 'bg-zinc-500'
+                    }`}
+                  />
+                  <span>
+                    {activeProduct.isActive ? t('common.active') : t('common.inactive')}
+                  </span>
+                </span>
+              </div>
+
+              <div className="pt-0.5">
+                <span className="text-lg sm:text-xl font-extrabold text-admin-gold font-mono">
+                  {formatCurrency(activeProduct.sellingPrice)}
+                </span>
               </div>
             </div>
+          </div>
 
-            <div className="flex items-center gap-2 flex-wrap">
-              <span
-                className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-2xs font-medium border ${
-                  activeProduct.isActive
-                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-400'
-                    : 'bg-zinc-500/10 border-zinc-500/25 text-zinc-400'
-                }`}
-              >
-                <span
-                  className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                    activeProduct.isActive ? 'bg-emerald-500' : 'bg-zinc-500'
-                  }`}
-                />
-                <span>
-                  {activeProduct.isActive ? t('common.active') : t('common.inactive')}
-                </span>
+          <div className="pt-2.5 border-t border-admin-border/60 flex items-center justify-between">
+            <button
+              type="button"
+              onClick={() => setShowStorefrontPreview((prev) => !prev)}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-admin-gold hover:text-amber-300 transition-colors cursor-pointer"
+            >
+              <Storefront size={15} weight="fill" />
+              <span>
+                {showStorefrontPreview
+                  ? t('productPreview.detailPreviewToggleHide')
+                  : t('productPreview.detailPreviewToggleShow')}
               </span>
-            </div>
-
-            <div className="pt-0.5">
-              <span className="text-lg sm:text-xl font-extrabold text-admin-gold font-mono">
-                {formatCurrency(activeProduct.sellingPrice)}
-              </span>
-            </div>
+              {showStorefrontPreview ? (
+                <CaretUp size={13} />
+              ) : (
+                <CaretDown size={13} />
+              )}
+            </button>
           </div>
         </div>
+
+        {/* 1.5. Xem trước Card hiển thị trên Web Cửa Hàng & Chia sẻ liên kết */}
+        {showStorefrontPreview && (
+          <StorefrontProductPreviewPanel
+            name={activeProduct.name}
+            sellingPrice={activeProduct.sellingPrice}
+            description={activeProduct.description}
+            imageUrl={activeProduct.imageUrl}
+            categoryName={activeProduct.category?.name}
+            isActive={activeProduct.isActive}
+            sideBySide
+          />
+        )}
 
         {/* 2. Thông số định danh (Bento 2x2) */}
         <div className="grid grid-cols-2 gap-2.5">
