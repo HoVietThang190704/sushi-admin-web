@@ -173,6 +173,16 @@ export {
   Coins,
   NavigationArrow,
   Phone,
+  X,
+  Palette,
+  BookOpenText,
+  Newspaper,
+  Images,
+  Moon,
+  Sun,
+  FloppyDisk,
+  PhoneCall,
+  Bank,
 } from '@phosphor-icons/react';
 
 import React from 'react';

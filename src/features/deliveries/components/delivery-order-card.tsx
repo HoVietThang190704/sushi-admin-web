@@ -18,6 +18,7 @@ import {
   Truck,
 } from '@/components/ui';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
+import { useTranslation } from '@/lib/i18n';
 import { isBankTransferPayment, type Order } from '@/features/orders';
 
 interface DeliveryOrderCardProps {
@@ -55,6 +56,7 @@ export function DeliveryOrderCard({
   onCompleteDelivery,
   onViewDetail,
 }: DeliveryOrderCardProps) {
+  const { t } = useTranslation();
   const { formatCurrency } = useFormatCurrency();
   const [showItems, setShowItems] = useState(false);
 
@@ -66,11 +68,11 @@ export function DeliveryOrderCard({
 
   const statusBadge =
     order.status === 'READY_FOR_PICKUP' ? (
-      <AdminStatusBadge size="xs" variant="warning" label="Chờ nhận" />
+      <AdminStatusBadge size="xs" variant="warning" label={t('deliveriesPage.tabReady')} />
     ) : order.status === 'DELIVERING' ? (
-      <AdminStatusBadge size="xs" variant="info" label="Đang giao" />
+      <AdminStatusBadge size="xs" variant="info" label={t('deliveriesPage.tabDelivering')} />
     ) : (
-      <AdminStatusBadge size="xs" variant="success" label="Đã giao" />
+      <AdminStatusBadge size="xs" variant="success" label={t('deliveriesPage.tabCompleted')} />
     );
 
   return (
@@ -112,7 +114,7 @@ export function DeliveryOrderCard({
           className="h-9 px-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors"
         >
           <Phone size={15} weight="fill" />
-          <span>Gọi khách</span>
+          <span>{t('deliveriesPage.callCustomer')}</span>
         </a>
       </div>
 
@@ -120,7 +122,7 @@ export function DeliveryOrderCard({
       <div className="p-2.5 rounded-xl bg-admin-surface border border-admin-border/80 space-y-2">
         <div className="flex items-start gap-2 text-xs text-admin-text leading-relaxed">
           <MapPin size={15} weight="fill" className="text-admin-primary shrink-0 mt-0.5" />
-          <span>{fullAddress || 'Chưa có địa chỉ chi tiết'}</span>
+          <span>{fullAddress || t('deliveriesPage.noAddress')}</span>
         </div>
         {fullAddress && (
           <a
@@ -130,7 +132,7 @@ export function DeliveryOrderCard({
             className="w-full h-8.5 rounded-lg bg-admin-card border border-admin-border hover:border-admin-gold/50 text-xs font-medium text-admin-gold inline-flex items-center justify-center gap-1.5 transition-colors"
           >
             <NavigationArrow size={14} weight="fill" />
-            <span>Mở Google Maps chỉ đường</span>
+            <span>{t('deliveriesPage.openGoogleMaps')}</span>
           </a>
         )}
       </div>
@@ -143,9 +145,9 @@ export function DeliveryOrderCard({
             <span>
               {isPaid
                 ? isCompleted && !isTransfer
-                  ? 'Đã thu tiền mặt (COD)'
-                  : 'Đã thanh toán — Không thu tiền'
-                : 'Đã giao hàng (Chưa chốt thu COD)'}
+                  ? t('deliveriesPage.paidCodCollected')
+                  : t('deliveriesPage.paidNoCollect')
+                : t('deliveriesPage.deliveredPendingCod')}
             </span>
           </span>
           <span className="font-mono font-semibold text-emerald-400">
@@ -156,7 +158,7 @@ export function DeliveryOrderCard({
         <div className="px-3 py-2.5 rounded-xl bg-amber-500/12 border border-amber-500/35 flex items-center justify-between gap-2">
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-300">
             <Coins size={16} weight="fill" className="text-amber-400" />
-            <span>THU TIỀN MẶT (COD)</span>
+            <span>{t('deliveriesPage.collectCodBanner')}</span>
           </span>
           <span className="font-mono font-bold text-base text-admin-gold">
             {formatCurrency(order.totalAmount)}
@@ -167,7 +169,7 @@ export function DeliveryOrderCard({
       {/* Customer Note (if any) */}
       {order.note && (
         <div className="px-2.5 py-1.5 rounded-lg bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300">
-          <strong>Ghi chú:</strong> {order.note}
+          <strong>{t('deliveriesPage.noteLabel')}</strong> {order.note}
         </div>
       )}
 
@@ -182,7 +184,9 @@ export function DeliveryOrderCard({
             <span className="inline-flex items-center gap-1.5">
               <Package size={14} />
               <span>
-                Chi tiết món ({order.items.length} món · {itemsCount} phần)
+                {t('deliveriesPage.itemsSummary')} ({order.items.length}{' '}
+                {t('deliveriesPage.dishesUnit')} · {itemsCount}{' '}
+                {t('deliveriesPage.portionsUnit')})
               </span>
             </span>
             {showItems ? <CaretUp size={13} /> : <CaretDown size={13} />}
@@ -222,7 +226,7 @@ export function DeliveryOrderCard({
           onClick={() => onAcceptDelivery(order)}
           className="h-11 rounded-xl font-semibold !bg-sky-600 hover:!bg-sky-500 !border-none shadow-sm"
         >
-          Nhận giao đơn này
+          {t('deliveriesPage.acceptOrderBtn')}
         </Button>
       )}
 
@@ -237,8 +241,8 @@ export function DeliveryOrderCard({
           className="h-11 rounded-xl font-semibold !bg-emerald-600 hover:!bg-emerald-500 !border-none shadow-sm"
         >
           {isPaid
-            ? 'Xác nhận đã giao hàng'
-            : `Đã thu ${formatCurrency(order.totalAmount)} & Giao xong`}
+            ? t('deliveriesPage.confirmDeliveredBtn')
+            : `${t('deliveriesPage.collectAndCompletePrefix')} ${formatCurrency(order.totalAmount)} ${t('deliveriesPage.collectAndCompleteSuffix')}`}
         </Button>
       )}
     </AdminCardItem>

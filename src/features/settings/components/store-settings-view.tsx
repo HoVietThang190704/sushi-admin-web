@@ -1,8 +1,17 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Form, Storefront, AdminSaveBar, Tabs, ImageCropModal } from '@/components/ui';
-import { FloppyDisk, Images } from '@phosphor-icons/react';
+import {
+  Form,
+  Storefront,
+  AdminSaveBar,
+  Tabs,
+  ImageCropModal,
+  FloppyDisk,
+  Images,
+  Globe,
+  ShieldCheck,
+} from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig } from '../hooks/use-settings';
 import { useStoreSettingsCms } from '../hooks/use-store-settings-cms';
@@ -11,6 +20,7 @@ import { CulinaryNewsSection } from './culinary-news-section';
 import { CuratedCategoriesSection } from './curated-categories-section';
 import { FooterSettingsSection } from './footer-settings-section';
 import { HeroBannersSection } from './hero-banners-section';
+import { LegalSettingsSection } from './legal-settings-section';
 import { StoreBackgroundSection } from './store-background-section';
 import { StoreBrandingSection } from './store-branding-section';
 import { StoreOperationsSection } from './store-operations-section';
@@ -75,13 +85,44 @@ export function StoreSettingsView() {
                 label: (
                   <span className="flex items-center gap-2 font-medium">
                     <Storefront size={16} />
-                    <span>{t('storeSettingsPage.tabOperations')}</span>
+                    <span>{t('storeSettingsPage.tabOperationsBranding')}</span>
                   </span>
                 ),
                 children: (
-                  <StoreOperationsSection
-                    isOrderingEnabled={isOrderingEnabled}
-                  />
+                  <div className="space-y-4 pt-1">
+                    <StoreOperationsSection
+                      isOrderingEnabled={isOrderingEnabled}
+                    />
+                    <StoreBrandingSection
+                      brandingConfig={cms.brandingConfig}
+                      isEditing={cms.isEditingBranding}
+                      onChangeEditing={cms.setIsEditingBranding}
+                      isUploading={cms.uploadingTarget?.section === 'branding'}
+                      isUploadingOgImage={
+                        cms.uploadingTarget?.section === 'ogImage'
+                      }
+                      onRestoreDefault={cms.handleRestoreDefaultBranding}
+                      onFieldChange={cms.handleBrandingFieldChange}
+                      onTriggerUpload={() =>
+                        cms.triggerUpload('branding', 'branding')
+                      }
+                      onUrlInputChange={(val) =>
+                        cms.handleBgUrlInputChange('branding', val)
+                      }
+                      onInputPaste={(e) =>
+                        cms.handleBgInputPaste('branding', e)
+                      }
+                      onTriggerOgUpload={() =>
+                        cms.triggerUpload('ogImage', 'ogImage')
+                      }
+                      onOgUrlInputChange={(val) =>
+                        cms.handleBgUrlInputChange('ogImage', val)
+                      }
+                      onOgInputPaste={(e) =>
+                        cms.handleBgInputPaste('ogImage', e)
+                      }
+                    />
+                  </div>
                 ),
               },
               {
@@ -94,24 +135,6 @@ export function StoreSettingsView() {
                 ),
                 children: (
                   <div className="space-y-4 pt-1">
-                    <StoreBrandingSection
-                      brandingConfig={cms.brandingConfig}
-                      isEditing={cms.isEditingBranding}
-                      onChangeEditing={cms.setIsEditingBranding}
-                      isUploading={cms.uploadingTarget?.section === 'branding'}
-                      onRestoreDefault={cms.handleRestoreDefaultBranding}
-                      onFieldChange={cms.handleBrandingFieldChange}
-                      onTriggerUpload={() =>
-                        cms.triggerUpload('branding', 'branding')
-                      }
-                      onUrlInputChange={(val) =>
-                        cms.handleBgUrlInputChange('branding', val)
-                      }
-                      onInputPaste={(e) =>
-                        cms.handleBgInputPaste('branding', e)
-                      }
-                    />
-
                     <StoreBackgroundSection
                       backgroundConfig={cms.backgroundConfig}
                       isEditing={cms.isEditingStoreBg}
@@ -182,9 +205,22 @@ export function StoreSettingsView() {
                       onRestoreDefault={cms.handleRestoreDefaultNews}
                       onTriggerUpload={(id) => cms.triggerUpload('news', id)}
                     />
-
+                  </div>
+                ),
+              },
+              {
+                key: 'footer',
+                label: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <Globe size={16} />
+                    <span>{t('storeSettingsPage.tabFooterSocial')}</span>
+                  </span>
+                ),
+                children: (
+                  <div className="space-y-4 pt-1">
                     <FooterSettingsSection
                       footerConfig={cms.footerConfig}
+                      siteName={cms.brandingConfig.siteName}
                       editingFooterBlock={cms.editingFooterBlock}
                       onChangeEditingFooterBlock={cms.setEditingFooterBlock}
                       isUploading={cms.uploadingTarget?.section === 'footerBg'}
@@ -201,6 +237,21 @@ export function StoreSettingsView() {
                       }
                     />
                   </div>
+                ),
+              },
+              {
+                key: 'legal',
+                label: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <ShieldCheck size={16} />
+                    <span>{t('storeSettingsPage.tabLegalPolicies')}</span>
+                  </span>
+                ),
+                children: (
+                  <LegalSettingsSection
+                    footerConfig={cms.footerConfig}
+                    onFieldChange={cms.handleFooterFieldChange}
+                  />
                 ),
               },
             ]}

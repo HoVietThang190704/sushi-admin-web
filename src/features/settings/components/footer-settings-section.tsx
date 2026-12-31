@@ -2,16 +2,16 @@
 
 import React from 'react';
 import {
-  Button,
+  AdminModalFooter,
   CdnUrlUploadBox,
   Input,
   isRenderableImageUrl,
+  Palette,
   ResponsiveModalDrawer,
   SettingRangeSlider,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { Palette } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 import { FooterConfig } from '../types';
 import {
@@ -24,6 +24,7 @@ import { FooterBlockKey } from './store-settings-defaults';
 
 export interface FooterSettingsSectionProps {
   footerConfig: Required<FooterConfig>;
+  siteName?: string;
   editingFooterBlock: FooterBlockKey | null;
   onChangeEditingFooterBlock: (key: FooterBlockKey | null) => void;
   isUploading: boolean;
@@ -39,6 +40,7 @@ export interface FooterSettingsSectionProps {
 
 export const FooterSettingsSection = React.memo(function FooterSettingsSection({
   footerConfig,
+  siteName,
   editingFooterBlock,
   onChangeEditingFooterBlock,
   isUploading,
@@ -133,6 +135,13 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
           open={!!editingFooterBlock}
           onClose={() => onChangeEditingFooterBlock(null)}
           width={780}
+          footer={
+            <AdminModalFooter
+              hideCancel
+              submitText="Xong"
+              onSubmit={() => onChangeEditingFooterBlock(null)}
+            />
+          }
           title={
             <div className="flex items-center gap-2">
               <Palette size={18} className="text-admin-gold shrink-0" />
@@ -187,7 +196,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1 max-w-md">
                         <div className="text-sm font-bold tracking-wider text-amber-400">
-                          HANBI SUSHI • 伝統江戸寿司
+                          {siteName?.trim() || 'THƯƠNG HIỆU'}
                         </div>
                         <p className="text-2xs text-zinc-300 line-clamp-2 leading-relaxed">
                           {footerConfig.brandDescription}
@@ -397,18 +406,89 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                     className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                   />
                 </div>
+
+                <div className="pt-2 border-t border-admin-border/60 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-2xs font-semibold uppercase tracking-wider text-admin-gold">
+                      Liên kết Mạng xã hội (để trống sẽ tự ẩn)
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div className="space-y-1">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
+                        Facebook Fanpage
+                      </label>
+                      <Input
+                        value={footerConfig.facebookUrl}
+                        onChange={(e) =>
+                          onFieldChange('facebookUrl', e.target.value)
+                        }
+                        placeholder="https://facebook.com/hanbisushi"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
+                        Zalo (Link hoặc SĐT Zalo)
+                      </label>
+                      <Input
+                        value={footerConfig.zaloUrl}
+                        onChange={(e) =>
+                          onFieldChange('zaloUrl', e.target.value)
+                        }
+                        placeholder="https://zalo.me/0909123456 hoặc 0909123456"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
+                        TikTok
+                      </label>
+                      <Input
+                        value={footerConfig.tiktokUrl}
+                        onChange={(e) =>
+                          onFieldChange('tiktokUrl', e.target.value)
+                        }
+                        placeholder="https://tiktok.com/@hanbisushi"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
+                        Instagram
+                      </label>
+                      <Input
+                        value={footerConfig.instagramUrl}
+                        onChange={(e) =>
+                          onFieldChange('instagramUrl', e.target.value)
+                        }
+                        placeholder="https://instagram.com/hanbisushi"
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
+                      />
+                    </div>
+
+                    <div className="space-y-1 sm:col-span-2">
+                      <label className="text-2xs font-medium text-admin-text-muted block">
+                        YouTube (tùy chọn)
+                      </label>
+                      <Input
+                        value={footerConfig.youtubeUrl}
+                        onChange={(e) =>
+                          onFieldChange('youtubeUrl', e.target.value)
+                        }
+                        placeholder="https://youtube.com/@..."
+                        className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             )}
 
-            <div className="pt-2 flex justify-end">
-              <Button
-                type="primary"
-                onClick={() => onChangeEditingFooterBlock(null)}
-                className="px-5 rounded-lg text-xs font-medium"
-              >
-                Xong
-              </Button>
-            </div>
           </div>
         </ResponsiveModalDrawer>
       )}

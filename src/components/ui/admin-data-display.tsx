@@ -167,8 +167,9 @@ export function AdminDataPanel({
 // =============================================================================
 
 export interface AdminModalFooterProps {
-  onCancel: () => void;
+  onCancel?: () => void;
   onSubmit?: () => void;
+  hideCancel?: boolean;
   cancelText?: React.ReactNode;
   submitText?: React.ReactNode;
   submitIcon?: React.ReactNode;
@@ -184,6 +185,7 @@ export interface AdminModalFooterProps {
 export function AdminModalFooter({
   onCancel,
   onSubmit,
+  hideCancel = false,
   cancelText = 'Hủy',
   submitText = 'Lưu',
   submitIcon,
@@ -197,15 +199,21 @@ export function AdminModalFooter({
 }: AdminModalFooterProps) {
   return (
     <div
-      className={`grid grid-cols-2 gap-3 sm:flex sm:justify-end ${className}`}
+      className={`${
+        hideCancel
+          ? 'flex justify-end'
+          : 'grid grid-cols-2 gap-3 sm:flex sm:justify-end'
+      } ${className}`}
     >
-      <Button
-        onClick={onCancel}
-        disabled={loading || cancelDisabled}
-        className="w-full sm:w-auto h-10 sm:h-9 rounded-xl font-medium"
-      >
-        {cancelText}
-      </Button>
+      {!hideCancel && (
+        <Button
+          onClick={onCancel}
+          disabled={loading || cancelDisabled}
+          className="w-full sm:w-auto h-10 sm:h-9 rounded-xl font-medium"
+        >
+          {cancelText}
+        </Button>
+      )}
       <Button
         type="primary"
         htmlType={submitHtmlType}
@@ -221,7 +229,7 @@ export function AdminModalFooter({
             'inset 0 1px 0 rgba(255, 255, 255, 0.16), 0 1px 2px rgba(0, 0, 0, 0.4)',
           color: '#ffffff',
         }}
-        className={`w-full sm:w-auto h-10 sm:h-9 rounded-xl font-semibold transition-all duration-150 cursor-pointer ${submitClassName}`}
+        className={`w-full sm:w-auto h-10 sm:h-9 px-5 rounded-xl font-semibold transition-all duration-150 cursor-pointer ${submitClassName}`}
       >
         {submitText}
       </Button>
