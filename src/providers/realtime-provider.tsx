@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth';
 import { inventoryKeys } from '@/features/inventory/hooks/use-inventory';
 import { catalogKeys } from '@/features/catalog/hooks/use-categories';
 import { orderKeys } from '@/features/orders/hooks/use-orders';
+import { REPORTS_KEYS } from '@/features/reports/hooks/use-reports';
 import { settingsKeys } from '@/features/settings/hooks/use-settings';
 
 export interface RealtimeContextType {
@@ -52,15 +53,36 @@ export function RealtimeProvider({ children }: { children: React.ReactNode }) {
 
     socket.on(
       'realtime:event',
-      (event: { resource?: string; action?: string; branchId?: string | null; [key: string]: unknown }) => {
+      (event: {
+        type?: string;
+        resource?: string;
+        action?: string;
+        branchId?: string | null;
+        [key: string]: unknown;
+      }) => {
         if (event?.resource === 'inventory') {
           queryClient.invalidateQueries({ queryKey: inventoryKeys.all });
         } else if (event?.resource === 'catalog') {
           queryClient.invalidateQueries({ queryKey: catalogKeys.all });
         } else if (event?.resource === 'order') {
-          queryClient.invalidateQueries({ queryKey: orderKeys.all });
-          queryClient.invalidateQueries({ queryKey: settingsKeys.storeConfig });
-          queryClient.invalidateQueries({ queryKey: settingsKeys.paymentConfig });
+          if (event?.type === 'traffic.updated') {
+            if (
+              user?.role === 'SUPER_ADMIN' ||
+              user?.role === 'BRANCH_MANAGER'
+            ) {
+              queryClient.invalidateQueries({
+                queryKey: REPORTS_KEYS.trafficRoot,
+              });
+            }
+          } else {
+            queryClient.invalidateQueries({ queryKey: orderKeys.all });
+            queryClient.invalidateQueries({
+              queryKey: settingsKeys.storeConfig,
+            });
+            queryClient.invalidateQueries({
+              queryKey: settingsKeys.paymentConfig,
+            });
+          }
         }
         setLastEvent(event);
       },
