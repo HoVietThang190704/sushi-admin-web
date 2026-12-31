@@ -345,7 +345,7 @@ export function useStoreSettingsCms(
 
   const uploadBgFileToCdn = useCallback(
     async (
-      section: 'storeBg' | 'footerBg' | 'branding',
+      section: 'storeBg' | 'footerBg' | 'branding' | 'ogImage',
       file: File,
       sourceLabel = 'Đã tải ảnh lên Cloudinary CDN thành công!',
     ): Promise<string | null> => {
@@ -373,6 +373,11 @@ export function useStoreSettingsCms(
             ...(prev ?? brandingConfig),
             faviconUrl: res.url,
           }));
+        } else if (section === 'ogImage') {
+          setCustomBranding((prev) => ({
+            ...(prev ?? brandingConfig),
+            ogImageUrl: res.url,
+          }));
         } else {
           setCustomFooter((prev) => ({
             ...(prev ?? footerConfig),
@@ -397,7 +402,10 @@ export function useStoreSettingsCms(
   );
 
   const handleBgUrlInputChange = useCallback(
-    (section: 'storeBg' | 'footerBg' | 'branding', rawValue: string) => {
+    (
+      section: 'storeBg' | 'footerBg' | 'branding' | 'ogImage',
+      rawValue: string,
+    ) => {
       const trimmed = rawValue.trim();
       if (trimmed.startsWith('data:image/')) {
         const convertedFile = dataUrlToImageFile(trimmed, section);
@@ -419,6 +427,8 @@ export function useStoreSettingsCms(
         handleStoreBgFieldChange('customBgImageUrl', rawValue);
       } else if (section === 'branding') {
         handleBrandingFieldChange('faviconUrl', rawValue);
+      } else if (section === 'ogImage') {
+        handleBrandingFieldChange('ogImageUrl', rawValue);
       } else {
         handleFooterFieldChange('customBgImageUrl', rawValue);
       }
@@ -434,7 +444,7 @@ export function useStoreSettingsCms(
 
   const handleBgInputPaste = useCallback(
     (
-      section: 'storeBg' | 'footerBg' | 'branding',
+      section: 'storeBg' | 'footerBg' | 'branding' | 'ogImage',
       e: React.ClipboardEvent<HTMLInputElement>,
     ) => {
       const files = e.clipboardData?.files;
@@ -490,6 +500,7 @@ export function useStoreSettingsCms(
   const defaultCropAspect = useMemo(() => {
     const section = pendingCrop?.target.section;
     if (section === 'branding') return 1;
+    if (section === 'ogImage') return 1.91;
     if (section === 'category' || section === 'storyTile') return 4 / 3;
     return 16 / 9;
   }, [pendingCrop]);
@@ -556,6 +567,11 @@ export function useStoreSettingsCms(
         setCustomBranding({
           ...brandingConfig,
           faviconUrl: res.url,
+        });
+      } else if (target.section === 'ogImage') {
+        setCustomBranding({
+          ...brandingConfig,
+          ogImageUrl: res.url,
         });
       }
       setPendingCrop(null);
@@ -758,6 +774,11 @@ export function useStoreSettingsCms(
           closingNote: footerConfig.closingNote?.trim() || '',
           addressNote: footerConfig.addressNote?.trim() || '',
           copyrightText: footerConfig.copyrightText?.trim() || '',
+          facebookUrl: footerConfig.facebookUrl?.trim() || '',
+          zaloUrl: footerConfig.zaloUrl?.trim() || '',
+          tiktokUrl: footerConfig.tiktokUrl?.trim() || '',
+          instagramUrl: footerConfig.instagramUrl?.trim() || '',
+          youtubeUrl: footerConfig.youtubeUrl?.trim() || '',
         },
         backgroundConfig: {
           patternPreset: backgroundConfig.patternPreset?.trim() || 'none',
@@ -771,8 +792,11 @@ export function useStoreSettingsCms(
         },
         brandingConfig: {
           faviconUrl: brandingConfig.faviconUrl?.trim() || '',
+          ogImageUrl: brandingConfig.ogImageUrl?.trim() || '',
+          siteName: brandingConfig.siteName?.trim() || '',
           siteTitle: brandingConfig.siteTitle?.trim() || '',
           siteDescription: brandingConfig.siteDescription?.trim() || '',
+          keywords: brandingConfig.keywords?.trim() || '',
         },
       });
       message.success(

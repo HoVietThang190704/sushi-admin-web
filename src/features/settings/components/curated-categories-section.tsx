@@ -2,14 +2,16 @@
 
 import React, { useState } from 'react';
 import {
+  AdminModalFooter,
   Button,
   CdnImageUploadCard,
   Input,
+  Plus,
   ResponsiveModalDrawer,
+  SquaresFour,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { Plus, SquaresFour } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
 import { useTranslation } from '@/lib/i18n';
 import { CuratedCategoryItem } from '../types';
@@ -183,6 +185,13 @@ export const CuratedCategoriesSection = React.memo(
             open={!!editingCategoryId}
             onClose={() => onChangeEditingCategoryId(null)}
             width={760}
+            footer={
+              <AdminModalFooter
+                hideCancel
+                submitText="Xong"
+                onSubmit={() => onChangeEditingCategoryId(null)}
+              />
+            }
             title={
               <div className="flex items-center gap-2">
                 <SquaresFour size={18} className="text-admin-gold shrink-0" />
@@ -283,15 +292,6 @@ export const CuratedCategoriesSection = React.memo(
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end">
-                <Button
-                  type="primary"
-                  onClick={() => onChangeEditingCategoryId(null)}
-                  className="px-5 rounded-lg text-xs font-medium"
-                >
-                  Xong
-                </Button>
-              </div>
             </div>
           </ResponsiveModalDrawer>
         )}

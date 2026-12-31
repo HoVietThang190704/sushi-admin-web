@@ -2,14 +2,16 @@
 
 import React, { useState } from 'react';
 import {
+  AdminModalFooter,
   Button,
   CdnImageUploadCard,
   Input,
+  Newspaper,
+  Plus,
   ResponsiveModalDrawer,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { Newspaper, Plus } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
 import { useTranslation } from '@/lib/i18n';
 import { CulinaryNewsItem } from '../types';
@@ -180,6 +182,13 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
           open={!!editingNewsId}
           onClose={() => onChangeEditingNewsId(null)}
           width={760}
+          footer={
+            <AdminModalFooter
+              hideCancel
+              submitText="Xong"
+              onSubmit={() => onChangeEditingNewsId(null)}
+            />
+          }
           title={
             <div className="flex items-center gap-2">
               <Newspaper size={18} className="text-admin-gold shrink-0" />
@@ -267,15 +276,6 @@ export const CulinaryNewsSection = React.memo(function CulinaryNewsSection({
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
-              <Button
-                type="primary"
-                onClick={() => onChangeEditingNewsId(null)}
-                className="px-5 rounded-lg text-xs font-medium"
-              >
-                Xong
-              </Button>
-            </div>
           </div>
         </ResponsiveModalDrawer>
       )}

@@ -2,14 +2,16 @@
 
 import React, { useState } from 'react';
 import {
+  AdminModalFooter,
   Button,
   CdnImageUploadCard,
+  Images,
   Input,
+  Plus,
   ResponsiveModalDrawer,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { Images, Plus } from '@phosphor-icons/react';
 import { startPointerListDrag } from '@/lib/hooks/use-pointer-reorder';
 import { useTranslation } from '@/lib/i18n';
 import { HeroBannerItem } from '../types';
@@ -173,6 +175,13 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
           open={!!editingBannerId}
           onClose={() => onChangeEditingBannerId(null)}
           width={780}
+          footer={
+            <AdminModalFooter
+              hideCancel
+              submitText="Xong"
+              onSubmit={() => onChangeEditingBannerId(null)}
+            />
+          }
           title={
             <div className="flex items-center gap-2">
               <Images size={18} className="text-admin-gold shrink-0" />
@@ -281,15 +290,6 @@ export const HeroBannersSection = React.memo(function HeroBannersSection({
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end">
-              <Button
-                type="primary"
-                onClick={() => onChangeEditingBannerId(null)}
-                className="px-5 rounded-lg text-xs font-medium"
-              >
-                Xong
-              </Button>
-            </div>
           </div>
         </ResponsiveModalDrawer>
       )}
