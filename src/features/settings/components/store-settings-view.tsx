@@ -1,8 +1,15 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Form, Storefront, AdminSaveBar, Tabs, ImageCropModal } from '@/components/ui';
-import { FloppyDisk, Images } from '@phosphor-icons/react';
+import {
+  Form,
+  Storefront,
+  AdminSaveBar,
+  Tabs,
+  ImageCropModal,
+  FloppyDisk,
+  Images,
+} from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig } from '../hooks/use-settings';
 import { useStoreSettingsCms } from '../hooks/use-store-settings-cms';
@@ -99,6 +106,9 @@ export function StoreSettingsView() {
                       isEditing={cms.isEditingBranding}
                       onChangeEditing={cms.setIsEditingBranding}
                       isUploading={cms.uploadingTarget?.section === 'branding'}
+                      isUploadingOgImage={
+                        cms.uploadingTarget?.section === 'ogImage'
+                      }
                       onRestoreDefault={cms.handleRestoreDefaultBranding}
                       onFieldChange={cms.handleBrandingFieldChange}
                       onTriggerUpload={() =>
@@ -109,6 +119,15 @@ export function StoreSettingsView() {
                       }
                       onInputPaste={(e) =>
                         cms.handleBgInputPaste('branding', e)
+                      }
+                      onTriggerOgUpload={() =>
+                        cms.triggerUpload('ogImage', 'ogImage')
+                      }
+                      onOgUrlInputChange={(val) =>
+                        cms.handleBgUrlInputChange('ogImage', val)
+                      }
+                      onOgInputPaste={(e) =>
+                        cms.handleBgInputPaste('ogImage', e)
                       }
                     />
 

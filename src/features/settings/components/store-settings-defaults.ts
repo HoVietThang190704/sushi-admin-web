@@ -22,7 +22,8 @@ export type UploadSection =
   | 'storyTile'
   | 'footerBg'
   | 'storeBg'
-  | 'branding';
+  | 'branding'
+  | 'ogImage';
 
 export interface UploadTarget {
   section: UploadSection;
@@ -265,6 +266,11 @@ export const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
   closingNote: '(Nhận đơn giao hàng đến 21:30)',
   addressNote: 'Giao hàng tận nơi tại các chi nhánh khu vực TP. Hồ Chí Minh',
   copyrightText: '© 2026 HANBI SUSHI Platform. All rights reserved.',
+  facebookUrl: '',
+  zaloUrl: '',
+  tiktokUrl: '',
+  instagramUrl: '',
+  youtubeUrl: '',
 };
 
 export const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = {
@@ -279,9 +285,12 @@ export const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = 
 
 export const DEFAULT_BRANDING_CONFIG: Required<StoreBrandingConfig> = {
   faviconUrl: '',
+  ogImageUrl: '',
+  siteName: 'Hanbi Sushi',
   siteTitle: 'Hanbi Sushi | Thưởng Thức Sushi Nhật Bản Chuẩn Vị',
   siteDescription:
     'Đặt món sushi trực tuyến mang đi (Take Away) nhanh chóng, tiện lợi và tươi ngon mỗi ngày',
+  keywords: 'sushi, sashimi, hanbi sushi, đặt sushi online, ẩm thực nhật bản',
 };
 
 export const STORE_BG_SCOPE_OPTIONS: Array<{
@@ -373,6 +382,11 @@ export function resolveFooterConfig(
       copyrightText:
         config.footerConfig.copyrightText ||
         DEFAULT_FOOTER_CONFIG.copyrightText,
+      facebookUrl: config.footerConfig.facebookUrl ?? '',
+      zaloUrl: config.footerConfig.zaloUrl ?? '',
+      tiktokUrl: config.footerConfig.tiktokUrl ?? '',
+      instagramUrl: config.footerConfig.instagramUrl ?? '',
+      youtubeUrl: config.footerConfig.youtubeUrl ?? '',
     };
   }
   return DEFAULT_FOOTER_CONFIG;
@@ -430,12 +444,20 @@ export function resolveBrandingConfig(
     return {
       faviconUrl:
         config.brandingConfig.faviconUrl ?? DEFAULT_BRANDING_CONFIG.faviconUrl,
+      ogImageUrl:
+        config.brandingConfig.ogImageUrl ?? DEFAULT_BRANDING_CONFIG.ogImageUrl,
+      siteName:
+        config.brandingConfig.siteName?.trim() ||
+        DEFAULT_BRANDING_CONFIG.siteName,
       siteTitle:
         config.brandingConfig.siteTitle?.trim() ||
         DEFAULT_BRANDING_CONFIG.siteTitle,
       siteDescription:
         config.brandingConfig.siteDescription?.trim() ||
         DEFAULT_BRANDING_CONFIG.siteDescription,
+      keywords:
+        config.brandingConfig.keywords?.trim() ||
+        DEFAULT_BRANDING_CONFIG.keywords,
     };
   }
   return DEFAULT_BRANDING_CONFIG;

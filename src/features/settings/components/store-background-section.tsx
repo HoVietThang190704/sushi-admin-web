@@ -2,15 +2,17 @@
 
 import React, { useState } from 'react';
 import {
-  Button,
+  AdminModalFooter,
   CdnUrlUploadBox,
   isRenderableImageUrl,
+  Moon,
+  Palette,
   ResponsiveModalDrawer,
   SettingRangeSlider,
+  Sun,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { Moon, Palette, Sun } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 import { StoreBackgroundConfig } from '../types';
 import {
@@ -154,6 +156,13 @@ export const StoreBackgroundSection = React.memo(
             open={isEditing}
             onClose={() => onChangeEditing(false)}
             width={800}
+            footer={
+              <AdminModalFooter
+                hideCancel
+                submitText="Xong"
+                onSubmit={() => onChangeEditing(false)}
+              />
+            }
             title={
               <div className="flex items-center gap-2">
                 <Palette size={18} className="text-admin-gold shrink-0" />
@@ -440,15 +449,6 @@ export const StoreBackgroundSection = React.memo(
                 </div>
               )}
 
-              <div className="pt-2 flex justify-end">
-                <Button
-                  type="primary"
-                  onClick={() => onChangeEditing(false)}
-                  className="px-5 rounded-lg text-xs font-medium"
-                >
-                  Xong
-                </Button>
-              </div>
             </div>
           </ResponsiveModalDrawer>
         )}

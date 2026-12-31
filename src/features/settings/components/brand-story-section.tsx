@@ -2,14 +2,14 @@
 
 import React from 'react';
 import {
-  Button,
+  AdminModalFooter,
+  BookOpenText,
   CdnImageUploadCard,
   Input,
   ResponsiveModalDrawer,
   AdminCmsItemRow,
   AdminSectionCard,
 } from '@/components/ui';
-import { BookOpenText } from '@phosphor-icons/react';
 import { useTranslation } from '@/lib/i18n';
 import { BrandStoryConfig } from '../types';
 import { BrandStoryBlockKey, UploadTarget } from './store-settings-defaults';
@@ -119,6 +119,13 @@ export const BrandStorySection = React.memo(function BrandStorySection({
           open={!!editingStoryBlock}
           onClose={() => onChangeEditingStoryBlock(null)}
           width={740}
+          footer={
+            <AdminModalFooter
+              hideCancel
+              submitText="Xong"
+              onSubmit={() => onChangeEditingStoryBlock(null)}
+            />
+          }
           title={
             <div className="flex items-center gap-2">
               <BookOpenText size={18} className="text-admin-gold shrink-0" />
@@ -351,15 +358,6 @@ export const BrandStorySection = React.memo(function BrandStorySection({
               </div>
             )}
 
-            <div className="pt-2 flex justify-end">
-              <Button
-                type="primary"
-                onClick={() => onChangeEditingStoryBlock(null)}
-                className="px-5 rounded-lg text-xs font-medium"
-              >
-                Xong
-              </Button>
-            </div>
           </div>
         </ResponsiveModalDrawer>
       )}
