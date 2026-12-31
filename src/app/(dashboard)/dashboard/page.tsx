@@ -20,6 +20,7 @@ import {
 import { useCategories, useProducts } from '@/features/catalog';
 import { useIngredients, useInventoryAlerts } from '@/features/inventory';
 import { useOrders, OrderStatusBadge } from '@/features/orders';
+import { DeviceTrafficCard } from '@/features/reports';
 import { useTranslation } from '@/lib/i18n';
 import { useFormatCurrency } from '@/lib/hooks/use-format-currency';
 
@@ -224,6 +225,9 @@ export default function DashboardOverviewPage() {
           })}
         </div>
       </AdminDataPanel>
+
+      {/* 3b. Storefront Device Traffic (Mobile / Desktop / Tablet) */}
+      <DeviceTrafficCard />
 
       {/* 4. Live Operational Split: Recent Orders Pipeline & Low-Stock Alerts */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">

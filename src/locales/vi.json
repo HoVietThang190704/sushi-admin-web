@@ -925,5 +925,18 @@
     "maxOriginalSizeError": "Kích thước ảnh gốc tối đa là 15MB",
     "maxCroppedSizeError": "Kích thước ảnh sau khi cắt tối đa là 5MB",
     "uploadFailedError": "Tải ảnh lên thất bại"
+  },
+  "trafficStats": {
+    "title": "Lượt Truy Cập & Nhấp Storefront Theo Thiết Bị",
+    "daysUnit": "ngày",
+    "mobileLabel": "Điện thoại (Mobile)",
+    "desktopLabel": "Máy tính (Desktop)",
+    "tabletLabel": "Máy tính bảng (Tablet)",
+    "clicksLabel": "Lượt nhấp",
+    "pageviewsLabel": "Lượt xem trang",
+    "clicksShort": "nhấp",
+    "pageviewsShort": "lượt xem",
+    "totalSummary": "Tổng cộng",
+    "privacyNote": "Đếm ẩn danh nội bộ · Không lưu cookie cá nhân"
   }
 }
