@@ -253,6 +253,52 @@ export const DEFAULT_BRAND_STORY: BrandStoryConfig = {
   ],
 };
 
+export const DEFAULT_PRIVACY_POLICY_CONTENT = `## 1. Các loại dữ liệu cá nhân được thu thập
+- **Thông tin nhận hàng:** Họ và tên, số điện thoại liên hệ, địa chỉ giao hàng (phường/xã, quận/huyện, số nhà) và ghi chú đơn hàng.
+- **Thông tin tài khoản (nếu đăng ký):** Địa chỉ email, mật khẩu được băm một chiều (bcrypt), danh sách địa chỉ lưu sẵn và lịch sử đơn hàng.
+- **Dữ liệu kỹ thuật & vị trí:** Địa chỉ IP phục vụ chống spam/giới hạn tần suất truy cập; tọa độ GPS chỉ được trình duyệt yêu cầu khi bạn chủ động bấm nút định vị chi nhánh gần nhất.
+
+## 2. Mục đích xử lý dữ liệu
+- Xác nhận đơn hàng, chế biến tại chi nhánh phù hợp, tính phí vận chuyển và giao món đến đúng địa chỉ bạn yêu cầu.
+- Gửi thông báo cập nhật trạng thái đơn hàng theo thời gian thực và hỗ trợ giải quyết khiếu nại, đối soát thanh toán.
+- Lưu trữ chứng từ kế toán, thuế theo quy định pháp luật Việt Nam hiện hành.
+
+## 3. Bên thứ ba tiếp cận & Thời gian lưu trữ
+- Dữ liệu chỉ được chia sẻ ở mức tối thiểu cần thiết cho nhân sự vận hành nội bộ (Thu ngân, Bếp, Shipper của chi nhánh phục vụ đơn) và hạ tầng lưu trữ/thanh toán được bảo mật bằng HTTPS.
+- Thông tin tài khoản và sổ địa chỉ được lưu cho đến khi bạn yêu cầu xóa tài khoản. Dữ liệu giao dịch/hóa đơn được lưu trữ theo thời hạn bắt buộc của Luật Kế toán & Luật Quản lý thuế.
+
+## 4. Quyền của khách hàng (Chủ thể dữ liệu)
+- **Quyền được biết & truy cập:** Xem lại thông tin cá nhân và lịch sử đơn hàng trong mục Tài khoản.
+- **Quyền chỉnh sửa:** Tự cập nhật họ tên, số điện thoại và địa chỉ giao hàng bất kỳ lúc nào.
+- **Quyền rút lại đồng ý & yêu cầu xóa dữ liệu:** Khách hàng đã đăng ký có thể tự thực hiện chức năng Xóa tài khoản & dữ liệu cá nhân ngay trong mục Tài khoản -> Hồ sơ, hoặc liên hệ Hotline/Email bên dưới đối với đơn đặt hàng vãng lai.`;
+
+export const DEFAULT_TERMS_CONTENT = `## 1. Quy trình đặt món và xác nhận đơn hàng
+- Khách hàng chọn món ăn, kiểm tra giỏ hàng, nhập đầy đủ thông tin người nhận và chọn phương thức thanh toán (Tiền mặt COD hoặc chuyển khoản VietQR).
+- Hệ thống hiển thị chi tiết giá bán từng món, phí giao hàng theo khu vực và tổng số tiền thanh toán trước khi bạn xác nhận đặt hàng.
+- Hợp đồng giao dịch được xác lập khi chi nhánh tiếp nhận và xác nhận đơn hàng hợp lệ.
+
+## 2. Quy định về giá bán & chứng từ giao dịch
+- Giá món ăn niêm yết trên website đã thể hiện rõ bằng Đồng Việt Nam (VNĐ). Phí giao hàng (nếu có) được tính tự động theo khoảng cách / khu vực trước khi xác nhận đơn.
+- Khách hàng có nhu cầu xuất hóa đơn điện tử vui lòng ghi chú thông tin (tên đơn vị, mã số thuế, email nhận hóa đơn) ngay tại mục ghi chú đơn hàng hoặc liên hệ Hotline trong ngày giao dịch.
+
+## 3. Quyền và nghĩa vụ của các bên
+- **Trách nhiệm của cửa hàng:** Đảm bảo món ăn chế biến tươi mới trong ngày, tuân thủ điều kiện vệ sinh an toàn thực phẩm, đóng gói đúng quy chuẩn và giao đúng món đã xác nhận.
+- **Trách nhiệm của khách hàng:** Cung cấp chính xác số điện thoại và địa chỉ nhận hàng; kiểm tra tình trạng hộp món ngay khi nhận từ Shipper.`;
+
+export const DEFAULT_POLICIES_CONTENT = `## 1. Chính sách vận chuyển & giao nhận
+- Đơn hàng được điều phối tới chi nhánh gần khu vực nhận hàng để đảm bảo thời gian giao nhanh và giữ nguyên chất lượng, độ tươi ngon của món ăn.
+- Thời gian nhận đơn giao hàng trong ngày theo khung giờ hoạt động hiển thị tại chân trang.
+- Phí giao hàng được tính công khai dựa trên bảng phí khu vực (Phường/Xã) tại bước Thanh toán.
+
+## 2. Chính sách thanh toán
+- **Thanh toán khi nhận hàng (COD):** Khách hàng thanh toán tiền mặt trực tiếp cho Shipper khi nhận món.
+- **Chuyển khoản ngân hàng (VietQR):** Quét mã QR hiển thị theo đúng số tiền và mã đơn hàng. Đơn chuyển khoản được ưu tiên xác nhận và chuyển bếp chế biến ngay sau khi hệ thống đối soát thanh toán thành công.
+
+## 3. Chính sách hủy đơn, đổi trả & hoàn tiền
+- **Hủy đơn trước khi chế biến:** Khách hàng có thể tự hủy đơn trên trang Tra cứu đơn hàng khi đơn đang ở trạng thái Chờ xác nhận (PENDING).
+- **Khi bếp đã tiếp nhận chế biến:** Do đặc thù thực phẩm chế biến theo đơn, đơn hàng đã chuyển sang chế biến sẽ không thể hủy ngang, trừ trường hợp giao nhầm món, thiếu món hoặc chất lượng không đảm bảo.
+- **Xử lý sự cố & hoàn tiền:** Nếu món ăn bị hư hỏng do vận chuyển hoặc giao sai, vui lòng chụp ảnh/quay video khi nhận hàng và gọi ngay Hotline để được bù món miễn phí hoặc hoàn tiền trong vòng 24 giờ.`;
+
 export const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
   patternPreset: 'seigaiha',
   customBgImageUrl: '',
@@ -271,6 +317,14 @@ export const DEFAULT_FOOTER_CONFIG: Required<FooterConfig> = {
   tiktokUrl: '',
   instagramUrl: '',
   youtubeUrl: '',
+  businessName: '',
+  taxCode: '',
+  businessAddress: '',
+  foodSafetyCert: '',
+  legalEmail: '',
+  privacyPolicyContent: DEFAULT_PRIVACY_POLICY_CONTENT,
+  termsContent: DEFAULT_TERMS_CONTENT,
+  policiesContent: DEFAULT_POLICIES_CONTENT,
 };
 
 export const DEFAULT_STORE_BACKGROUND_CONFIG: Required<StoreBackgroundConfig> = {
@@ -387,6 +441,20 @@ export function resolveFooterConfig(
       tiktokUrl: config.footerConfig.tiktokUrl ?? '',
       instagramUrl: config.footerConfig.instagramUrl ?? '',
       youtubeUrl: config.footerConfig.youtubeUrl ?? '',
+      businessName: config.footerConfig.businessName ?? '',
+      taxCode: config.footerConfig.taxCode ?? '',
+      businessAddress: config.footerConfig.businessAddress ?? '',
+      foodSafetyCert: config.footerConfig.foodSafetyCert ?? '',
+      legalEmail: config.footerConfig.legalEmail ?? '',
+      privacyPolicyContent:
+        config.footerConfig.privacyPolicyContent?.trim() ||
+        DEFAULT_FOOTER_CONFIG.privacyPolicyContent,
+      termsContent:
+        config.footerConfig.termsContent?.trim() ||
+        DEFAULT_FOOTER_CONFIG.termsContent,
+      policiesContent:
+        config.footerConfig.policiesContent?.trim() ||
+        DEFAULT_FOOTER_CONFIG.policiesContent,
     };
   }
   return DEFAULT_FOOTER_CONFIG;

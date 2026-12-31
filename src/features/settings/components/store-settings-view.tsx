@@ -9,6 +9,8 @@ import {
   ImageCropModal,
   FloppyDisk,
   Images,
+  Globe,
+  ShieldCheck,
 } from '@/components/ui';
 import { useTranslation } from '@/lib/i18n';
 import { useStoreConfig } from '../hooks/use-settings';
@@ -18,6 +20,7 @@ import { CulinaryNewsSection } from './culinary-news-section';
 import { CuratedCategoriesSection } from './curated-categories-section';
 import { FooterSettingsSection } from './footer-settings-section';
 import { HeroBannersSection } from './hero-banners-section';
+import { LegalSettingsSection } from './legal-settings-section';
 import { StoreBackgroundSection } from './store-background-section';
 import { StoreBrandingSection } from './store-branding-section';
 import { StoreOperationsSection } from './store-operations-section';
@@ -82,25 +85,14 @@ export function StoreSettingsView() {
                 label: (
                   <span className="flex items-center gap-2 font-medium">
                     <Storefront size={16} />
-                    <span>{t('storeSettingsPage.tabOperations')}</span>
-                  </span>
-                ),
-                children: (
-                  <StoreOperationsSection
-                    isOrderingEnabled={isOrderingEnabled}
-                  />
-                ),
-              },
-              {
-                key: 'homepage-cms',
-                label: (
-                  <span className="flex items-center gap-2 font-medium">
-                    <Images size={16} />
-                    <span>{t('storeSettingsPage.tabHomepageCms')}</span>
+                    <span>{t('storeSettingsPage.tabOperationsBranding')}</span>
                   </span>
                 ),
                 children: (
                   <div className="space-y-4 pt-1">
+                    <StoreOperationsSection
+                      isOrderingEnabled={isOrderingEnabled}
+                    />
                     <StoreBrandingSection
                       brandingConfig={cms.brandingConfig}
                       isEditing={cms.isEditingBranding}
@@ -130,7 +122,19 @@ export function StoreSettingsView() {
                         cms.handleBgInputPaste('ogImage', e)
                       }
                     />
-
+                  </div>
+                ),
+              },
+              {
+                key: 'homepage-cms',
+                label: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <Images size={16} />
+                    <span>{t('storeSettingsPage.tabHomepageCms')}</span>
+                  </span>
+                ),
+                children: (
+                  <div className="space-y-4 pt-1">
                     <StoreBackgroundSection
                       backgroundConfig={cms.backgroundConfig}
                       isEditing={cms.isEditingStoreBg}
@@ -201,9 +205,22 @@ export function StoreSettingsView() {
                       onRestoreDefault={cms.handleRestoreDefaultNews}
                       onTriggerUpload={(id) => cms.triggerUpload('news', id)}
                     />
-
+                  </div>
+                ),
+              },
+              {
+                key: 'footer',
+                label: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <Globe size={16} />
+                    <span>{t('storeSettingsPage.tabFooterSocial')}</span>
+                  </span>
+                ),
+                children: (
+                  <div className="space-y-4 pt-1">
                     <FooterSettingsSection
                       footerConfig={cms.footerConfig}
+                      siteName={cms.brandingConfig.siteName}
                       editingFooterBlock={cms.editingFooterBlock}
                       onChangeEditingFooterBlock={cms.setEditingFooterBlock}
                       isUploading={cms.uploadingTarget?.section === 'footerBg'}
@@ -220,6 +237,21 @@ export function StoreSettingsView() {
                       }
                     />
                   </div>
+                ),
+              },
+              {
+                key: 'legal',
+                label: (
+                  <span className="flex items-center gap-2 font-medium">
+                    <ShieldCheck size={16} />
+                    <span>{t('storeSettingsPage.tabLegalPolicies')}</span>
+                  </span>
+                ),
+                children: (
+                  <LegalSettingsSection
+                    footerConfig={cms.footerConfig}
+                    onFieldChange={cms.handleFooterFieldChange}
+                  />
                 ),
               },
             ]}

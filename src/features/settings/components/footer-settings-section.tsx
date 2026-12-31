@@ -24,6 +24,7 @@ import { FooterBlockKey } from './store-settings-defaults';
 
 export interface FooterSettingsSectionProps {
   footerConfig: Required<FooterConfig>;
+  siteName?: string;
   editingFooterBlock: FooterBlockKey | null;
   onChangeEditingFooterBlock: (key: FooterBlockKey | null) => void;
   isUploading: boolean;
@@ -39,6 +40,7 @@ export interface FooterSettingsSectionProps {
 
 export const FooterSettingsSection = React.memo(function FooterSettingsSection({
   footerConfig,
+  siteName,
   editingFooterBlock,
   onChangeEditingFooterBlock,
   isUploading,
@@ -194,7 +196,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                     <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="space-y-1 max-w-md">
                         <div className="text-sm font-bold tracking-wider text-amber-400">
-                          HANBI SUSHI • 伝統江戸寿司
+                          {siteName?.trim() || 'THƯƠNG HIỆU'}
                         </div>
                         <p className="text-2xs text-zinc-300 line-clamp-2 leading-relaxed">
                           {footerConfig.brandDescription}
@@ -478,7 +480,7 @@ export const FooterSettingsSection = React.memo(function FooterSettingsSection({
                         onChange={(e) =>
                           onFieldChange('youtubeUrl', e.target.value)
                         }
-                        placeholder="https://youtube.com/@hanbisushi"
+                        placeholder="https://youtube.com/@..."
                         className="rounded-lg bg-zinc-900/90 border-zinc-700 text-xs text-admin-text"
                       />
                     </div>
