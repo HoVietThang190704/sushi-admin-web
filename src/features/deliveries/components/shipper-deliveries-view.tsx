@@ -18,6 +18,7 @@ import {
   type Order,
   type OrderStatus,
 } from '@/features/orders';
+import { useTranslation } from '@/lib/i18n';
 import { DeliveryStatsBar } from './delivery-stats-bar';
 import { DeliveryOrderCard } from './delivery-order-card';
 
@@ -32,6 +33,7 @@ function getTodayDateString(): string {
 }
 
 export function ShipperDeliveriesView() {
+  const { t } = useTranslation();
   const { message } = App.useApp();
   const [activeTab, setActiveTab] = useState<DeliveryTabKey>('READY_FOR_PICKUP');
   const [search, setSearch] = useState('');
@@ -104,14 +106,14 @@ export function ShipperDeliveriesView() {
       });
       message.success(
         nextStatus === 'DELIVERING'
-          ? `Đã nhận giao đơn ${order.code}`
-          : `Đã hoàn tất giao đơn ${order.code}`,
+          ? `${t('deliveriesPage.toastAccepted')} ${order.code}`
+          : `${t('deliveriesPage.toastCompleted')} ${order.code}`,
       );
       if (nextStatus === 'DELIVERING') {
         setActiveTab('DELIVERING');
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Cập nhật trạng thái thất bại';
+      const msg = err instanceof Error ? err.message : t('deliveriesPage.toastUpdateFailed');
       message.error(msg);
     } finally {
       setUpdatingOrderId(null);
@@ -126,19 +128,19 @@ export function ShipperDeliveriesView() {
   }> = [
     {
       key: 'READY_FOR_PICKUP',
-      label: 'Chờ nhận',
+      label: t('deliveriesPage.tabReady'),
       count: readyOrders.length,
       icon: <Package size={13} className="hidden xs:inline shrink-0" />,
     },
     {
       key: 'DELIVERING',
-      label: 'Đang giao',
+      label: t('deliveriesPage.tabDelivering'),
       count: deliveringOrders.length,
       icon: <Truck size={13} className="hidden xs:inline shrink-0" />,
     },
     {
       key: 'COMPLETED',
-      label: 'Đã giao',
+      label: t('deliveriesPage.tabCompleted'),
       count: completedOrders.length,
       icon: <CheckCircle size={13} className="hidden xs:inline shrink-0" />,
     },
@@ -149,10 +151,10 @@ export function ShipperDeliveriesView() {
       <div className="flex items-center justify-between gap-2 pb-2 border-b border-admin-border/70">
         <div className="min-w-0">
           <h1 className="text-base sm:text-xl font-bold text-admin-text tracking-tight truncate">
-            Giao Hàng (Shipper)
+            {t('deliveriesPage.title')}
           </h1>
           <p className="hidden sm:block text-xs text-admin-text-muted mt-0.5">
-            Nhận đơn từ bếp, mở Google Maps chỉ đường và đối soát tiền mặt COD trong ngày.
+            {t('deliveriesPage.subtitle')}
           </p>
         </div>
         <button
@@ -162,7 +164,7 @@ export function ShipperDeliveriesView() {
           className="h-8 px-2.5 sm:px-3 rounded-lg border border-admin-border bg-admin-card text-admin-text-muted hover:text-white text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
         >
           <ArrowsClockwise size={14} className={isFetching ? 'animate-spin' : ''} />
-          <span>Làm mới</span>
+          <span>{t('deliveriesPage.refreshBtn')}</span>
         </button>
       </div>
 
@@ -205,7 +207,7 @@ export function ShipperDeliveriesView() {
       </div>
 
       <AdminSearchInput
-        placeholder="Tìm mã đơn, tên khách, SĐT hoặc địa chỉ..."
+        placeholder={t('deliveriesPage.searchPlaceholder')}
         value={search}
         onChange={setSearch}
       />
@@ -220,12 +222,12 @@ export function ShipperDeliveriesView() {
             icon={<Truck size={24} />}
             title={
               activeTab === 'READY_FOR_PICKUP'
-                ? 'Chưa có đơn chờ nhận giao'
+                ? t('deliveriesPage.emptyReadyTitle')
                 : activeTab === 'DELIVERING'
-                  ? 'Bạn chưa có đơn nào đang giao'
-                  : 'Chưa có đơn giao thành công hôm nay'
+                  ? t('deliveriesPage.emptyDeliveringTitle')
+                  : t('deliveriesPage.emptyCompletedTitle')
             }
-            description="Đơn hàng mới sau khi bếp đóng gói xong sẽ tự động hiển thị tại đây."
+            description={t('deliveriesPage.emptyDesc')}
           />
         </div>
       ) : (

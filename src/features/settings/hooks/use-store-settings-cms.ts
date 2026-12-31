@@ -779,6 +779,15 @@ export function useStoreSettingsCms(
           tiktokUrl: footerConfig.tiktokUrl?.trim() || '',
           instagramUrl: footerConfig.instagramUrl?.trim() || '',
           youtubeUrl: footerConfig.youtubeUrl?.trim() || '',
+          businessName: footerConfig.businessName?.trim() || '',
+          taxCode: footerConfig.taxCode?.trim() || '',
+          businessAddress: footerConfig.businessAddress?.trim() || '',
+          foodSafetyCert: footerConfig.foodSafetyCert?.trim() || '',
+          legalEmail: footerConfig.legalEmail?.trim() || '',
+          privacyPolicyContent:
+            footerConfig.privacyPolicyContent?.trim() || '',
+          termsContent: footerConfig.termsContent?.trim() || '',
+          policiesContent: footerConfig.policiesContent?.trim() || '',
         },
         backgroundConfig: {
           patternPreset: backgroundConfig.patternPreset?.trim() || 'none',
