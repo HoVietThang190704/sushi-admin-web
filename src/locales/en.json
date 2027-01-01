@@ -64,6 +64,7 @@
     "overview": "Overview",
     "catalog": "Catalog",
     "orders": "Orders",
+    "kitchen": "Kitchen (KDS)",
     "deliveries": "Deliveries (Shipper)",
     "accountingReports": "Accounting & P&L",
     "navGroupSales": "Sales & Operations",
@@ -938,5 +939,30 @@
     "pageviewsShort": "views",
     "totalSummary": "Total",
     "privacyNote": "Anonymous first-party counter · No tracking cookies"
+  },
+  "kitchenPage": {
+    "title": "Kitchen Display (KDS)",
+    "subtitle": "Real-time kitchen ticket board with automatic BOM stock deduction when preparation starts.",
+    "soundOn": "Chime: On",
+    "soundOff": "Chime: Off",
+    "fullscreen": "Fullscreen",
+    "exitFullscreen": "Exit Fullscreen",
+    "refreshBtn": "Refresh",
+    "colConfirmed": "Waiting to Cook",
+    "colPreparing": "Preparing",
+    "totalPortionsLabel": "Total Active Portions",
+    "emptyConfirmedTitle": "No orders waiting for kitchen",
+    "emptyConfirmedDesc": "Newly confirmed orders will appear here automatically with a chime alert.",
+    "emptyPreparingTitle": "No dishes currently cooking",
+    "emptyPreparingDesc": "Tap Start Preparing on a waiting ticket to begin.",
+    "portionsUnit": "portions",
+    "minutesAgo": "min",
+    "noteLabel": "Note",
+    "orderedAt": "At",
+    "startPrepBtn": "Start Preparing",
+    "markReadyBtn": "Ready for Pickup",
+    "toastStartedPrep": "Started preparing order",
+    "toastMarkedReady": "Marked ready for pickup:",
+    "toastUpdateFailed": "Failed to update kitchen order status"
   }
 }

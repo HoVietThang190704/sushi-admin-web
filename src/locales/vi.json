@@ -64,6 +64,7 @@
     "overview": "Tổng quan",
     "catalog": "Thực đơn",
     "orders": "Đơn hàng",
+    "kitchen": "Bếp (KDS)",
     "deliveries": "Giao hàng (Shipper)",
     "accountingReports": "Kế toán & Đối soát",
     "navGroupSales": "Vận hành bán hàng",
@@ -938,5 +939,30 @@
     "pageviewsShort": "lượt xem",
     "totalSummary": "Tổng cộng",
     "privacyNote": "Đếm ẩn danh nội bộ · Không lưu cookie cá nhân"
+  },
+  "kitchenPage": {
+    "title": "Màn Hình Bếp (KDS)",
+    "subtitle": "Theo dõi phiếu món theo thời gian thực, tự động trừ kho BOM khi bắt đầu chế biến.",
+    "soundOn": "Chuông: Bật",
+    "soundOff": "Chuông: Tắt",
+    "fullscreen": "Toàn màn hình",
+    "exitFullscreen": "Thoát toàn màn hình",
+    "refreshBtn": "Làm mới",
+    "colConfirmed": "Chờ chế biến",
+    "colPreparing": "Đang chế biến",
+    "totalPortionsLabel": "Tổng phần món đang xử lý",
+    "emptyConfirmedTitle": "Không có đơn chờ chế biến",
+    "emptyConfirmedDesc": "Đơn hàng mới sau khi thu ngân xác nhận sẽ tự động xuất hiện và báo chuông tại đây.",
+    "emptyPreparingTitle": "Bếp đang trống",
+    "emptyPreparingDesc": "Bấm Bắt đầu chế biến ở cột bên trái để nhận đơn vào bếp.",
+    "portionsUnit": "phần",
+    "minutesAgo": "phút",
+    "noteLabel": "Lưu ý",
+    "orderedAt": "Lúc",
+    "startPrepBtn": "Bắt đầu chế biến",
+    "markReadyBtn": "Đã xong — Chờ giao",
+    "toastStartedPrep": "Đã nhận chế biến đơn",
+    "toastMarkedReady": "Đã hoàn thành món, chuyển chờ giao đơn",
+    "toastUpdateFailed": "Cập nhật trạng thái bếp thất bại"
   }
 }
