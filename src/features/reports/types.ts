@@ -69,3 +69,30 @@ export interface AnalyticsReportResponse {
     timezone: string;
   };
 }
+
+export interface TrafficDeviceCounts {
+  pageviews: number;
+  clicks: number;
+}
+
+export interface TrafficDailyPoint {
+  date: string;
+  mobilePageviews: number;
+  mobileClicks: number;
+  desktopPageviews: number;
+  desktopClicks: number;
+  tabletPageviews: number;
+  tabletClicks: number;
+}
+
+export interface TrafficStatsResponse {
+  days: number;
+  totals: {
+    mobile: TrafficDeviceCounts;
+    desktop: TrafficDeviceCounts;
+    tablet: TrafficDeviceCounts;
+    allPageviews: number;
+    allClicks: number;
+  };
+  daily: TrafficDailyPoint[];
+}

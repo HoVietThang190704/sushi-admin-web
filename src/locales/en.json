@@ -925,5 +925,18 @@
     "maxOriginalSizeError": "Original image size must not exceed 15MB",
     "maxCroppedSizeError": "Cropped image size must not exceed 5MB",
     "uploadFailedError": "Failed to upload image"
+  },
+  "trafficStats": {
+    "title": "Storefront Visits & Clicks by Device",
+    "daysUnit": "days",
+    "mobileLabel": "Mobile",
+    "desktopLabel": "Desktop",
+    "tabletLabel": "Tablet",
+    "clicksLabel": "Clicks",
+    "pageviewsLabel": "Pageviews",
+    "clicksShort": "clicks",
+    "pageviewsShort": "views",
+    "totalSummary": "Total",
+    "privacyNote": "Anonymous first-party counter · No tracking cookies"
   }
 }

@@ -1,6 +1,10 @@
 import { fetchApi } from '@/lib/api';
 import { API_ENDPOINTS } from '@/lib/endpoints';
-import { AnalyticsQueryFilter, AnalyticsReportResponse } from '../types';
+import {
+  AnalyticsQueryFilter,
+  AnalyticsReportResponse,
+  TrafficStatsResponse,
+} from '../types';
 
 export const reportsApi = {
   getAnalytics: (filter?: AnalyticsQueryFilter) => {
@@ -14,4 +18,8 @@ export const reportsApi = {
       `${API_ENDPOINTS.ORDERS.ANALYTICS}${qs ? `?${qs}` : ''}`,
     );
   },
+  getTrafficStats: (days = 7) =>
+    fetchApi<TrafficStatsResponse>(
+      `${API_ENDPOINTS.ORDERS.TRAFFIC_STATS}?days=${days}`,
+    ),
 };
