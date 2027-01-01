@@ -162,6 +162,7 @@ export {
   Cpu,
   Database,
   CookingPot,
+  Fire,
   Receipt,
   ArrowsClockwise,
   ImageSquare,

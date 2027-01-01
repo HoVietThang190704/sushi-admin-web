@@ -5,6 +5,7 @@ import {
   SquaresFour,
   Package,
   CookingPot,
+  Fire,
   Receipt,
   Truck,
   QrCode,
@@ -71,11 +72,20 @@ export const NAV_ITEMS: readonly NavItem[] = [
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'CASHIER', 'KITCHEN_STAFF'],
   },
   {
+    key: 'kitchen',
+    path: '/dashboard/kitchen',
+    labelKey: 'dashboard.kitchen',
+    groupKey: 'dashboard.navGroupSales',
+    icon: Fire,
+    roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'KITCHEN_STAFF'],
+  },
+  {
     key: 'deliveries',
     path: '/dashboard/deliveries',
     labelKey: 'dashboard.deliveries',
     groupKey: 'dashboard.navGroupSales',
     icon: Truck,
+    hideInBottomNav: true,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER', 'SHIPPER'],
   },
   {
@@ -103,6 +113,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
     labelKey: 'dashboard.menuCategories',
     groupKey: 'dashboard.navGroupCatalog',
     icon: SquaresFour,
+    hideInBottomNav: true,
     roles: ['SUPER_ADMIN', 'BRANCH_MANAGER'],
   },
   {
@@ -256,6 +267,9 @@ export function getNavIndex(pathname: string): number {
 export function getDefaultDashboardPath(role?: UserRole | string): string {
   if (role === 'SHIPPER') {
     return '/dashboard/deliveries';
+  }
+  if (role === 'KITCHEN_STAFF') {
+    return '/dashboard/kitchen';
   }
   return '/dashboard';
 }
