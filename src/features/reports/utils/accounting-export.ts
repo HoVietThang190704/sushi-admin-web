@@ -20,9 +20,20 @@ export function exportAccountingExcel(params: {
     ? `Chi nhánh: ${selectedBranchObj.name} (${selectedBranchObj.code})`
     : 'Phạm vi: Toàn chuỗi chi nhánh';
 
+  const opex = summary.operatingExpenses ?? 0;
+  const netProfit = summary.netProfit ?? summary.grossProfit - opex;
+  const netMarginText =
+    summary.netMarginPct !== undefined && summary.netMarginPct !== null
+      ? `${summary.netMarginPct}%`
+      : summary.revenue > 0
+        ? `${((netProfit / summary.revenue) * 100).toFixed(2)}%`
+        : '0%';
+  const cod = report.paymentBreakdown?.cod ?? { orders: 0, amount: 0 };
+  const vietqr = report.paymentBreakdown?.vietqr ?? { orders: 0, amount: 0 };
+
   const summarySheet: ExcelSheetData = {
     name: 'Tong_Hop_Tai_Chinh',
-    title: 'BÁO CÁO TÀI CHÍNH & ĐỐI SOÁT KẾ TOÁN — HANBI SUSHI',
+    title: 'BÁO CÁO TÀI CHÍNH & ĐỐI SOÁT KẾ TOÁN',
     subtitle: `${periodText} | ${branchText}`,
     columns: [
       { header: 'Chỉ tiêu kế toán', width: 260 },
@@ -35,6 +46,11 @@ export function exportAccountingExcel(params: {
       ['Tỷ lệ giá vốn (Food Cost %)', foodCostPct !== null ? `${foodCostPct}%` : '0%', 'COGS / Doanh thu thuần'],
       ['Lợi nhuận gộp (Gross Profit)', summary.grossProfit, 'VNĐ (Doanh thu thuần - COGS)'],
       ['Biên lợi nhuận gộp (Gross Margin %)', summary.marginPct !== null ? `${summary.marginPct}%` : '0%', 'Lợi nhuận gộp / Doanh thu thuần'],
+      ['Chi phí vận hành (OpEx)', opex, 'VNĐ (Mặt bằng, điện nước, lương, bao bì...)'],
+      ['Lợi nhuận ròng (Net Profit)', netProfit, 'VNĐ (Lợi nhuận gộp - OpEx)'],
+      ['Biên lợi nhuận ròng (Net Margin %)', netMarginText, 'Lợi nhuận ròng / Doanh thu thuần'],
+      ['Thực thu chuyển khoản (VietQR)', vietqr.amount, `VNĐ (${vietqr.orders} đơn hoàn thành, gồm ship)`],
+      ['Thực thu tiền mặt (COD)', cod.amount, `VNĐ (${cod.orders} đơn hoàn thành, gồm ship)`],
       ['Doanh thu phí vận chuyển (Shipping)', summary.shippingRevenue, 'VNĐ'],
       ['Giá trị đơn hàng trung bình (AOV)', summary.avgOrderValue, 'VNĐ / đơn hoàn thành'],
       ['Tổng số đơn phát sinh trong kỳ', summary.totalOrders, 'Đơn hàng'],
@@ -122,9 +138,35 @@ export function exportAccountingExcel(params: {
     }),
   };
 
+  const shipperSheet: ExcelSheetData = {
+    name: 'Doi_Soat_Shipper_COD',
+    title: 'BÁO CÁO ĐỐI SOÁT TIỀN MẶT COD & VIETQR THEO SHIPPER',
+    subtitle: `${periodText} | ${branchText}`,
+    columns: [
+      { header: 'Nhân viên giao hàng (Shipper)', width: 220 },
+      { header: 'Tổng đơn đã giao', width: 130 },
+      { header: 'Số đơn COD', width: 115 },
+      { header: 'Tiền mặt COD đã thu (VNĐ)', width: 175, isCurrency: true },
+      { header: 'Đơn chuyển khoản VietQR (VNĐ)', width: 175, isCurrency: true },
+    ],
+    rows: (report.byShipper || []).map((s) => [
+      s.shipperName,
+      s.completedOrders,
+      s.codOrders,
+      s.codAmount,
+      s.transferAmount,
+    ]),
+  };
+
   exportToExcelWorkbook({
     fileName: `bao-cao-tai-chinh-ke-toan-${report.range.startDate}-den-${report.range.endDate}.xls`,
-    sheets: [summarySheet, dailySheet, topProductsSheet, branchSheet],
+    sheets: [
+      summarySheet,
+      dailySheet,
+      topProductsSheet,
+      branchSheet,
+      shipperSheet,
+    ],
   });
 }
 
@@ -158,8 +200,16 @@ export function exportAccountingCsv(
   });
 
   if (summary) {
+    const opex = summary.operatingExpenses ?? 0;
+    const netProfit = summary.netProfit ?? summary.grossProfit - opex;
+    const netMargin =
+      summary.netMarginPct !== undefined && summary.netMarginPct !== null
+        ? `${summary.netMarginPct}%`
+        : summary.revenue > 0
+          ? `${((netProfit / summary.revenue) * 100).toFixed(2)}%`
+          : '0%';
     rows.push([
-      'TOTAL',
+      'TOTAL_GROSS',
       summary.totalOrders,
       summary.completedOrders,
       summary.revenue,
@@ -167,6 +217,8 @@ export function exportAccountingCsv(
       summary.grossProfit,
       summary.marginPct !== null ? `${summary.marginPct}%` : '0%',
     ]);
+    rows.push(['OPERATING_EXPENSES', '', '', '', '', -opex, '']);
+    rows.push(['NET_PROFIT', '', '', '', '', netProfit, netMargin]);
   }
 
   const csvContent =

@@ -1,18 +1,108 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   CursorClick,
   Desktop,
   DeviceMobile,
   DeviceTablet,
 } from '@phosphor-icons/react';
-import { AdminDataPanel, Spin } from '@/components/ui';
+import { AdminDataPanel, AdminDonutChart, Spin } from '@/components/ui';
 import { useAuth } from '@/features/auth';
 import { useTranslation } from '@/lib/i18n';
 import { useTrafficStats } from '../hooks/use-reports';
+import type { TrafficDailyPoint } from '../types';
 
 const DAY_OPTIONS = [7, 30] as const;
+
+function DailyTrendBars({
+  daily,
+  labelTitle,
+  clicksLabel,
+  noDataLabel,
+}: {
+  daily: TrafficDailyPoint[];
+  labelTitle: string;
+  clicksLabel: string;
+  noDataLabel: string;
+}) {
+  const maxDayTotal = useMemo(() => {
+    let max = 0;
+    for (const d of daily) {
+      const sum = d.mobileClicks + d.desktopClicks + d.tabletClicks;
+      if (sum > max) max = sum;
+    }
+    return max;
+  }, [daily]);
+
+  if (daily.length === 0) return null;
+
+  const showEveryLabel = daily.length <= 10 ? 1 : 5;
+
+  return (
+    <div className="pt-3 border-t border-admin-border/60 space-y-2">
+      <div className="flex items-center justify-between text-2xs font-mono text-admin-text-muted">
+        <span className="uppercase tracking-wider">{labelTitle}</span>
+        {maxDayTotal === 0 && (
+          <span className="text-admin-text-dim italic">{noDataLabel}</span>
+        )}
+      </div>
+
+      <div className="grid gap-1 items-end h-20 px-1" style={{ gridTemplateColumns: `repeat(${daily.length}, minmax(0, 1fr))` }}>
+        {daily.map((d, idx) => {
+          const total = d.mobileClicks + d.desktopClicks + d.tabletClicks;
+          const heightPct =
+            maxDayTotal > 0 ? Math.max(total > 0 ? 10 : 0, (total / maxDayTotal) * 100) : 0;
+          const dateLabel = d.date.slice(5).split('-').reverse().join('/');
+          const tooltip = `${dateLabel}: ${total} ${clicksLabel} (Mobile: ${d.mobileClicks}, Desktop: ${d.desktopClicks}, Tablet: ${d.tabletClicks})`;
+
+          return (
+            <div
+              key={d.date}
+              title={tooltip}
+              className="flex flex-col items-center justify-end h-full gap-1 group"
+            >
+              <div className="w-full max-w-[22px] flex-1 flex items-end justify-center">
+                {total > 0 ? (
+                  <div
+                    className="w-full rounded-t-sm overflow-hidden flex flex-col-reverse bg-zinc-800/80 transition-all duration-300 group-hover:opacity-85"
+                    style={{ height: `${heightPct}%` }}
+                  >
+                    {d.mobileClicks > 0 && (
+                      <div
+                        className="w-full bg-emerald-500"
+                        style={{ flexGrow: d.mobileClicks }}
+                      />
+                    )}
+                    {d.desktopClicks > 0 && (
+                      <div
+                        className="w-full bg-sky-500"
+                        style={{ flexGrow: d.desktopClicks }}
+                      />
+                    )}
+                    {d.tabletClicks > 0 && (
+                      <div
+                        className="w-full bg-amber-500"
+                        style={{ flexGrow: d.tabletClicks }}
+                      />
+                    )}
+                  </div>
+                ) : (
+                  <div className="w-full h-[2px] rounded-full bg-zinc-800/80" />
+                )}
+              </div>
+              <span className="text-[9px] font-mono text-admin-text-dim leading-none h-3">
+                {idx % showEveryLabel === 0 || idx === daily.length - 1
+                  ? dateLabel
+                  : ''}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 export function DeviceTrafficCard() {
   const { t } = useTranslation();
@@ -40,7 +130,8 @@ export function DeviceTrafficCard() {
       label: t('trafficStats.mobileLabel'),
       icon: DeviceMobile,
       colorClass: 'text-emerald-400',
-      barClass: 'bg-emerald-500',
+      dotClass: 'bg-emerald-500',
+      stroke: '#10b981',
       pageviews: totals.mobile.pageviews,
       clicks: totals.mobile.clicks,
     },
@@ -49,7 +140,8 @@ export function DeviceTrafficCard() {
       label: t('trafficStats.desktopLabel'),
       icon: Desktop,
       colorClass: 'text-sky-400',
-      barClass: 'bg-sky-500',
+      dotClass: 'bg-sky-500',
+      stroke: '#0ea5e9',
       pageviews: totals.desktop.pageviews,
       clicks: totals.desktop.clicks,
     },
@@ -58,7 +150,8 @@ export function DeviceTrafficCard() {
       label: t('trafficStats.tabletLabel'),
       icon: DeviceTablet,
       colorClass: 'text-amber-400',
-      barClass: 'bg-amber-500',
+      dotClass: 'bg-amber-500',
+      stroke: '#f59e0b',
       pageviews: totals.tablet.pageviews,
       clicks: totals.tablet.clicks,
     },
@@ -95,69 +188,79 @@ export function DeviceTrafficCard() {
       }
     >
       {isLoading ? (
-        <div className="py-8 flex justify-center">
+        <div className="py-10 flex justify-center">
           <Spin size="small" />
         </div>
       ) : (
-        <div className="p-3 sm:p-4 space-y-3">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {rows.map((item) => {
-              const Icon = item.icon;
-              const clickShare =
-                totals.allClicks > 0
-                  ? Math.round((item.clicks / totals.allClicks) * 100)
-                  : 0;
-              const viewShare =
-                totals.allPageviews > 0
-                  ? Math.round((item.pageviews / totals.allPageviews) * 100)
-                  : 0;
+        <div className="p-3 sm:p-4 space-y-4">
+          {/* Top Split: Donut Chart (left) + 3-Device Breakdown Rows (right) */}
+          <div className="flex flex-col sm:flex-row items-center gap-5">
+            <AdminDonutChart
+              segments={rows.map((r) => ({
+                key: r.key,
+                value: r.clicks,
+                stroke: r.stroke,
+              }))}
+              total={totals.allClicks}
+              centerSubLabel={t('trafficStats.clicksShort')}
+            />
 
-              return (
-                <div
-                  key={item.key}
-                  className="p-3 rounded-xl bg-admin-surface border border-admin-border/80 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-admin-text">
-                      <Icon size={16} className={item.colorClass} />
-                      <span>{item.label}</span>
-                    </span>
-                    <span className="text-2xs font-mono text-admin-text-dim">
-                      {clickShare}% {t('trafficStats.clicksShort')}
-                    </span>
-                  </div>
+            <div className="w-full flex-1 space-y-2">
+              {rows.map((item) => {
+                const Icon = item.icon;
+                const clickShare =
+                  totals.allClicks > 0
+                    ? Math.round((item.clicks / totals.allClicks) * 100)
+                    : 0;
+                const viewShare =
+                  totals.allPageviews > 0
+                    ? Math.round((item.pageviews / totals.allPageviews) * 100)
+                    : 0;
 
-                  <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <div className="text-[11px] text-admin-text-muted">
-                        {t('trafficStats.clicksLabel')}
+                return (
+                  <div
+                    key={item.key}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 rounded-xl bg-admin-surface border border-admin-border/80"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        className={`w-2.5 h-2.5 rounded-full shrink-0 ${item.dotClass}`}
+                      />
+                      <Icon size={16} className={`${item.colorClass} shrink-0`} />
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-admin-text truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] font-mono text-admin-text-dim">
+                          {item.pageviews.toLocaleString('vi-VN')}{' '}
+                          {t('trafficStats.pageviewsShort')} ({viewShare}%)
+                        </div>
                       </div>
-                      <div className="text-base font-mono font-bold text-admin-text">
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div className="text-sm font-mono font-bold text-admin-text leading-tight">
                         {item.clicks.toLocaleString('vi-VN')}
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-[11px] text-admin-text-muted">
-                        {t('trafficStats.pageviewsLabel')} ({viewShare}%)
-                      </div>
-                      <div className="text-base font-mono font-semibold text-admin-text-muted">
-                        {item.pageviews.toLocaleString('vi-VN')}
+                      <div className="text-[11px] font-mono text-admin-text-dim">
+                        {clickShare}% {t('trafficStats.clicksShort')}
                       </div>
                     </div>
                   </div>
-
-                  <div className="h-1.5 w-full rounded-full bg-zinc-900 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all ${item.barClass}`}
-                      style={{ width: `${clickShare}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-admin-border/60 text-2xs text-admin-text-dim font-mono">
+          {/* Daily Stacked Click Trend */}
+          <DailyTrendBars
+            daily={data?.daily ?? []}
+            labelTitle={t('trafficStats.dailyTrendTitle')}
+            clicksLabel={t('trafficStats.clicksShort')}
+            noDataLabel={t('trafficStats.noDataYet')}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-admin-border/60 text-2xs text-admin-text-dim font-mono">
             <span>
               {t('trafficStats.totalSummary')}:{' '}
               <strong className="text-admin-text">

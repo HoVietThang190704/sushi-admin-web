@@ -14,6 +14,9 @@ export interface AnalyticsSummary {
   shippingRevenue: number;
   cogs: number;
   grossProfit: number;
+  operatingExpenses?: number;
+  netProfit?: number;
+  netMarginPct?: number | null;
   marginPct: number | null;
   avgOrderValue: number;
   cancelledAfterPrepCost: number;
@@ -50,6 +53,26 @@ export interface AnalyticsBranchRow {
   cogs: number;
 }
 
+export interface AnalyticsPaymentMethodBucket {
+  orders: number;
+  amount: number;
+}
+
+export interface AnalyticsPaymentBreakdown {
+  cod: AnalyticsPaymentMethodBucket;
+  vietqr: AnalyticsPaymentMethodBucket;
+  other: AnalyticsPaymentMethodBucket;
+}
+
+export interface AnalyticsShipperRow {
+  shipperId: string;
+  shipperName: string;
+  completedOrders: number;
+  codOrders: number;
+  codAmount: number;
+  transferAmount: number;
+}
+
 export interface AnalyticsReportResponse {
   range: {
     startDate: string;
@@ -60,6 +83,8 @@ export interface AnalyticsReportResponse {
   summary: AnalyticsSummary;
   previous: AnalyticsPreviousPeriod;
   statusBreakdown: Record<string, number>;
+  paymentBreakdown?: AnalyticsPaymentBreakdown;
+  byShipper?: AnalyticsShipperRow[];
   daily: AnalyticsDailyPoint[];
   topProducts: AnalyticsTopProduct[];
   byBranch: AnalyticsBranchRow[];
@@ -95,4 +120,72 @@ export interface TrafficStatsResponse {
     allClicks: number;
   };
   daily: TrafficDailyPoint[];
+}
+
+export type ExpenseCategory =
+  | 'RENT'
+  | 'UTILITIES'
+  | 'SALARY'
+  | 'PACKAGING'
+  | 'MARKETING'
+  | 'OTHER';
+
+export interface OperatingExpense {
+  id: string;
+  branchId: string | null;
+  recurringId?: string | null;
+  billingMonth?: string | null;
+  category: ExpenseCategory;
+  title: string;
+  amount: number;
+  expenseDate: string;
+  note: string | null;
+  createdBy: string;
+  createdAt: string;
+}
+
+export interface OperatingExpensesResponse {
+  items: OperatingExpense[];
+  totalAmount: number;
+}
+
+export interface CreateOperatingExpenseInput {
+  branchId?: string;
+  category: ExpenseCategory;
+  title: string;
+  amount: number;
+  expenseDate: string;
+  note?: string;
+}
+
+export interface RecurringExpense {
+  id: string;
+  branchId: string | null;
+  category: ExpenseCategory;
+  title: string;
+  amount: number;
+  billingDay: number;
+  isActive: boolean;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface RecurringExpensesResponse {
+  items: RecurringExpense[];
+}
+
+export interface CreateRecurringExpenseInput {
+  branchId?: string;
+  category: ExpenseCategory;
+  title: string;
+  amount: number;
+  billingDay: number;
+  note?: string;
+}
+
+export interface UpdateRecurringExpenseInput {
+  isActive?: boolean;
+  amount?: number;
+  billingDay?: number;
+  title?: string;
 }
