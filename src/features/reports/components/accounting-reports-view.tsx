@@ -29,6 +29,9 @@ import {
 } from '../utils/accounting-export';
 import { AccountingKpiGrid } from './accounting-kpi-grid';
 import { AccountingDailyChart } from './accounting-daily-chart';
+import { AccountingFinanceCharts } from './accounting-finance-charts';
+import { AccountingShipperCodCard } from './accounting-shipper-cod-card';
+import { AccountingExpensesCard } from './accounting-expenses-card';
 import { AccountingBreakdownGrid } from './accounting-breakdown-grid';
 import { AccountingDailyLedger } from './accounting-daily-ledger';
 
@@ -276,9 +279,22 @@ export function AccountingReportsView() {
             previous={previous}
             foodCostPct={foodCostPct}
           />
+          <AccountingFinanceCharts report={report} />
           <AccountingDailyChart
             daily={report.daily}
             maxDailyRevenue={maxDailyRevenue}
+          />
+          <AccountingShipperCodCard byShipper={report.byShipper ?? []} />
+          <AccountingExpensesCard
+            startDate={startDate}
+            endDate={endDate}
+            branchId={isSuperAdmin ? selectedBranchId : undefined}
+            branches={branches}
+            isSuperAdmin={isSuperAdmin}
+            grossProfit={summary.grossProfit}
+            operatingExpenses={summary.operatingExpenses ?? 0}
+            netProfit={summary.netProfit ?? summary.grossProfit}
+            netMarginPct={summary.netMarginPct ?? summary.marginPct}
           />
           <AccountingBreakdownGrid
             report={report}

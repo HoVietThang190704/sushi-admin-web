@@ -589,3 +589,8 @@ export type {
   StorefrontProductCardProps,
   StorefrontProductPreviewPanelProps,
 } from './storefront-product-card';
+export { AdminDonutChart } from './admin-donut-chart';
+export type {
+  AdminDonutChartProps,
+  AdminDonutSegment,
+} from './admin-donut-chart';

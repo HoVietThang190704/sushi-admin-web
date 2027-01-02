@@ -35,6 +35,11 @@ export const API_ENDPOINTS = {
     ROOT: '/api/orders',
     STAFF: '/api/orders/staff',
     ANALYTICS: '/api/orders/analytics',
+    EXPENSES: '/api/orders/expenses',
+    EXPENSE_BY_ID: (id: string) => `/api/orders/expenses/${id}`,
+    RECURRING_EXPENSES: '/api/orders/expenses/recurring',
+    RECURRING_EXPENSE_BY_ID: (id: string) =>
+      `/api/orders/expenses/recurring/${id}`,
     TRAFFIC_STATS: '/api/orders/traffic/stats',
     BY_ID: (id: string) => `/api/orders/${id}`,
     STATUS: (id: string) => `/api/orders/${id}/status`,
